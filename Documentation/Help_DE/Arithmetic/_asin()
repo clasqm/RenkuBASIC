@@ -1,0 +1,17 @@
+Name:
+asin () - gibt den Arcussinus seines numerischen Arguments zurück
+
+Zusammenfassung:
+Winkel = asin (x)
+
+Beschreibung:
+Der Acos ist die Arcus-Sinus-Funktion, d. H. Die Umkehrung der Sinus-Funktion. Oder ausführlicher: Es gibt den Winkel zurück (im Bogenmaß, nicht im Grad!), Der, der der Sinusfunktion zugeführt wird, das an die Asin-Funktion übergebene Argument erzeugt.
+
+Beispiel:
+drucke asin (0,5), asin (sin (pi))
+Erläuterung:
+          
+  Dies gibt 0,523599 -2,06823e-13 aus, was pi / 6 bzw. fast 0 ist.
+
+
+Verwandte: sin, acos

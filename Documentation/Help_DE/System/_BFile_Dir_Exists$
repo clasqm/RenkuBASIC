@@ -1,0 +1,22 @@
+Name:
+output=BFile_Dir_Exists$("")-- prueft ob ein Verzeichnis oder Datei vorhanden ist.
+
+Synopsis:
+BFile_Dir_Exists$(source$)
+
+Description:
+BFile_Dir_Exists. - überprüft ob ein Verzeichnis oder Datei vorhanden ist.
+
+Example:
+output=BFile_Dir_Exists$("/Share/test/Handbuch.pdf")
+print output
+
+>>output 
+1 wird zurueckgegeben, wenn die Datei oder das Verzeichnis vorhanden ist
+0 wird zurueckgegeben, wenn die Datei oder das Verzeichnis nicht vorhanden ist
+
+Explanation:
+
+Das Beispiel prueft ob die Datei vorhanden ist.
+
+Related: BFile_Copy$, BFile_Link$, BFile_Delete$, BFile_Size$

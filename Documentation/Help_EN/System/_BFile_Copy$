@@ -1,0 +1,21 @@
+Name:
+BFile_Copy$ -- copy a file from source to destination
+
+Synopsis:
+BFile_Copy$(source$ , destination$)
+
+Description:
+BFile_Copy$ copies the file >>source<< in the specified directory with the specified name in the destination.
+
+Example:
+source$="/Share/test/Handbuch.pdf"
+destination$="/Share/test/test/Handbuch22.pdf"
+output$=BFile_Copy$(source$ , destination$)
+print output$
+
+Explanation:
+
+The example copies the file >>source<< in the specified directory with the specified name in the destination.
+
+Related: BFile_Delete$, BFile_Dir_Exists$, BFile_Size$, BFile_Link$
+

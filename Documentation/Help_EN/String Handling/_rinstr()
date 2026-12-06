@@ -1,0 +1,27 @@
+Name
+
+rinstr() — find the rightmost occurrence of one string within the other
+
+Synopsis
+
+
+pos=rinstr("Thequickbrownfox","equi")
+pos=rinstr(a$,b$,x)
+Description
+
+The rinstr-function accepts two string-arguments and tries to find the second within the first. However, unlike the instr, the rinstr-function finds the rightmost (or last) occurrence of the string; whereas the instr-function finds the leftmost (or first) occurrence. In any case however, the position is counted from the left.
+
+If you supply a third, numeric argument to the rinstr-function, it will be used as a starting point for the search. Therefore rinstr("abcdeabcdeabcde","e",8) will return 5, because the search for an "e" starts at position 8 and finds the first one at position 5.
+
+Example
+
+
+print rinstr("foofoofoobar","foo")
+          
+This simple example will print 7, because it finds the rightmost among the three occurrences of foo within the string. Note, that
+
+
+print instr("foofoofoobar","foo")
+would have printed 1.
+
+Related: instr

@@ -1,0 +1,54 @@
+Name:
+
+attribute set --  sets ( adds or overwrites ) an attribute of a file.
+
+
+Synopsis:
+
+ATTRIBUTE SET Type$, Name$, Value$, Filename$
+  Set the attribute Name$ of type Type$ for the file Filename$ with the string Value$.
+  These are valid types:
+  Type$ = "String|Int|i8|u8|i16|u16|i32|u32|i64|u64|Long|Double|Float|Mime|Bool|Time|"
+  For Bool type attributes:
+  Value$ = "true|false"
+
+
+Example:
+
+	B_INT8_TYPE$="-128"
+	B_UINT8_TYPE$="255"
+	B_INT16_TYPE$="-32768"
+	B_UINT16_TYPE$="65535"
+	B_INT32_TYPE$="-2147483648"
+	B_UINT32_TYPE$="4294967295"
+	B_INT64_TYPE$="-9223372036"
+	B_UINT64_TYPE$="18446744073709551615"
+	B_FLOAT_TYPE$="1234567.1234567"
+	B_DOUBLE_TYPE$="1234.1234"
+	B_BOOL_TYPE$="1"
+	B_TIME_TYPE$=date$
+	B_STRING_TYPE$="TEST"
+	INT$="99999999"
+	ATTRIBUTE SET "int", "INT", INT$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "i8", "B_INT8_TYPE", B_INT8_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "u8", "B_UINT8_TYPE", B_UINT8_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "i16", "B_INT16_TYPE", B_INT16_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "u16", "B_UINT16_TYPE", B_UINT16_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "l32", "B_INT32_TYPE", B_INT32_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "u32", "B_UINT32_TYPE", B_UINT32_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "l64", "B_INT64_TYPE", B_INT64_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "u64", "B_UINT64_TYPE", B_UINT64_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "double","B_DOUBLE_TYPE", B_DOUBLE_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "float","B_FLOAT_TYPE", B_FLOAT_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "bool","B_BOOL_TYPE", B_BOOL_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "Time", "B_TIME_TYPE", B_TIME_TYPE$,   dir$+"kartenspiel.png"
+	ATTRIBUTE SET "String", "B_STRING_TYPE", B_STRING_TYPE$,   dir$+"kartenspiel.png"
+
+
+
+Description:
+
+Attribute set sets, adds or overwrites, file attributes. The attributes can be strings, integer, long.double, or float numbers, or boolian true/false.
+
+ 
+Related: attribute clear, attribute get, attribute get$

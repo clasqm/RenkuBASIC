@@ -1,0 +1,125 @@
+Name:
+arrayerase() -- delete the array
+
+Synopsis:
+arrayerase(b())
+
+Description:
+If you apply the arraydim()-function on a one-dimensional array (i.e. a vector) it will return 1, on a two-dimensional array (i.e. a matrix) it will return 2, and so on.
+This is mostly used within subroutines, which expect an array among their parameters. Such subroutines tend to use the arraydim-funtion to check, if the array which has been passed, has the right dimension. E.g. a subroutine to multiply two matrices may want to check, if it really is invoked with two 2-dimensional arrays.
+
+Example:
+dim a(10,10),b(10) 
+print arraydim(a()),arraydim(b()) 
+Explanation:
+
+This will print 2 1, which are the dimension of the arrays a() and b(). You may check out the function arraysize for a full-fledged example.
+
+Related: arraysize, dim
+
+
+ARRAYERASE -- Delete an array or an array element
+
+Syntax:
+
+    ARRAYERASE(array$())
+
+Deletes the complete array.
+
+For a one-dimensional array an individual element can also be deleted:
+
+    ARRAYERASE(array$(index))
+    ARRAYERASE(array(index))
+
+If the array contains more than one element, the selected element is removed
+and the following elements move one position towards the beginning of the
+array. The array size is reduced by one.
+
+If a one-dimensional array contains only one element, the array is not reduced
+to size zero. The array remains with one element. A string element is set to
+"", and a numeric element is set to NaN.
+
+For arrays with two or more dimensions, an individual element is not removed
+from the array structure. Only the selected element is cleared. A string
+element becomes "", and a numeric element becomes NaN. The dimensions and
+array sizes remain unchanged. This is useful when array positions represent
+fixed coordinates, for example points or vertices in a 2D or 3D data set.
+
+Examples:
+
+    DIM test$(5)
+    ARRAYERASE(test$(2))
+
+After deleting element 2, the following elements move up and the array size
+is reduced by one.
+
+For a two-dimensional array:
+
+    DIM test2(3,3)
+    ARRAYERASE(test2(2,2))
+
+Only test2(2,2) is changed to NaN. The other elements remain at their
+original positions and the array remains 3 by 3.
+
+For a three-dimensional array:
+
+    DIM test3(3,3,3)
+    ARRAYERASE(test3(2,2,2))
+
+Only test3(2,2,2) is changed to NaN. The dimensions remain 3 by 3 by 3.
+
+Indexing and ARRAYSIZE:
+
+YAB arrays use zero-based element indices. ARRAYSIZE returns the number of
+elements, not the highest index.
+
+For example, if:
+
+    ARRAYSIZE(test$(),1)
+
+returns 5, the valid indices are:
+
+    0, 1, 2, 3, 4
+
+Therefore a FOR loop normally has to compensate for the difference between
+the number of elements and the highest zero-based index:
+
+    FOR i = 0 TO ARRAYSIZE(test$(),1)-1
+        PRINT STR$(i)+": "+test$(i)
+    NEXT i
+
+The same iteration can be written without the "-1" by using a WHILE loop:
+
+    i = 0
+    WHILE (i < ARRAYSIZE(test$(),1))
+        PRINT STR$(i)+": "+test$(i)
+        i = i + 1
+    WEND
+
+Both variants visit exactly the same indices. The WHILE form makes the
+relationship between ARRAYSIZE and the zero-based index particularly clear:
+the loop continues while the current index is smaller than the number of
+elements.
+
+For example, with ARRAYSIZE = 5, both loops access:
+
+    0
+    1
+    2
+    3
+    4
+
+The WHILE form is useful in array code where ARRAYSIZE is naturally
+interpreted as the number of elements and avoids expressing the upper bound
+as ARRAYSIZE-1.
+
+Error handling:
+
+An index outside the valid range causes a YAB array index error. For example:
+
+    ARRAYERASE(test(999))
+
+produces an "index ... out of range" error.
+
+The special handling of a one-element one-dimensional array prevents
+ARRAYERASE from reducing the array to size zero.

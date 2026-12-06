@@ -1,0 +1,17 @@
+Name:
+acos () - gibt den Arcus-Cosinus seines numerischen Arguments zurück
+
+Zusammenfassung:
+x = acos (Winkel)
+
+Beschreibung:
+Der acos ist die Arcus-Cosinus-Funktion, d. H. Die Umkehrung der cos-Funktion. Oder ausführlicher: Es gibt den Winkel zurück (im Bogenmaß, nicht im Grad!), Der, der der Kosinusfunktion zugeführt wird, das an die acos-Funktion übergebene Argument erzeugt.
+
+Beispiel:
+print acos (0,5), acos (cos (pi))
+Erläuterung:
+
+  In diesem Beispiel wird 1.0472 3.14159 ausgegeben, die pi / 3 bzw. pi sind.
+
+
+Verwandte: cos, asin

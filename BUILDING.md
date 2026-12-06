@@ -1,0 +1,146 @@
+# Creating RenkuBASIC - Planning document
+
+RenkuBASIC is a programming langage that can access both ncurses 
+and the Haiku/RenkuOS API (see AGENTS.md).
+
+RenkuBASIC code will be based on and largely backwards-compatible with yab. Version numbering will follow the
+underlying yab version, with a fourth version number added to document new RenkuBASIC-specific additions. 
+
+From a discussion forum post (https://forum.desktoponfire.com/d/97-embracing-extending-but-not-extinguishing-yab):
+
+## Relevant sources of comparative material
+
+https://github.com/marcIhm/yabasic 
+https://github.com/lorglas/yab
+
+We will NOT be writing an IDE in this round of development.
+
+Build the new program in a directory called /src. Ignore the branch naming conventions 
+in AGENTS.md. Since this is neither a BeOS conversion nor a QT4 conversion, all code 
+may be pushed to the main branch.
+
+Phase 0: Refine this planning document (keep a copy of the original document). The 
+planning document may be added to, adapted or deleted from as the development 
+process proceeds. 
+
+Create a cmake configuration setup as detailed in AGENTS.md.
+The test for this phase will be to compile the yab executable and the libyab.so 
+library and to run both ncurses and Haiku API programs against them.
+Push modifications, User will download, compile and test. Iterate until faultless compilation 
+and successful testing is reported by user.
+
+Phase 1: Source code files will be renamed, with "yab" in the basename (not the extension) 
+replaced with "nkb". Internal links and references within the code to be adjusted
+On compilation, the executable formerly known as yab will be called renkubasic,
+while the library formerly called libyab.so will be called librenkubasic.so.
+The default library path will be /boot/home/config/settings/renkubasic
+Push modifications, User will download, compile and test. Iterate until faultless compilation 
+and successful testing is reported by user.
+
+Phase 2: Remove ability to "bind" programs from code. The MIME
+type application/x-vnd.yab-app is still required by yab but not by RenkuBASIC. 
+RenkuBASIC will be interpreter-only.
+Push modifications, User will download, compile and test. Iterate until faultless compilation 
+and successful testing is reported by user.
+
+Phase3: take note of any windows-only or unix-only abilities in the code and ask permission 
+	to remove them from code.All references to "yab" or "yabasic" to be 
+	changed to "RenkuBASIC", except where there is a historical context to be preserved 
+	e.g. "RenkuBASIC is based on yabasic". All references to "BeOS", "Zeta" or "Haiku" to 
+	be changed to "RenkuOS".
+	
+	in particular, the direct mode banner must change from 
+```
+
+        yab is yabasic, a BASIC programming language for Haiku.
+        This is version 1.8.2, built on BePC-Haiku on Mar 21 2024
+
+        Original yabasic Copyright 1995-2006 by Marc-Oliver Ihm
+        yab Copyright 2006-2009 by Jan Bungeroth
+        yab improvements Copyright 2013-2018 by Jim Saxton
+        yab improvements Copyright 2018-2020 by BeSly Software Solutions (also thanks to Stephan Aßmus for Correction of Code)
+        yab improvements Copyright 2021 by BeSly Software Solutions
+```
+
+to
+
+```
+    RenkuBASIC, a BASIC programming language for RenkuOS.
+    This is version 1.8.2, built on Mar 21 2024
+
+    Original yabasic Copyright 1995-2026 by Marc-Oliver Ihm
+    yab Copyright 2006-2009 by Jan Bungeroth
+    yab improvements Copyright 2013-2018 by Jim Saxton
+    yab improvements Copyright 2018-2026 by BeSly Software Solutions 
+    (also thanks to Stephan Aßmus for Correction of Code)
+    RenkuBASIC Copyright 2026 Michel Clasquin.
+
+```
+	
+	If any requested feature removal above would lead to major cascading changes in the 
+  code, it is acceptable to leave it in the code as cruft and remove it from the online
+  help and documentation. Make a note of it for future rounds of refactoring. In case 
+  of uncertainty of what would be "major", ask the user and supply options.
+  
+  This will result in version 1.8.3.0 of RenkuBASIC. The first time a new capability is added to the language,
+  the version will jump to 1.8.3.1, and so on. When changes from a later version of yab are incoprporated, the 
+  versioning will jump to 1.8.4.0, and so on. Do not increment version number without first asking the user's permission.
+  
+  Push modifications, User will download, compile and test. Iterate until faultless compilation 
+	and successful testing is reported by user.
+
+Phase 4: in the directory /cppstub, develop a stub launcher program called rkb_launcher in C++ and the RenkuOS/Haiku API that calls RenkuBASIC with a filename as its sole parameter. 
+	Its pupose is to give a RenkuBASIC application a Deskbar entry in the current apps list as well as in Recent Applications (RenkuBASIC itself will have the Backgound App flag set), so it needs to be compiled against 
+	the required system libraries. It should compile separately from RenkuBASIC from a simple Makefile. Closing down the payload application should close down the launcher, and vice versa.
+	
+Phase 5: Write unified documentation as a user manual in markdown format. Use the existing material in the /Documentation
+	directory as source material. For each keyword or function discussed, give a short example of 1-6 lines of code that 
+	can be run as an independent RenkuBASIC program. If that brevity is impossible, ask the user for permission to use a longer example.
+	If possible, each example code snippet must only use keywords and functions that have already been explained. 
+	If that is not possible, there must be brief links to the chapters/sections explaining the keywords.
+	
+	All references to "yab" or "yabasic" to be changed to "RenkuBASIC", except where there is a historical context to be preserved 
+	e.g. "RenkuBASIC is based on yab". All references to "BeOS", "Zeta" or "Haiku" to 
+	be changed to "RenkuOS". Write the manual in English (in /Documentation/manual-en), 
+	hand over to user for editing and refinement, then translate it into German, French and Italian. Appropriately named directories are provided.
+	
+	Chapter layout
+	
+	index.md (chapter index)
+	01-Introduction.md
+	02-Numbers.md
+	03-Strings.md
+	04-Loops_and-conditions.md
+	05-Arrays.md
+	06-File_handling.md
+	07-Console_printing.md
+	08-System_interactions.md
+	09-Alerts_and_filepanels.md
+	10-Windows.md
+	11-Views.md
+	12-Widgets.md
+	13-List-widgets.md
+	14-Menus.md
+	15-Media_handling.md
+	16-Miscellaneous.md
+	Appendix-A.md (Full alphabetical list of commands, with links to the regular chapters where they are discussed)
+	Appendix-B.md (List of commands and functions unique to RenkuBASIC, sorted by date added, with links to the regular chapters where they are discussed. Will be empty at first)
+	Appendix-C.md (list of yab commands and functions that have been removed from RenkuBASIC)
+	Appendix-D.md (rkb_launcher)
+	
+	This help system (and its translations) is to be kept up to date on a continuous basis as new abilities are added to the language. If there is uncertainty about which
+	is the relevant chapter, ask the user.
+
+Phase 6: Clean up unused files: create list of any source files that are no longer needed to compile the 
+  program, nor act as documentation, and ask user if they may be deleted.
+  Push modifications, User will download, compile and test. Iterate until faultless compilation 
+	and successful testing is reported by user.
+
+Phase 7: write a document of about 500 words listing the steps taken to create this build. Name it ./BUILDREPORT.md
+
+Phase 8: This is the continous development phase. The user will ask for new abilities to be added to the language
+	and may refer to implementations to similar features in other BASIC dialects. After five such additions without a version increment, ask the user if the version should be incremented. If
+	the answer is negative, reset to zero and wait for another five changes.
+  Push modifications, User will download, compile and test. Iterate until faultless compilation 
+	and successful testing is reported by user.
+

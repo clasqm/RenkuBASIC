@@ -1,0 +1,18 @@
+Name:
+statusbar -- set the color for a status bar
+
+Synopsis:
+STATUSBAR SET Statusbar$, r,g,b
+
+Description:
+Set the color of the Statusbar.
+
+Have a look at the following command for an example.
+STATUSBAR SET "TEST", 0,255,0
+
+Complete Example:
+STATUSBAR 10, 30 TO 130, 100, "TEST", "LL", "RL", "MainWindow"
+STATUSBAR SET "TEST", "LL", "RL", 90
+STATUSBAR SET "TEST", 255,4,90
+
+Related: statusbar

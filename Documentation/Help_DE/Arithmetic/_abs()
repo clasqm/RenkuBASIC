@@ -1,0 +1,17 @@
+Name:
+abs () - gibt den absoluten Wert seines numerischen Arguments zurück
+
+Zusammenfassung:
+y = abs (x)
+
+Beschreibung:
+Wenn das Argument der abs-Funktion positiv ist (z. B. 2), wird es unverändert zurückgegeben, wenn das Argument negativ ist (z. B. -1), wird es als positiver Wert zurückgegeben (z. B. 1).
+
+Beispiel:
+print abs (-2), abs (2)
+
+Erläuterung:
+
+  In diesem Beispiel wird 2 2 ausgegeben
+
+Verwandte: sig

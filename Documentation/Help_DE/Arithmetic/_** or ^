@@ -1,0 +1,17 @@
+Name:
+** oder ^ - erhebe sein erstes Argument zur Macht seines zweiten
+
+Zusammenfassung:
+print 2 ** b
+print 3 ^ 4
+
+Beschreibung:
+** (oder ^, was ein genaues Synonym ist) ist der arithmetische Operator der Potenzierung; es benötigt eine Zahl links und eine zweite rechts;
+** erhebt dann das erste Argument zur Potenz des zweiten und gibt das Ergebnis zurück. Das Ergebnis wird nur berechnet, wenn es eine reelle Zahl ergibt (im Gegensatz zu einer komplexen Zahl).
+Dies bedeutet, dass die Leistung nicht berechnet werden kann, wenn das erste Argument negativ und das zweite gebrochen ist.
+Andererseits kann das zweite Argument gebrochen sein, wenn das erste positiv ist; Dies bedeutet, dass ** verwendet werden kann, um beliebige Wurzeln zu berechnen: z. x ** 0,5 berechnet die Quadratwurzel von x.
+
+Beispiel:
+print 2 ** 0,5
+
+Verwandte: sqrt

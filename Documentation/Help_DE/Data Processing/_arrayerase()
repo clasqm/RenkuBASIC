@@ -1,0 +1,124 @@
+Name:
+arrayerase() -- Array löschen
+
+Syntax:
+arrayerase(b())
+
+Beschreibung:
+Mit arrayerase() kann ein komplettes Array oder ein einzelner Array-Eintrag
+gelöscht bzw. geleert werden.
+
+Die Schreibweise
+
+    ARRAYERASE(array$())
+
+löscht das komplette Array.
+
+Bei einem eindimensionalen Array kann auch ein einzelner Eintrag gelöscht
+werden:
+
+    ARRAYERASE(array$(index))
+    ARRAYERASE(array(index))
+
+Enthält das eindimensionale Array mehr als ein Element, wird der ausgewählte
+Eintrag tatsächlich entfernt. Die nachfolgenden Elemente rücken um eine
+Position zum Anfang des Arrays auf. Die Arraygröße wird dadurch um eins
+verkleinert.
+
+Enthält ein eindimensionales Array nur noch ein Element, wird das Array
+nicht auf die Größe 0 verkleinert. Das Array bleibt mit einem Element
+bestehen. Bei einem String-Array wird dieses Element auf "" gesetzt, bei
+einem numerischen Array auf NaN.
+
+Bei Arrays mit zwei oder mehr Dimensionen wird ein einzelner Eintrag nicht
+aus der Array-Struktur entfernt. Nur der ausgewählte Eintrag wird geleert.
+Bei einem String-Element wird "" eingetragen, bei einem numerischen Element
+NaN. Die Dimensionen und Arraygrößen bleiben unverändert.
+
+Das ist besonders nützlich, wenn Arraypositionen feste Koordinaten
+darstellen, beispielsweise Punkte oder Vertices in einem 2D- oder
+3D-Datensatz.
+
+Beispiele:
+
+    DIM test$(5)
+    ARRAYERASE(test$(2))
+
+Nach dem Löschen des Elements 2 werden die folgenden Elemente nach vorne
+verschoben und die Arraygröße wird um eins reduziert.
+
+Bei einem zweidimensionalen Array:
+
+    DIM test2(3,3)
+    ARRAYERASE(test2(2,2))
+
+Nur test2(2,2) wird auf NaN gesetzt. Die anderen Elemente bleiben an ihren
+ursprünglichen Positionen und das Array bleibt 3 × 3 groß.
+
+Bei einem dreidimensionalen Array:
+
+    DIM test3(3,3,3)
+    ARRAYERASE(test3(2,2,2))
+
+Nur test3(2,2,2) wird auf NaN gesetzt. Die Dimensionen bleiben 3 × 3 × 3.
+
+Indexierung und ARRAYSIZE:
+
+YAB-Arrays verwenden nullbasierte Element-Indizes. ARRAYSIZE gibt die Anzahl
+der Elemente zurück, nicht den höchsten Index.
+
+Wenn beispielsweise
+
+    ARRAYSIZE(test$(),1)
+
+den Wert 5 zurückgibt, sind die gültigen Indizes:
+
+    0, 1, 2, 3, 4
+
+Eine FOR-Schleife muss deshalb den Unterschied zwischen der Anzahl der
+Elemente und dem höchsten nullbasierten Index berücksichtigen:
+
+    FOR i = 0 TO ARRAYSIZE(test$(),1)-1
+        PRINT STR$(i)+": "+test$(i)
+    NEXT i
+
+Die gleiche Iteration kann ohne "-1" mit einer WHILE-Schleife geschrieben
+werden:
+
+    i = 0
+    WHILE (i < ARRAYSIZE(test$(),1))
+        PRINT STR$(i)+": "+test$(i)
+        i = i + 1
+    WEND
+
+Beide Varianten durchlaufen exakt dieselben Indizes. Die WHILE-Variante
+macht den Zusammenhang zwischen ARRAYSIZE und dem nullbasierten Index
+besonders deutlich: Die Schleife läuft, solange der aktuelle Index kleiner
+als die Anzahl der Elemente ist.
+
+Bei ARRAYSIZE = 5 greifen beide Schleifen auf folgende Indizes zu:
+
+    0
+    1
+    2
+    3
+    4
+
+Die WHILE-Variante ist bei Array-Code besonders übersichtlich, da
+ARRAYSIZE direkt als Anzahl der Elemente verwendet werden kann und die
+obere Grenze nicht als ARRAYSIZE-1 formuliert werden muss.
+
+Fehlerbehandlung:
+
+Ein Index außerhalb des gültigen Bereichs erzeugt einen YAB-Arrayfehler.
+Beispielsweise:
+
+    ARRAYERASE(test(999))
+
+führt zu einem Fehler "index ... out of range".
+
+Die Sonderbehandlung eines eindimensionalen Arrays mit nur einem Element
+verhindert, dass ARRAYERASE das Array auf die Größe 0 verkleinert.
+
+Verwandte Funktionen:
+arraysize, arraydim, dim

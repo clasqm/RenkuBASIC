@@ -1,0 +1,22 @@
+Name:
+output=B_File_Dir_Exists$("")-- test if a file or dir exists
+
+Synopsis:
+B_File_Dir_Exists$(source$)
+
+Description:
+BFile_Dir_Exists.test if a file or dir exists
+
+Example:
+output=BFile_Dir_Exists$("/Share/test/Handbuch.pdf")
+print output
+
+>>output 
+1 if exists
+0 if doesn't exists
+
+Explanation:
+
+The example look if the file exists or not.
+
+Related: BFile_Copy$, BFile_Link$, BFile_Dir_Delete$, BFile_Size$

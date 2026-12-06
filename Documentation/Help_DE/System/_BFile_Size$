@@ -1,0 +1,19 @@
+Name:
+BFileSize$ -- gibt die Groee einer Datei zurueck
+
+Synopsis:
+BFileSize$(file$)
+
+Description:
+Gibt die Groeße einer Datei zurueck
+
+Example:
+file$="/boot/system/packages/gcc_debuginfo-13.3.0_2023_08_10-2-x86_64.hpkg"
+output$=BFileSize$(file$) 
+print output$
+
+Explanation:
+
+Das Beispiel die Groeße der angegebenen Datei zurueck.
+
+Related: BFile_Copy$, BFile_Delete, BFile_Dir_Exists$ , BFile_link$

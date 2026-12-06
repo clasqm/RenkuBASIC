@@ -1,0 +1,31 @@
+Name:
+LANGUAGE_AVAILABLE$ -- get the language code from the installed language
+	
+Synopsis:
+LANGUAGE_AVAILABLE$("option")
+	option="code" 				: output like this en-EN
+	option="CD_with_index\")		: output like this 1:en-EN
+	option="realname"			: output like this Englisch (Europa)
+	option=""RN_with_index\")  	: output like this 1:Englisch (Europa)
+	option=""all" 				: output like this 883:en_150:Englisch (Europa) 
+
+Description:
+get a list of available language code back. 
+
+>>> option ALL currently not working <<<
+
+Example:
+
+output$ = LANGUAGE_AVAILABLE$("option")
+print output$
+
+print "Please use one of the following options\n")
+print LANGUAGE_AVAILABLE$("code") +" output like this en-EN\n")
+print  LANGUAGE_AVAILABLE$("CD_with_index") +" output like this 1:en-EN\n")
+print LANGUAGE_AVAILABLE$("realname") +" output like this Englisch (Europa)\n")
+print LANGUAGE_AVAILABLE$("RN_with_index") +" output like this 1:Englisch (Europa)\n")
+print LANGUAGE_AVAILABLE$("all") +" output like this 883:en_150:Englisch (Europa) \n")
+
+Explanation:
+
+Related: translate$(), localize
