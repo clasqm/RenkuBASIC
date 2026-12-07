@@ -530,6 +530,9 @@ extern void add_variables(char *); /* add pi and e to symbol table */
 void compile(void); /* create a subroutine at runtime */
 void create_execute(int); /* create command 'cEXECUTE' */
 void execute(struct command *); /* execute a subroutine */
+void switch_compare(void); /* compare topmost values for switch statement */
+void create_restore(char *); /* create command 'restore' */
+char *recall_buff(); /* recall the store buffer */
 
 
 /* io.c */
@@ -554,6 +557,14 @@ void mymove(); /* move to specific position on screen */
 void clearscreen(); /* clear entire screen */
 char *inkey(double); /* gets char from keyboard, blocks and does not print */
 char *replace(char *); /* replace \n,\a, etc. */
+int checkstream(void); /* test if current stream is still valid */
+char *getchars(int,int,int,int); /* get a rectangle from the screen */
+void myswitch(int); /* switch to the specified stream */
+int name2yc(char *); /* convert a colour name to an integer */
+int oc2yc(int); /* convert an operating system colour */
+void putchars(void); /* put a rectangle onto the screen */
+int yc2oc(int,int); /* convert a BASIC colour to an operating system colour */
+char *yc2short(int); /* convert a BASIC colour to a short colour name */
 
 /* graphic.c */
 void create_openwin(int); /* create Command 'openwin' */
@@ -618,6 +629,8 @@ char* getsavefilepanel(const char*, const char*, const char*, const char*, YabIn
 void view(struct command *, YabInterface *yab); /* add a view */
 void boxview(struct command *, YabInterface *yab); /* add a boxview */
 void boxviewset(struct command *, YabInterface *yab);/*boxview options*/
+void region(struct command *, YabInterface *yab); /* draw a region */
+int spincontrolget(const char* view, YabInterface *yab, int line, const char* libname); /* get spincontrol value */
 void tab(struct command *, YabInterface *yab); /* add a tab */
 void tabset(struct command *, YabInterface *yab); /* set a tab */
 void tabadd(struct command *, YabInterface *yab);
@@ -900,6 +913,11 @@ void push_switch_mark(void); /* push a switch mark */
 void create_clean_switch_mark(int,int); /* add command clean_switch_mark */
 void clean_switch_mark(struct command *); /* pop everything up to (and including) first switch_mark from stack */
 void push_switch_id(void); /* generate a new switch id */
+void create_break_mark(int,int); /* create marks for break */
+int get_switch_id(void); /* get current switch id */
+void mybreak(struct command *); /* find break_here statement */
+void mycontinue(struct command *); /* find continue_here statement */
+void next_case(void); /* go to next case in switch statement */
 void pop_switch_id(void); /* get previous switch id */
 int get_switch_depth(void); /* get current depth of switch id stack */
 

@@ -24,6 +24,9 @@
 #include "nkbasic.h"       /* all prototypes and structures */
 #endif
 #ifdef UNIX
+#ifdef BEOS
+#include <OS.h>       /* snooze() */
+#endif
 #ifdef BUILD_NCURSES
 #include <curses.h>
 #endif

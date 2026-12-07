@@ -740,7 +740,7 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
     result=stNUMBER;
     break;
   case fGETCHAR:
-    pointer=getchars((int)a1->value,(int)a2->value,(int)a3->value,(int)a4->value,(int)a5->value,(int)a6->value);
+    pointer=getchars((int)a1->value,(int)a2->value,(int)a3->value,(int)a4->value);
     result=stSTRING;
     break;
   case fTELL:

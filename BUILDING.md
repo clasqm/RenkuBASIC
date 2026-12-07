@@ -12,7 +12,8 @@ Phases 0-3 have been implemented in one pass; phases 4-8 are still open.
 
 - Root CMakeLists.txt plus src/CMakeLists.txt. Targets: `renkubasic` (the
   executable) and `librenkubasic.so`. Flex and Bison generate flex.c and bison.c
-  in the build directory.
+  in the build directory, using the original makefile's options: the lexer is
+  case-insensitive and interactive (-i -I), and the parser keeps yydebug (-t).
 - Build with `mkdir build && cd build && cmake .. && make`. `make clean` works
   through the generated build system.
 - The interpreter and the library share one set of objects, so the executable

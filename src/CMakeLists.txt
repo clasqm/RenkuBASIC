@@ -38,11 +38,13 @@ bison_target(NkbParser
   nkbasic.bison
   ${CMAKE_CURRENT_BINARY_DIR}/bison.c
   DEFINES_FILE ${CMAKE_CURRENT_BINARY_DIR}/bison.h
+  COMPILE_FLAGS "-l -t -v"
 )
 
 flex_target(NkbLexer
   nkbasic.flex
   ${CMAKE_CURRENT_BINARY_DIR}/flex.c
+  COMPILE_FLAGS "-i -I -L -s"
 )
 
 add_flex_bison_dependency(NkbLexer NkbParser)
