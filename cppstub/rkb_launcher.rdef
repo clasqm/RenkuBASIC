@@ -17,6 +17,6 @@ resource app_version {
 	long_info = "Starts a RenkuBASIC program and gives it a Deskbar entry."
 };
 
-/* B_MULTIPLE_LAUNCH: every started RenkuBASIC program needs its own
- * launcher, so the launcher must be startable more than once. */
-resource app_flags 2;
+/* Every started RenkuBASIC program needs its own launcher, so the launcher
+ * must be startable more than once. */
+resource app_flags B_MULTIPLE_LAUNCH;

@@ -23,13 +23,13 @@
 */
 
 #include <Alert.h>
-#include <AppFileInfo.h>
 #include <Application.h>
 #include <Entry.h>
 #include <FindDirectory.h>
 #include <Messenger.h>
 #include <OS.h>
 #include <Path.h>
+#include <Roster.h>
 #include <String.h>
 
 #include <errno.h>
@@ -39,6 +39,8 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+extern char** environ;
 
 static const char* kApplicationSignature = "application/x-vnd.renkubasic-launcher";
 static const char* kInterpreter = "renkubasic";
@@ -88,10 +90,13 @@ FindInterpreter(BString& interpreter)
 	app_info info;
 	if (be_app != NULL && be_app->GetAppInfo(&info) == B_OK) {
 		BEntry entry(&info.ref);
-		BPath directory;
-		if (entry.GetParent(&directory) == B_OK
-			&& TryDirectory(directory.Path(), interpreter))
-			return true;
+		BEntry parent;
+		if (entry.GetParent(&parent) == B_OK) {
+			BPath directory(&parent);
+			if (directory.InitCheck() == B_OK
+				&& TryDirectory(directory.Path(), interpreter))
+				return true;
+		}
 	}
 
 	// Anywhere on PATH.

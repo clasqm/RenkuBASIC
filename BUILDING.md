@@ -54,9 +54,11 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
 - New directory `cppstub/` holding `rkb_launcher`, a C++ program using the
   RenkuOS/Haiku API. It is built by a plain Makefile, deliberately separately
   from the CMake build: `cd cppstub && make` builds `rkb_launcher`,
-  `make resources` embeds `rkb_launcher.rdef` (signature
-  application/x-vnd.renkubasic-launcher, B_MULTIPLE_LAUNCH) with `rc`, and
-  `make clean` removes both.
+  `make resources` compiles `rkb_launcher.rdef` (signature
+  application/x-vnd.renkubasic-launcher, B_MULTIPLE_LAUNCH) with `rc` and
+  attaches it to the executable with `xres`, and `make clean` removes both.
+  The launcher runs without `make resources` - the default app flags are
+  B_MULTIPLE_LAUNCH - but then it carries no signature in its resources.
 - `rkb_launcher <program.yab>` looks for the interpreter (RENKUBASIC_DIR, then
   the launcher's own directory, then PATH, then the standard bin directories),
   starts it as `renkubasic -- <program>`, and waits. The command line arrives
@@ -67,8 +69,8 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
   (and the Recent applications entry) for the program it runs. RenkuBASIC
   itself is a background application and has no Deskbar entry of its own: the
   CMake build now applies `NKB.rdef` to `renkubasic` with `rc` and `xres`
-  after linking, and that file carries app_flags 10 (B_MULTIPLE_LAUNCH |
-  B_BACKGROUND_APP). The step is optional and never fatal: with
+  after linking, and that file carries app_flags 5 (B_MULTIPLE_LAUNCH 0x1 |
+  B_BACKGROUND_APP 0x4). The step is optional and never fatal: with
   -DRENKUBASIC_APPLY_RDEF=OFF it is skipped, if `rc` or `xres` is missing CMake
   says so at configure time, and if `rc` rejects the rdef or `xres` cannot
   write it the build still succeeds and the step only prints a warning.
@@ -78,8 +80,9 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
 - Dropping program files on the launcher or on its Deskbar entry works through
   B_REFS_RECEIVED. A further drop is ignored while a program runs, because one
   launcher runs one program; start another launcher for another program.
-- Known limitation: the Deskbar label is the launcher's executable name
-  (app_info.name), so it reads "rkb_launcher". A packaged RenkuBASIC
+- Known limitation: the Deskbar label is the launcher's executable name,
+  because BApplication names itself after its executable file, so it reads
+  "rkb_launcher". A packaged RenkuBASIC
   application is expected to ship its own copy or symlink of the launcher under
   the name it wants in the Deskbar.
 
