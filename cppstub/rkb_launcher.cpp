@@ -133,7 +133,7 @@ FindInterpreter(BString& interpreter)
 
 class LauncherApp : public BApplication {
 public:
-							LauncherApp(const char* program);
+							LauncherApp();
 	virtual					~LauncherApp();
 
 	virtual	void			ArgvReceived(int32 argc, char** argv);
@@ -148,19 +148,15 @@ private:
 
 	static	int32			_WatchPayload(void* data);
 
-			BString			fInitialProgram;
 			pid_t			fPayloadPid;
-			bool			fStarted;
 			bool			fAttempted;
 			bool			fQuitting;
 };
 
-LauncherApp::LauncherApp(const char* program)
+LauncherApp::LauncherApp()
 	:
 	BApplication(kApplicationSignature),
-	fInitialProgram(program != NULL ? program : ""),
 	fPayloadPid(-1),
-	fStarted(false),
 	fAttempted(false),
 	fQuitting(false)
 {
@@ -174,8 +170,8 @@ LauncherApp::~LauncherApp()
 void
 LauncherApp::ArgvReceived(int32 argc, char** argv)
 {
-	// Files dropped on the launcher, and a second launch; the program
-	// given on the command line arrives here before ReadyToRun() too.
+	// This is the one path that starts an interpreter: the command line
+	// arrives here as B_ARGV_RECEIVED, and so does a later launch.
 	for (int32 i = 1; i < argc; i++)
 		StartPayload(argv[i]);
 }
@@ -183,12 +179,10 @@ LauncherApp::ArgvReceived(int32 argc, char** argv)
 void
 LauncherApp::ReadyToRun()
 {
-	if (!fAttempted && fInitialProgram.Length() > 0)
-		StartPayload(fInitialProgram.String());
-
-	// Either a program is running or starting it has already been
-	// reported as a problem; in both cases there is nothing more to say.
-	if (fStarted || fAttempted)
+	// A program given on the command line has already been started:
+	// Haiku delivers that command line as B_ARGV_RECEIVED, which arrives
+	// before this. If starting one was reported as a problem, stay quiet.
+	if (fAttempted)
 		return;
 
 	// Nothing to run. Explain why, so that this does not look like a
@@ -242,8 +236,7 @@ LauncherApp::StartPayload(const char* program)
 {
 	// One launcher runs one program; further requests are ignored while
 	// that program is running.
-	if (fStarted || fAttempted || fQuitting || program == NULL
-		|| program[0] == '\0')
+	if (fAttempted || fQuitting || program == NULL || program[0] == '\0')
 		return;
 
 	fAttempted = true;
@@ -291,7 +284,6 @@ LauncherApp::StartPayload(const char* program)
 	}
 
 	fPayloadPid = pid;
-	fStarted = true;
 
 	// Watch the interpreter so that its exit takes the launcher with it.
 	// Without the watcher the launcher would outlive the program, but the
@@ -366,9 +358,9 @@ LauncherApp::_WatchPayload(void* data)
 /* ------------- entry point ---------------- */
 
 int
-main(int argc, char** argv)
+main()
 {
-	LauncherApp* launcher = new LauncherApp(argc > 1 ? argv[1] : NULL);
+	LauncherApp* launcher = new LauncherApp();
 	launcher->Run();
 	delete launcher;
 

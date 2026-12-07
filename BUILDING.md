@@ -59,16 +59,19 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
   `make clean` removes both.
 - `rkb_launcher <program.yab>` looks for the interpreter (RENKUBASIC_DIR, then
   the launcher's own directory, then PATH, then the standard bin directories),
-  starts it as `renkubasic -- <program>`, and waits. The `--` keeps a path with
-  spaces in one piece, because the interpreter splits its first argument on
-  whitespace.
+  starts it as `renkubasic -- <program>`, and waits. The command line arrives
+  as B_ARGV_RECEIVED, which is the only path that starts an interpreter; the
+  `--` keeps a path with spaces in one piece, because the interpreter splits
+  its first argument on whitespace.
 - The launcher is a normal foreground BApplication, so it is the Deskbar entry
   (and the Recent applications entry) for the program it runs. RenkuBASIC
   itself is a background application and has no Deskbar entry of its own: the
   CMake build now applies `NKB.rdef` to `renkubasic` with `rc` and `xres`
   after linking, and that file carries app_flags 10 (B_MULTIPLE_LAUNCH |
-  B_BACKGROUND_APP). If `rc` or `xres` is missing the build still succeeds and
-  CMake says at configure time that the rdef was not applied.
+  B_BACKGROUND_APP). The step is optional and never fatal: with
+  -DRENKUBASIC_APPLY_RDEF=OFF it is skipped, if `rc` or `xres` is missing CMake
+  says so at configure time, and if `rc` rejects the rdef or `xres` cannot
+  write it the build still succeeds and the step only prints a warning.
 - Either side takes the other down. When the interpreter exits, the launcher
   quits; when the launcher is quit, the interpreter is sent B_QUIT_REQUESTED
   and is killed after a 1.5 second grace period.

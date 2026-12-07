@@ -122,21 +122,33 @@ target_link_libraries(renkubasic_app PRIVATE ${RENKUBASIC_LIBS})
 # several programs run at once, and B_BACKGROUND_APP keeps the interpreter
 # out of the Deskbar, where rkb_launcher represents the application.
 #
-# rc and xres ship with the RenkuOS/Haiku development tools. Without them the
-# build still succeeds, only without resources, so say so at configure time.
-find_program(RC_EXECUTABLE rc)
-find_program(XRES_EXECUTABLE xres)
-if(RC_EXECUTABLE AND XRES_EXECUTABLE)
-  set(NKB_RESOURCE_FILE ${CMAKE_CURRENT_BINARY_DIR}/NKB.rsrc)
-  add_custom_command(TARGET renkubasic_app POST_BUILD
-    COMMAND ${RC_EXECUTABLE} -o ${NKB_RESOURCE_FILE} ${CMAKE_CURRENT_SOURCE_DIR}/NKB.rdef
-    COMMAND ${XRES_EXECUTABLE} -o $<TARGET_FILE:renkubasic_app> ${NKB_RESOURCE_FILE}
-    BYPRODUCTS ${NKB_RESOURCE_FILE}
-    COMMENT "Applying NKB.rdef to renkubasic"
-    VERBATIM
-  )
-else()
-  message(STATUS "rc or xres not found: NKB.rdef will not be applied to renkubasic")
+# rc and xres ship with the RenkuOS/Haiku development tools. This step is a
+# convenience, never a requirement: switch it off with
+# -DRENKUBASIC_APPLY_RDEF=OFF, and if rc or xres is missing or fails the build
+# carries on with a warning instead of stopping.
+option(RENKUBASIC_APPLY_RDEF
+  "Apply NKB.rdef (icon, signature, app flags) to renkubasic" ON)
+
+if(RENKUBASIC_APPLY_RDEF)
+  find_program(RC_EXECUTABLE rc)
+  find_program(XRES_EXECUTABLE xres)
+  if(RC_EXECUTABLE AND XRES_EXECUTABLE)
+    set(NKB_RESOURCE_FILE ${CMAKE_CURRENT_BINARY_DIR}/NKB.rsrc)
+    add_custom_command(TARGET renkubasic_app POST_BUILD
+      COMMAND ${CMAKE_COMMAND}
+        -DRC=${RC_EXECUTABLE}
+        -DXRES=${XRES_EXECUTABLE}
+        -DRDEF=${CMAKE_CURRENT_SOURCE_DIR}/NKB.rdef
+        -DRSRC=${NKB_RESOURCE_FILE}
+        -DEXECUTABLE=$<TARGET_FILE:renkubasic_app>
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/ApplyResources.cmake
+      BYPRODUCTS ${NKB_RESOURCE_FILE}
+      COMMENT "Applying NKB.rdef to renkubasic (non-fatal)"
+      VERBATIM
+    )
+  else()
+    message(STATUS "rc or xres not found: NKB.rdef will not be applied to renkubasic")
+  endif()
 endif()
 
 install(TARGETS renkubasic_app renkubasic
