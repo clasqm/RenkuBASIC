@@ -1,0 +1,42 @@
+# Appendix C. Commands removed from RenkuBASIC
+
+These yab commands and options no longer exist in RenkuBASIC. Programs that use
+them must be changed; the interpreter stops with a syntax error at the first
+one it meets.
+
+## bind
+
+`bind interpreter$` made a yab program into a stand-alone executable that
+carried its own copy of the interpreter. RenkuBASIC does not do this. To give a
+program an icon and a Deskbar entry, build a launcher stub around it instead;
+see [Appendix D](Appendix-D.md).
+
+```basic
+rem this is a syntax error in RenkuBASIC
+rem bind "/boot/system/bin/renkubasic"
+```
+
+## peek("isbound")
+
+`peek("isbound")` reported whether the program was running from a bound
+executable. The call is still accepted so that old programs run without change,
+but it always returns 0.
+
+```basic
+print peek("isbound")
+```
+
+## The -bind command line option
+
+The interpreter no longer has a `-bind` option, and it no longer looks for an
+embedded program inside the executable it was started from. Nothing replaces
+it: run the `.yab` file directly, or through a launcher stub.
+
+## Related removals without a keyword
+
+- RenkuBASIC registers itself as `application/x-vnd.renkubasic` and no longer
+  reads `application/x-vnd.yab-app` attributes from program files. A program
+  dropped on the interpreter is simply run.
+- The `YabSendString` scripting property and the `Yab*` class names of the
+  shared library are kept, so existing RenkuOS scripts that drive a running
+  RenkuBASIC program keep working.

@@ -1,0 +1,122 @@
+# 16. Miscellaneous
+
+## Escape sequences
+
+Inside a string literal, a backslash introduces a special character. These
+sequences are replaced when the program is read, so `len("\n")` is 1.
+
+| Sequence | Character |
+| --- | --- |
+| `\n` | newline |
+| `\t` | tab |
+| `\v` | vertical tab |
+| `\b` | backspace |
+| `\r` | carriage return |
+| `\f` | form feed |
+| `\a` | bell |
+| `\\` | backslash |
+| `\'` | single quote |
+| `\"` | double quote |
+| `\xHEX` | the character with hexadecimal code HEX |
+
+```basic
+print "two\nlines"
+print "a\ttab"
+print "\x41 is A"
+```
+
+Because `\` is an escape character, a backslash in a path must be doubled.
+RenkuOS paths use `/`, so this matters mainly for text that is not a path.
+
+Input read with `input` or `line input` is not affected by escape sequences:
+only literal strings are.
+
+## Separators and comments
+
+`:` separates statements on one line:
+
+```basic
+a = 1 : b = 2 : print a + b
+```
+
+Three comment styles exist: `rem` and `//` anywhere on a line, and `#` only at
+the very beginning of a line. A `#` elsewhere is a file number or a syntax
+error.
+
+```basic
+# a whole-line comment
+rem another one
+print "code" // and a trailing comment
+```
+
+`doc` (also written `docu` or `documentation`) is a comment that the compiler
+collects separately, so that documentation can live inside the program; see
+[chapter 8](08-System_interactions.md#embedded-documentation).
+
+## Generating code while the program runs
+
+RenkuBASIC can compile and run code that was not in the file, which is useful
+when the code comes from the user.
+
+### compile
+
+`compile(code$)` compiles a piece of code and makes it part of the running
+program. Compiled subroutines stay for the rest of the program's life; there is
+no way to remove them.
+
+```basic
+compile("sub double(n):return n*2:end sub")
+print double(21)
+```
+
+### execute and execute$
+
+`execute(name$, args...)` calls a numeric subroutine whose name is in a string;
+`execute$()` does the same for a string subroutine. This is the only way to
+call a subroutine whose name is not known when the program was written, for
+instance one just created with `compile()`.
+
+```basic
+compile("sub addit(a,b):return a+b:end sub")
+print execute("addit", 2, 3)
+```
+
+```basic
+print execute$("greet$", "Renku")
+sub greet$(name$)
+	return "Hello, " + name$ + "!"
+end sub
+```
+
+Almost always you should just write the subroutine's name directly; use
+`execute` when the name is data.
+
+## Reserved words
+
+Every command and function name is a keyword and cannot be used as a variable
+name. The complete list is in [Appendix A](Appendix-A.md); the names that are
+easiest to trip over are `to`, `at`, `color`, `count`, `text`, `line`, `set`,
+`get`, `send`, `save`, `new`, `add`, `remove`, `sort`, `select`, `expand`,
+`collapse` and `scale`, which look like ordinary words until the compiler
+refuses them as variables.
+
+Function names ending in `$` are distinct from the numeric ones: `get` and
+`get$` are two different functions, and a variable may be named `getter$`
+because that is not a keyword.
+
+Some identifiers that look like variables are also reserved: `argument`,
+`debug`, `fatal`, `infolevel`, `library`, `main`, `note`, `os`, `screen`,
+`screenheight`, `screenwidth`, `version`, `warning`, plus the key names
+returned by `inkey$` and `keyboard message$()` such as `up`, `down`, `left`,
+`right`, `home`, `end`, `ins`, `del`, `esc`, `enter`, `backspace`, `tab`,
+`scrnup`, `scrndown` and `f1` to `f24`.
+
+## Odds and ends
+
+- `to` is both the upper bound in `for` loops and the separator between two
+  points in drawing commands: `draw line 10,10 to 100,100, "Main"`.
+- `;` at the end of `print` suppresses the newline; `,` moves to the next tab
+  stop.
+- `--` as the only argument of a menu or popup menu item is a separator line.
+- A program may start with a shebang line, `#!/boot/system/bin/renkubasic`, to
+  be run directly from a Terminal; the `#` must be the first character.

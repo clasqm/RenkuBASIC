@@ -6,7 +6,7 @@ and the Haiku/RenkuOS API (see AGENTS.md).
 ## Conversion status
 
 The original version of this planning document is preserved as BUILDING-original.md.
-Phases 0-4 have been implemented; phases 5-8 are still open.
+Phases 0-5 have been implemented; phases 6-8 are still open.
 
 ### Phase 0 (build system) - implemented
 
@@ -91,15 +91,36 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
   apart; they are distinguished by the executable name and by their window
   titles.
 
-- Not done: Phase 5 (user manual), Phase 6 (source cleanup), Phase 7
-  (BUILDREPORT.md), Phase 8 (continuous development).
+### Phase 5 (user manual) - implemented
+
+- The English manual is in `Documentation/manual-en/`: `index.md`, the sixteen
+  chapters of the prescribed layout and appendices A to D. It is Markdown, one
+  file per chapter, with the exact file names the plan requires.
+- It was written from `Documentation/Help_EN`, corrected against `src/` where
+  the help text is wrong or stale (for example `xor(7,4)` is 3, not 2, and
+  `arrayerase` only deletes whole arrays). Each keyword or function has a short
+  example that runs on its own.
+- Branding follows Phase 3: "yab" and "yabasic" read "RenkuBASIC" except in
+  historical sentences, and "BeOS", "Zeta" and "Haiku" read "RenkuOS".
+- Appendix A lists every command alphabetically with chapter links; Appendix B
+  (RenkuBASIC-only commands) is empty; Appendix C lists `bind`, the `-bind`
+  option and the `peek("isbound")` behaviour; Appendix D describes
+  `rkb_launcher`.
+- The manual has been handed over for editing. German, French and Italian
+  translations follow once the English text is settled.
+- `Documentation/` still holds the old help files and still documents `bind`.
+  They are left in place; the new manual does not rely on them.
+
+- Not done: Phase 6 (source cleanup), Phase 7 (BUILDREPORT.md), Phase 8
+  (continuous development).
 
 ### Decisions awaiting the user's permission
 
 - Windows-only code and non-BeOS UNIX/X11 code remain in the interpreter as
   cruft. It is not compiled on RenkuOS; removing it is a Phase 3 question.
-- Documentation/ still documents `bind`. It is left untouched until the Phase 5
-  manual replaces it.
+- The old help files in Documentation/ still document `bind`. The Phase 5
+  manual supersedes them, but they are left untouched; deleting them is a Phase
+  6 question.
 - The .rdef is now applied to the executable by the CMake build (Phase 4,
   using rc and xres). resattr.cpp and resattrMakefile are no longer needed and
   are candidates for removal in Phase 6.
