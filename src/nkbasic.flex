@@ -39,7 +39,7 @@ int flex_line=0; /* line number counted in flex */
 %}
 
 WS [ \t\f\r\v]
-NAME ([A-Za-z_][A-za-z0-9_]*\.[A-Za-z_][A-za-z0-9_]*)|([A-Za-z_][A-za-z0-9_]*)
+NAME ([A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*)
 
 %option noyywrap
 %x PRELNO

@@ -1012,6 +1012,7 @@ int YabInterface::TabViewGet(const char* id)
 		}
 	}
 	Error(id, "TABVIEW");
+	return -1;
 }
 
 void YabInterface::Launch(const char* strg)
@@ -1366,7 +1367,7 @@ int YabInterface::CreateSVG(BRect frame, const char* FileName, const char* windo
 		Error(window, "VIEW");
 	return ret;
 #else
-	//return 2;
+	return 2;
 #endif
 }
 void YabInterface::Region(BRect frame, const char* region_id,const char* view)
@@ -1478,7 +1479,7 @@ void YabInterface::StatusBarSet(const char* id, int r, int g, int b)
 				myBar = cast_as(myView->FindView(id), BStatusBar);
 				if(myBar)
 				{
-					rgb_color rgb = {r,g,b,255};
+					rgb_color rgb = {(uint8)r,(uint8)g,(uint8)b,255};
 					myBar->SetBarColor(rgb);
 					w->Unlock();
 					return;
@@ -3085,7 +3086,7 @@ void YabInterface::SetSlider(const char* id, const char* part, int r, int g, int
 				mySlider = cast_as(myView->FindView(id), BSlider);
 				if(mySlider)
 				{
-					rgb_color rgb = {r,g,b,255};
+					rgb_color rgb = {(uint8)r,(uint8)g,(uint8)b,255};
 					if(barcolor)
 						mySlider->SetBarColor(rgb);
 					else
@@ -3176,7 +3177,7 @@ void YabInterface::SetOption(const char* id, const char* option, int r, int g, i
 				BView *target = myView->FindView(id);
 				if(target)
 				{
-					rgb_color rgb = {r,g,b,0};
+					rgb_color rgb = {(uint8)r,(uint8)g,(uint8)b,0};
 					target->SetViewColor(rgb);
 					w->Unlock();
 					return;
@@ -3392,7 +3393,7 @@ void YabInterface::ColorControl(const char* id, int r, int g, int b)
 				myCControl = cast_as(myView->FindView(id), BColorControl);
 				if(myCControl)
 				{
-					rgb_color t = {r,g,b,255};
+					rgb_color t = {(uint8)r,(uint8)g,(uint8)b,255};
 					myCControl->SetValue(t);
 					w->Unlock();
 					return;
@@ -4804,6 +4805,7 @@ int YabInterface::TextGet(const char* title, const char* option, const char* opt
 		}
 	}
 	Error(title, "TEXTEDIT");
+	return ret;
 }
 
 double YabInterface::TextGet(const char* title, const char* option, int line)
@@ -4839,6 +4841,7 @@ double YabInterface::TextGet(const char* title, const char* option, int line)
 		}
 	}
 	Error(title, "TEXTEDIT");
+	return ret;
 }
 
 int YabInterface::TextGet(const char* title, const char* option)
@@ -4916,6 +4919,7 @@ int YabInterface::TextGet(const char* title, const char* option)
 		}
 	}
 	Error(title, "TEXTEDIT");
+	return ret;
 }
 
 const char* YabInterface::TextGet(const char* title, int linenum)
@@ -4955,6 +4959,7 @@ const char* YabInterface::TextGet(const char* title, int linenum)
 		}
 	}
 	Error(title, "TEXTEDIT");
+	return "";
 }
 
 const char* YabInterface::TextGet6(const char* title, const char* option)
@@ -5002,6 +5007,7 @@ const char* YabInterface::TextGet6(const char* title, const char* option)
 		}
 	}
 	Error(title, "TEXTEDIT");
+	return "";
 }
 
 double YabInterface::DrawGet(const char* option, const char* txt, const char* view)
@@ -5111,6 +5117,7 @@ int YabInterface::DrawGet(BPoint coord, const char* option, const char* view)
 {
 	BString t(option);
 	
+	return 0;
 }
 
 void YabInterface::TextClear(const char* title)
@@ -5166,6 +5173,7 @@ const char* YabInterface::TextGet(const char* title)
 		}
 	}
 	Error(title, "TEXTEDIT");
+	return "";
 }
 
 void YabInterface::TreeBox1(BRect frame, const char* id, int scrollbarType, const char* view)
@@ -5594,6 +5602,7 @@ const char* YabInterface::TreeboxGet(const char* treebox, int pos)
 		}
 	}
 	Error(treebox, "TREEBOX");
+	return "";
 }
 
 int YabInterface::TreeboxCount(const char* treebox)
@@ -5622,6 +5631,7 @@ int YabInterface::TreeboxCount(const char* treebox)
 		}
 	}
 	Error(treebox, "TREEBOX");
+	return 0;
 }
 
 BBitmap* YabInterface::loadImage(const char* FileName)
@@ -5918,6 +5928,7 @@ const char* YabInterface::TextControlGet(const char* id)
 		}
 	}
 	Error(id, "TEXTCONTROL");
+	return "";
 }
 
 void YabInterface::ToolTips(const char* view, const char* text)
@@ -6314,7 +6325,7 @@ void YabInterface::ColumnBoxColor(const char* columnbox, const char* option, int
 				myColumnList = cast_as(myView->FindView(columnbox), BColumnListView);
 				if(myColumnList)
 				{
-					rgb_color rgb = {r,g,b,255};
+					rgb_color rgb = {(uint8)r,(uint8)g,(uint8)b,255};
 					myColumnList->SetColor(col, rgb);
 					myColumnList->Refresh();
 					myColumnList->Invalidate();
@@ -6398,6 +6409,7 @@ const char* YabInterface::ColumnBoxGet(const char* columnbox, int column, int po
 		}
 	}
 	Error(columnbox, "COLUMNBOX");
+	return "";
 }
 
 int YabInterface::ColumnBoxCount(const char* columnbox)
@@ -6425,6 +6437,7 @@ int YabInterface::ColumnBoxCount(const char* columnbox)
 		}
 	}
 	Error(columnbox, "COLUMNBOX");
+	return 0;
 }
 int YabInterface::ColumnBoxCountColumns(const char* columnbox)
 {
@@ -6451,6 +6464,7 @@ int YabInterface::ColumnBoxCountColumns(const char* columnbox)
 		}
 	}
 	Error(columnbox, "COLUMNBOX");
+	return 0;
 }
 void YabInterface::ListboxAdd(const char* listbox, const char* item)
 {
@@ -6606,6 +6620,7 @@ const char* YabInterface::ListboxGet(const char* listbox, int pos)
 		}
 	}
 	Error(listbox, "LISTBOX");
+	return "";
 }
 
 int YabInterface::ListboxCount(const char* listbox)
@@ -6634,6 +6649,7 @@ int YabInterface::ListboxCount(const char* listbox)
 		}
 	}
 	Error(listbox, "LISTBOX");
+	return ret;
 }
 
 
@@ -7195,6 +7211,7 @@ const char* YabInterface::Calendar(const char* id)
 		}
 	}
 	Error(id, "CALENDAR");
+	return "";
 }
 
 void YabInterface::Calendar(const char* id, const char* date)
@@ -7481,6 +7498,7 @@ double YabInterface::ScrollbarGet(const char* scrollview, const char* option)
 		Error(scrollview, "SCROLLBAR");
 	}
 	ErrorGen("Unknown option");
+	return res;
 }
 
 void YabInterface::SplitView(BRect frame, const char* id, int isVertical, int style, const char* view)
@@ -7638,6 +7656,7 @@ double YabInterface::SplitViewGet(const char* splitView, const char* option)
 		}
 	}
 	Error(splitView, "SPLITVIEW");
+	return ret;
 }
 
 void YabInterface::StackViews(BRect frame, const char* id, int number, const char* view)
@@ -7733,6 +7752,7 @@ int YabInterface::StackViewGet(const char* id)
 		}
 	}
 	Error(id, "STACKVIEW");
+	return -1;
 }
 
 
@@ -7790,7 +7810,7 @@ void YabInterface::TextURL(const char* id, const char* option, int r, int g, int
 				myURLView = cast_as(myView->FindView(id), URLView);
 				if(myURLView)
 				{
-					rgb_color col = {r,g,b,255};
+					rgb_color col = {(uint8)r,(uint8)g,(uint8)b,255};
 					switch(opt)
 					{
 						case 1: myURLView->SetColor(col);
@@ -7854,6 +7874,7 @@ int YabInterface::ColorControlGet(const char* colorcontrol, const char* option)
 		}
 	}
 	Error(colorcontrol, "COLORCONTROL");
+	return -1;
 }
 
 int YabInterface::SliderGet(const char* slider)
@@ -7882,6 +7903,7 @@ int YabInterface::SliderGet(const char* slider)
 		}
 	}
 	Error(slider, "SLIDER");
+	return ret;
 }
 void YabInterface::Menu(const char* menuHead, int isRadio, const char* view)
 {
@@ -8537,6 +8559,7 @@ int YabInterface::SpinControlGet(const char *spinControl)
 		}
 	}
 	Error(spinControl, "SPINCONTROL");
+	return ret;
 }
 
 const char* YabInterface::PopUpMenu(double x, double y, const char* menuItems, const char* view)
@@ -8749,6 +8772,7 @@ int YabInterface::DropBoxCount(const char* dropbox)
 		}
 	}
 	Error(dropbox, "DROPBOX");
+	return ret;
 }
 
 const char* YabInterface::DropBoxGet(const char* dropbox, int position)
@@ -8792,6 +8816,7 @@ const char* YabInterface::DropBoxGet(const char* dropbox, int position)
 		}
 	}
 	Error(dropbox, "DROPBOX");
+	return "";
 }
 
 double YabInterface::MenuHeight()
@@ -9100,6 +9125,7 @@ int YabInterface::BitmapColor(double x, double y, const char* bitmap, const char
 		}
 	}
 	Error(bitmap, "BITMAP");
+	return 0;
 }
 
 void YabInterface::BitmapDraw(double x, double y, const char* bitmap, const char* mode, const char* view)
@@ -9661,6 +9687,7 @@ int YabInterface::BitmapGet(const char* id, const char* option)
 		}
 	}
 	Error(id, "BITMAP");
+	return 0;
 }
 
 int YabInterface::BitmapSave(const char* id, const char* filename, const char* type)
@@ -9700,6 +9727,7 @@ int YabInterface::BitmapSave(const char* id, const char* filename, const char* t
 		}
 	}
 	Error(id, "BITMAP");
+	return 1;
 }
 
 void YabInterface::Canvas(BRect frame, const char* id, const char* view)
@@ -10430,6 +10458,7 @@ void YabInterface::Treebox13(const char* id,const char* option, int pos)
 
 int YabInterface::TreeboxGetOpt(const char* id, const char* option, int pos)
 {
+	return 0;
 }
 
 int YabInterface::ListboxGetNum(const char* id)
@@ -10457,6 +10486,7 @@ int YabInterface::ListboxGetNum(const char* id)
 		}
 	}
 	Error(id, "LISTBOX");
+	return 0;
 }
 
 int YabInterface::DropboxGetNum(const char* id)
@@ -10488,6 +10518,7 @@ int YabInterface::DropboxGetNum(const char* id)
 		}
 	}
 	Error(id, "DROPBOX");
+	return 0;
 }
 
 int YabInterface::TreeboxGetNum(const char* id)
@@ -10515,6 +10546,7 @@ int YabInterface::TreeboxGetNum(const char* id)
 		}
 	}
 	Error(id, "TREEBOX");
+	return 0;
 }
 
 int YabInterface::ColumnboxGetNum(const char* id)
@@ -10542,6 +10574,7 @@ int YabInterface::ColumnboxGetNum(const char* id)
 		}
 	}
 	Error(id, "COLUMNBOX");
+	return 0;
 }
 
 void YabInterface::Attribute1(const char* type, const char* name, const char* value, const char* filename)
@@ -11140,6 +11173,7 @@ const char* YabInterface::AttributeGet1(const char* name, const char* filename)
 		}
 	return List.String();		
 	}	
+	return "";
 }
 double YabInterface::AttributeGet2(const char* name, const char* filename)
 {
@@ -11322,6 +11356,7 @@ int YabInterface::Default_TimeZone()
 {
 	
 	//GetDefaultTimeZone(BTimeZone * timezone);
+	return 0;
 }
 const char* YabInterface::Available_TimeZones() //added 2022/08/04 lorglas
 {
@@ -11347,6 +11382,7 @@ const char* YabInterface::Available_TimeZones() //added 2022/08/04 lorglas
 		printf("Nothing found: %s",CID.String());
 	}
 	return List.String();*/
+	return "";
 }
 const char* YabInterface::B_FileSize(const char* name) //added 2021/12/29 lorglas
 {
@@ -12871,7 +12907,7 @@ void yi_Bitmap(double w, double h, const char* id,YabInterface* yab)
 
 int yi_BitmapColor(double x, double y, const char* id, const char* option, YabInterface *yab)
 {
-	yab->BitmapColor(x,y, id, option);
+	return yab->BitmapColor(x,y, id, option);
 }
 
 void yi_BitmapDraw(double x, double y, const char* bitmap, const char* mode, const char* view,YabInterface* yab)
