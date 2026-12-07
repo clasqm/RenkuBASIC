@@ -71,6 +71,8 @@ find_library(BE_LIBRARY be REQUIRED)
 find_library(ROOT_LIBRARY root REQUIRED)
 find_library(TRANSLATION_LIBRARY translation REQUIRED)
 find_library(MEDIA_LIBRARY media REQUIRED)
+find_library(GAME_LIBRARY game REQUIRED)
+find_library(TRACKER_LIBRARY tracker REQUIRED)
 find_library(NCURSES_LIBRARY ncurses REQUIRED)
 
 # Haiku installs the ncurses headers in a private subdirectory.
@@ -88,6 +90,8 @@ set(RENKUBASIC_LIBS
   ${ROOT_LIBRARY}
   ${TRANSLATION_LIBRARY}
   ${MEDIA_LIBRARY}
+  ${GAME_LIBRARY}
+  ${TRACKER_LIBRARY}
   ${NCURSES_LIBRARY}
 )
 
