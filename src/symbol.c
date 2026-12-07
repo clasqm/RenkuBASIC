@@ -632,7 +632,7 @@ int erasearray(struct command *cmd)
     s = pop(stSTRING_OR_NUMBER_ARRAYREF);
     if (!s || !s->pointer) {
         error(ERROR, "ERASE expects an array name");
-        return;
+        return 0;
     }
 
     name = s->pointer;

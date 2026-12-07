@@ -110,7 +110,7 @@ int mmain(int argc,char **argv, YabInterface* y)
   int len;
 
   yab = y;
-  appdirectory = yi_GetApplicationDirectory(yab);
+  appdirectory = (char *)yi_GetApplicationDirectory(yab);
 
   // appdirectory=(char *)my_malloc(sizeof(argv[0]));
   // strcpy(appdirectory, argv[0]);
