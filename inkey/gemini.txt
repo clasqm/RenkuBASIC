@@ -1,0 +1,17 @@
+write a cross-platform CLI program in C or C++ that does the following
+
+wait until the user presses a key on the keyboard and returns this very key. An optional argument specifies the number of seconds to wait; if omitted,  wait indefinitely
+
+For normal keys, simply return the key, e.g. a, 1 or !. For function keys you will get f1, f2 and so on. Other special keys will return these strings respectively: enter, backspace, del, esc, scrnup (for screen up), scrndown and tab. Modifier keys (e.g. ctrl, alt or shift) by themself can not be detected (however, if you press shift and e.g. a simultaniously, inkey$ will return the letter A instead of a of course).
+
+ncurses6, version 6.6 is available if required
+
+
+This cross-platform C++ CLI program captures single keypresses without waiting for the Enter key using Windows Console API on Windows and POSIX termios with poll on Linux/macOS.
+
+
+remove windows comaptibility. Target OS is Haiku.
+
+
+This version targets Haiku OS directly using POSIX termios and poll for raw terminal input and escape sequence parsing, removing all Windows platform code.
+
