@@ -1,6 +1,6 @@
 #include <Entry.h>
 #include <Directory.h>
-#include "YabFilePanelLooper.h"
+#include "NkbFilePanelLooper.h"
 
 YabFilePanelLooper::YabFilePanelLooper(sem_id semaphore) : BLooper("YabFilePanelLooper")
 {

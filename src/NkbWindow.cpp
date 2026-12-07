@@ -15,7 +15,7 @@
 #include <TextControl.h>
 #include <Window.h>
 #include <stdio.h>
-#include "YabWindow.h"
+#include "NkbWindow.h"
 #include "column/ColumnListView.h"
 
 const uint32 YABBUTTON                  = 'YBbu'; 

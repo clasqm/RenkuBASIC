@@ -16,24 +16,23 @@ can be found at www.yabasic.de
 
 /* ------------- includes ---------------- */
 
-// include "YabInterface.h"
+// include "NkbInterface.h"
 
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"       /* all prototypes and structures */
+#include "nkbasic.h"       /* all prototypes and structures */
 #endif
 
 
 /* ------------- defines ---------------- */
 
 #define DONE {current=current->next;break;}  /* reduces type-work */
-#define COPYRIGHT "  Original yabasic Copyright 1995-2006 by Marc-Oliver Ihm\n\tyab Copyright 2006-2009 by Jan Bungeroth\n\tyab improvements Copyright 2013-2018 by Jim Saxton\n\tyab improvements Copyright 2018-2020 by BeSly Software Solutions (also thanks to Stephan Aßmus for Correction of Code)\n\tyab improvements Copyright 2021-2026 by BeSly Software Solutions\n"
+#define COPYRIGHT "  Original yabasic Copyright 1995-2026 by Marc-Oliver Ihm\n\tyab Copyright 2006-2009 by Jan Bungeroth\n\tyab improvements Copyright 2013-2018 by Jim Saxton\n\tyab improvements Copyright 2018-2026 by BeSly Software Solutions \n\t(also thanks to Stephan Aßmus for Correction of Code)\n\tRenkuBASIC Copyright 2026 Michel Clasquin.\n"
 #define BANNER \
-"\n        yab is yabasic, a BASIC programming language for Haiku.\n        This is version " VERSION ", built on "\
-ARCHITECTURE " on " BUILD_TIME "\n\n      " COPYRIGHT "\n\n"
+"\n    RenkuBASIC, a BASIC programming language for RenkuOS.\n    This is version " VERSION ", built on " BUILD_TIME "\n\n" COPYRIGHT "\n"
 #define BANNER_VERSION \
-"yab " VERSION ", built on " ARCHITECTURE "\n" COPYRIGHT
-#define YABFORHELP "(type 'yab -help' for help)"
-#define YABMAGIC "__YaBaSiC_MaGiC_CoOkIe__"
+"RenkuBASIC " VERSION ", built on " ARCHITECTURE "\n" COPYRIGHT
+#define RKB_FORHELP "(type 'renkubasic -help' for help)"
+
 
 /* ------------- external references ---------------- */
 
@@ -54,8 +53,6 @@ static void chop_command(char *,int *,char ***); /* chops WIN95-commandline */
 void create_docu_array(void); /* create array with documentation */
 int equal(char *,char *,int); /* helper for processing options */
 void do_help(char *); /* process help option */ 
-static int mybind(char *); /* bind a program to the interpreter and save it */
-char *find_interpreter(char *); /* find interpreter with full path */
 
 /* ------------- global variables ---------------- */
 
@@ -70,25 +67,22 @@ static int note_count; /* number of notes */
 static int warning_count; /* number of warning messages */
 static int error_count; /* number of error messages */
 int interactive; /* true, if commands come from stdin */
-int is_bound; /* true, if this executable is bound */
 char* appdirectory;
-static char *to_bind=NULL; /* name bound program to be written */
-FILE *bound_program=NULL; /* points to embedded yabasic program (if any) */
 char *string; /* for trash-strings */
 char *errorstring; /* for error-strings */
 int errorcode; /* error-codes */
 int enterkeyflag = 0; /* press enter to end program */
 static int commandcount; /* total number of commands */
 int program_state;  /* state of program */
-char *progname=NULL; /* name of yabasic-program */
+char *progname=NULL; /* name of RenkuBASIC program */
 int print_docu=FALSE; /* TRUE, if only docu should be printed */
 int hold_docu=FALSE; /* TRUE, if docu should be printed in portions */
 #ifdef WINDOWS
 DWORD InitialConsole; /* initial state of console window */
 #endif
 char *explanation[cLAST_COMMAND-cFIRST_COMMAND+1]; /* explanations of commands */
-char *explicit=NULL; /* yabasic commands given on the command line */
-char **yabargv; /* arguments for yabasic */
+char *explicit=NULL; /* RenkuBASIC commands given on the command line */
+char **yabargv; /* arguments for a RenkuBASIC program */
 int yabargc; /* number of arguments in yabargv */
 static int endreason=erNONE; /* reason for termination */
 static int exitcode=0;
@@ -100,7 +94,6 @@ char library_default[200]; /* default full path to search libraries */
 static struct command *docuhead=NULL; /* first docu in main */
 static int docucount=0; /* number of docu-lines in array */
 int check_compat=0; /* true, if compatibility should be checked */
-static char *interpreter_path=NULL; /* name of interpreter executing; i.e. ARGV[0] */
 static char *main_file_name=NULL; /* name of program to be executed */
 
 YabInterface *yab;
@@ -144,7 +137,7 @@ int mmain(int argc,char **argv, YabInterface* y)
   myclass.cbClsExtra=0; /* no extra bytes */
   myclass.cbWndExtra=0;
   myclass.hInstance=this_instance;
-  myclass.hIcon=LoadIcon(this_instance,"yabasicIcon");
+  myclass.hIcon=LoadIcon(this_instance,"renkubasicIcon");
   myclass.hCursor=LoadCursor(NULL,IDC_ARROW); /*  standard cursor */
   myclass.hbrBackground=(HBRUSH)COLOR_WINDOW; /* default-background */
   myclass.lpszMenuName=NULL;
@@ -182,10 +175,6 @@ int mmain(int argc,char **argv, YabInterface* y)
   }
 #endif
   
-  /* find out, if this executable is bound to a yabasic program */
-  interpreter_path=find_interpreter(argv[0]);
-  is_bound=isbound();
-
   /* parse arguments */
   parse_arguments(argc,argv);
   
@@ -202,7 +191,7 @@ int mmain(int argc,char **argv, YabInterface* y)
 #endif
     
   time(&compilation_start);
-  error(DEBUG,"this is yab " VERSION);
+  error(DEBUG,"this is RenkuBASIC " VERSION);
   initialize();
   program_state=INITIALIZED;
 
@@ -215,7 +204,7 @@ int mmain(int argc,char **argv, YabInterface* y)
     printf("create your program with an EXTERNAL EDITOR, if you want to keep it.\n");
 #ifdef UNIX
 #ifndef BEOS
-    printf("Type 'man yabasic' or see the file yabasic.htm for more information.\n\n");
+    printf("See the documentation for more information.\n\n");
 #else
     printf("See the documentation for more information.\n\n");
 #endif
@@ -234,19 +223,6 @@ int mmain(int argc,char **argv, YabInterface* y)
   
   time(&compilation_end);
 
-  if (to_bind) {
-    struct libfile_name *lib;
-    if (mybind(to_bind)) {
-      sprintf(string,"Successfully bound '%s' and '%s' into '%s'",interpreter_path,main_file_name,to_bind);
-      error(INFO,string);
-      end_it();
-    } else {
-      sprintf(string,"could not bind '%s' and '%s' into '%s'",interpreter_path,main_file_name,to_bind);
-      error(ERROR,string);
-      end_it();
-    }
-  }
-  
   if (errorlevel>ERROR && !check_compat) {
     program_state=RUNNING;
     run_it(yab);
@@ -456,7 +432,6 @@ static void parse_arguments(int cargc,char *cargv[])
   yabargv=(char **)my_malloc((larg+cargc+1)*sizeof(char *));
   yabargc=0;
   
-  if (is_bound) options_done=1;
   /* process options */
   for(ar=1;ar<argc;ar++) {
     option=argv[ar];
@@ -478,7 +453,7 @@ static void parse_arguments(int cargc,char *cargv[])
       } else if (equal("-infolevel",option,2)) {
 	ar++;
 	if (ar>=argc) {
-	  error(ERROR,"no infolevel specified " YABFORHELP);
+	  error(ERROR,"no infolevel specified " RKB_FORHELP);
 	  end_it();
 	}
 	info=argv[ar];
@@ -489,7 +464,7 @@ static void parse_arguments(int cargc,char *cargv[])
 	else if (!strncmp(info,"fatal",strlen(info))) infolevel=FATAL;
 	else if (!strncmp(info,"bison",strlen(info))) {yydebug=1;infolevel=DEBUG;}
 	else {
-	  sprintf(string,"there's no infolevel '%s' " YABFORHELP,argv[ar]);
+	  sprintf(string,"there's no infolevel '%s' " RKB_FORHELP,argv[ar]);
 	  error(ERROR,string);
 	  end_it();
 	}
@@ -497,7 +472,7 @@ static void parse_arguments(int cargc,char *cargv[])
       /*else if (equal("-fg",option,3) || equal("-foreground",option,4)) {   
 	ar++;
 	if (ar>=argc) {
-	  error(ERROR,"no foreground colour specified " YABFORHELP);
+	  error(ERROR,"no foreground colour specified " RKB_FORHELP);
 	  end_it();
 	}
 	foreground=my_strdup(argv[ar]);
@@ -518,14 +493,6 @@ static void parse_arguments(int cargc,char *cargv[])
 	}
 	geometry=my_strdup(argv[ar]);     
       }*/
-      else if (equal("-bind",option,3)) {
-	ar++;
-	if (ar>=argc) {
-	  error(ERROR,"name of bound program to be written is missing");
-	  end_it();
-	}
-	to_bind=my_strdup(argv[ar]);
-      }
       else if (equal("-execute",option,2)) {             
 	ar++;
 	if (ar>=argc) {
@@ -578,10 +545,10 @@ static void parse_arguments(int cargc,char *cargv[])
 	  main_file_name=my_strdup(argv[ar+1]);
 	}
       } else if (!print_docu && *option=='-') {
-	sprintf(string,"unknown or ambigous option '%s' " YABFORHELP,option);
+	sprintf(string,"unknown or ambigous option '%s' " RKB_FORHELP,option);
 	error(ERROR,string);
 	end_it();
-      } else if (!is_bound && !inputfile && !explicit) { /* not an option */
+      } else if (!inputfile && !explicit) { /* not an option */
 	if (!main_file_name) main_file_name=my_strdup(argv[ar]);
 	inputfile=fopen(main_file_name,"r");
 	if (inputfile==NULL) {
@@ -597,9 +564,9 @@ static void parse_arguments(int cargc,char *cargv[])
 	    progname++;
 	  else 
 	    progname=main_file_name;
-	  if (!progname) progname="yab";
+	  if (!progname) progname="renkubasic";
 	}
-      } else {    /* option for yabasic program */
+      } else {    /* option for a RenkuBASIC program */
 	yabargv[yabargc]=my_strdup(argv[ar]);
 	yabargc++;
       }
@@ -612,17 +579,14 @@ static void parse_arguments(int cargc,char *cargv[])
   interactive=FALSE;
   
 #ifdef WINDOWS
-  if (is_bound || !progname) {
+  if (!progname) {
     SetConsoleTitle("");
   } else {
     SetConsoleTitle(progname);
   }
 #endif
   
-  if (is_bound) {
-    inputfile=bound_program;
-    main_file_name=my_strdup(interpreter_path);
-  } else if (!inputfile && !explicit) {
+  if (!inputfile && !explicit) {
     interactive=TRUE;
     inputfile=stdin;
     main_file_name="standard input";
@@ -653,15 +617,15 @@ void do_help(char *op) /* process help option */
       fprintf(stderr,"%s",BANNER);
       fprintf(stderr,"For more help try one of these options:\n");
       fprintf(stderr,"  -help-license : show license and conditions of copying\n");
-      fprintf(stderr,"  -help-usage   : invoking yabasic and commandline options\n\n");
+      fprintf(stderr,"  -help-usage   : invoking RenkuBASIC and commandline options\n\n");
 #ifdef UNIX
 #ifndef BEOS
-      fprintf(stderr,"Type 'man yabasic' or see the file yabasic.htm for a description\n");
+      fprintf(stderr,"See the documentation for a description of the language.\n\n");
 #else
       fprintf(stderr,"Read the documentation for a description of the language.\n\n");
 #endif
 #else
-      fprintf(stderr,"See the file yabasic.htm (accessible from the start-menu) for a\ndescription");
+      fprintf(stderr,"See the documentation for a description of the language.\n\n");
 #endif    
 //      fprintf(stderr,"of the language, or go to www.yabasic.de for the latest\n");
 //      fprintf(stderr,"information and other yabasic resources.\n\n");
@@ -669,16 +633,15 @@ void do_help(char *op) /* process help option */
   } else if (equal("-license",op,2) || equal("-licence",op,2)) {
     fprintf(stderr,"\n%s\n",YABLICENSE);
   } else if (equal("-usage",op,2)) {
-    fprintf(stderr,"\nUsage:        yab [OPTIONS] [FILENAME [ARGUMENTS]]\n\n");
-    fprintf(stderr,"FILENAME  : file, which contains the yab program; omit it to type\n");
+    fprintf(stderr,"\nUsage:        renkubasic [OPTIONS] [FILENAME [ARGUMENTS]]\n\n");
+    fprintf(stderr,"FILENAME  : file, which contains the RenkuBASIC program; omit it to type\n");
     fprintf(stderr,"            in your program on the fly (terminated by a double newline)\n");
-    fprintf(stderr,"ARGUMENTS : strings, that are available from within the yab program\n\n");
+    fprintf(stderr,"ARGUMENTS : strings, that are available from within the RenkuBASIC program\n\n");
     fprintf(stderr,"available OPTIONS:\n");
     fprintf(stderr,"   -help               : print help message and other help options\n");
-    fprintf(stderr,"   -version            : show version of yab\n");
+    fprintf(stderr,"   -version            : show version of RenkuBASIC\n");
     fprintf(stderr,"   -infolevel [dnwefb] : set infolevel to debug,note,warning,error or fatal\n");
-    fprintf(stderr,"   -execute COMMANDS   : execute yab COMMANDS right away\n");
-    fprintf(stderr,"   -bind BOUND         : bind interpreter with FILENAME into BOUND\n");
+    fprintf(stderr,"   -execute COMMANDS   : execute RenkuBASIC COMMANDS right away\n");
 //    fprintf(stderr,"   -geometry x+y       : position graphic window at x,y\n");
 #ifdef UNIX
 //    fprintf(stderr,"   -fg,-bg COL         : specify fore/background color of graphic window\n");
@@ -690,14 +653,14 @@ void do_help(char *op) /* process help option */
 #endif
     fprintf(stderr,"   -docu NAME          : print embedded docu of program or library\n");
     fprintf(stderr,"   -check              : check for possible compatibility problems\n");
-    fprintf(stderr,"   --                  : pass any subsequent words as arguments to yab\n");
+    fprintf(stderr,"   --                  : pass any subsequent words as arguments to the RenkuBASIC program\n");
     fprintf(stderr,"   -librarypath PATH   : directory to search libraries not found in\n");
     fprintf(stderr,"                         current dir (default %s)\n",library_default);
     fprintf(stderr,"   -enter              : waits for the user to press the return key after\n");
     fprintf(stderr,"                         the program finished\n");
     fprintf(stderr,"\n");
   } else {
-    sprintf(string,"unknown or ambigous option '%s' " YABFORHELP,ooop);
+    sprintf(string,"unknown or ambigous option '%s' " RKB_FORHELP,ooop);
     error(ERROR,string);
   }
 }
@@ -739,11 +702,11 @@ static void chop_command(char *command,int *argc,char ***argv)
     i++;
   }
   
-  /* fill yabasic into argv[0] */
+  /* fill renkubasic into argv[0] */
   *argv=my_malloc((count+1)*sizeof(char *));
   list=*argv;
   *argc=count+1;
-  *list=my_strdup("yabasic");
+  *list=my_strdup("renkubasic");
   
   /* fill in other strings */
   i=0;
@@ -891,12 +854,10 @@ static void initialize(void)
   s=get_sym("yabos$",sySTRING,amADD_GLOBAL);
   if (s->pointer) my_free(s->pointer);
 #ifdef UNIX
-#ifndef BEOS
-  s->pointer=my_strdup("unix");
-#elseifdef HAIKU
-  s->pointer=my_strdup("Haiku");
+#ifdef BEOS
+  s->pointer=my_strdup("RenkuOS");
 #else
-  s->pointer=my_strdup("BeOS");
+  s->pointer=my_strdup("unix");
 #endif
 #else
   s->pointer=my_strdup("windows");
@@ -1039,7 +1000,6 @@ static void initialize(void)
   explanation[cDOCU]="DOCU";
   explanation[cEND]="END";
   explanation[cEXIT]="EXIT";
-  explanation[cBIND]="BIND";
   explanation[cERROR]="ERROR";
   explanation[cSTARTFOR]="STARTFOR";
   explanation[cFORCHECK]="FORCHECK";
@@ -1676,8 +1636,6 @@ static void run_it(YabInterface* yab)
 	forincrement(); DONE;
       case cSTARTFOR:
 	startfor(); DONE;
-      case cBIND:
-	mybind(pop(stSTRING)->pointer); DONE;
       case cEND:
 	endreason=erEOF; break;
       case cEXIT:
@@ -1850,12 +1808,7 @@ struct libfile_name *new_file(char *l,char *s) /* create a new structure for lib
   
   /* check, if library has already been included */
   for(curr=libfile_stack[0];curr;curr=curr->next) {
-    if (!strcmp(curr->l,l)) {
-      if (is_bound) 
-	return curr;
-      else
-	return NULL;
-    }
+    if (!strcmp(curr->l,l)) return NULL;
   }
 
   new=my_malloc(sizeof(struct libfile_name));
@@ -2041,228 +1994,6 @@ void create_docu_array(void) /* create array with documentation */
 } 
 
 
-int isbound(void) /* check if this interpreter is bound to a program */
-{
-/*
-  if (!interpreter_path || !interpreter_path[0]) {
-    error(FATAL,"interpreter_path is not set !");
-    return 0;
-  }
-  if (!(interpreter=fopen(interpreter_path,"r"))) {
-    sprintf(string,"Couldn't open '%s' to check, if it is bound: %s",interpreter_path,my_strerror(errno));
-    error(WARNING,string);
-    return 0;
-  }
-
-  if(sizeof(myProg)>1)
-  	return 1;
-  else
-  	return 0;
-  */
-  FILE *interpreter;
-  int i;
-  int c;
-  int proglen=0;
-  int bound=1;
-  
-  if (!interpreter_path || !interpreter_path[0]) {
-    error(FATAL,"interpreter_path is not set !");
-    return 0;
-  }
-  if (!(interpreter=fopen(interpreter_path,"r"))) {
-    sprintf(string,"Couldn't open '%s' to check, if it is bound: %s",interpreter_path,my_strerror(errno));
-    error(WARNING,string);
-    return 0;
-  }
-
-  if (fseek(interpreter,0-strlen(YABMAGIC)-1,SEEK_END)) {
-    sprintf(string,"Couldn't seek within '%s': %s",interpreter_path,my_strerror(errno));
-    error(WARNING,string);
-    return 0;
-  }
-  for(i=0;i<strlen(YABMAGIC);i++) {
-    c=fgetc(interpreter);
-    if (c==EOF || c!=(YABMAGIC)[i]) bound=0;
-  }
-  if (!bound) {
-    fclose(interpreter);
-    return bound;
-  }
-  
-  if (fseek(interpreter,0-strlen(YABMAGIC)-5-8-1,SEEK_END)) {
-    sprintf(string,"Couldn't seek within '%s': %s",interpreter_path,my_strerror(errno));
-    error(WARNING,string);
-    return 0;
-  }
-  if (!fscanf(interpreter,"%d",&proglen)) {
-    error(WARNING,"Could not read length of embedded program");
-    return 0;
-  }
-
-  if (fseek(interpreter,0-strlen(YABMAGIC)-5-8-5-5-proglen,SEEK_END)) {
-    sprintf(string,"Couldn't seek within '%s': %s",interpreter_path,my_strerror(errno));
-    error(WARNING,string);
-    return 0;
-  }
-
-  if (infolevel>=NOTE) {
-    error(NOTE,"Dumping the embedded program, that will be executed:");
-    fprintf(stderr,"     ");
-    for(i=0;i<proglen;i++) {
-      c=fgetc(interpreter);
-      fprintf(stderr,"%c",c);
-      if (c=='\n' && i<proglen-1) fprintf(stderr,"     ");
-    }
-    error(NOTE,"End of program, that will be executed");
-    if (fseek(interpreter,0-strlen(YABMAGIC)-5-8-5-5-proglen,SEEK_END)) {
-      sprintf(string,"Couldn't seek within '%s': %s",interpreter_path,my_strerror(errno));
-      error(WARNING,string);
-      return 0;
-    }
-  }
-  bound_program=interpreter;
-  return 1;
-}
-
-
-static int mybind(char *bound) /* bind a program to the interpreter and save it */
-{
-  FILE *fyab;
-  FILE *fprog;
-  FILE *fbound;
-  FILE *flib;
-  int c;
-  char *pc;
-  int i;
-  int proglen=0;
-
-  if (interactive) {
-    error(ERROR,"cannot bind a program when called interactive");
-    return 0;
-  }
-
-  if (!strcmp(interpreter_path,bound)) {
-    sprintf(string,"will not overwrite '%s' with '%s'",bound,interpreter_path);
-    error(ERROR,string);
-    return 0;
-  }
-  if (!strcmp(main_file_name,bound)) {
-    sprintf(string,"will not overwrite '%s' with '%s'",bound,main_file_name);
-    error(ERROR,string);
-    return 0;
-  }
-
-  if (!(fyab=fopen(interpreter_path,"rb"))) {
-    sprintf(string,"could not open '%s' for reading: %s",interpreter_path,my_strerror(errno));
-    error(ERROR,string);
-    return 0;
-  }
-  if (!(fprog=fopen(main_file_name,"rb"))) {
-    sprintf(string,"could not open '%s' for reading: %s",main_file_name,my_strerror(errno));
-    error(ERROR,string);
-    fclose(fyab);
-    return 0;
-  }
-  if (!(fbound=fopen(bound,"wb"))) {
-    sprintf(string,"could not open '%s' for writing: %s",bound,my_strerror(errno));
-    error(ERROR,string);
-    fclose(fyab);
-    fclose(fprog);
-    return 0;
-  }
-
-  if (infolevel>=DEBUG) {
-    sprintf(string,"binding %s and %s into %s",interpreter_path,main_file_name,bound);
-    error(NOTE,string);
-  }
-  
-  while((c=fgetc(fyab))!=EOF) {
-    fputc(c,fbound);
-  }
-  for (i=1;i<libfile_chain_length;i++) {
-     if (!(flib=fopen(libfile_chain[i]->l,"rb"))) {
-      sprintf(string,"could not open '%s' for reading: %s",libfile_chain[i]->l,my_strerror(errno));
-      error(ERROR,string);
-      fclose(flib);
-      return 0;
-    }
-    sprintf(string,"\nimport %s\n",libfile_chain[i]->s);
-    for (pc=string;*pc;pc++) {
-      fputc(*pc,fbound);
-      proglen++;
-    }
-    while((c=fgetc(flib))!=EOF) {
-      fputc(c,fbound);
-      proglen++;
-    }
-  }
-
-  for (pc="\nimport main\n";*pc;pc++) {
-    fputc(*pc,fbound);
-    proglen++;
-  }
-  for (pc="\nimport __END_OF_IMPORT\n";*pc;pc++) {
-    fputc(*pc,fbound);
-    proglen++;
-  }    
-  while((c=fgetc(fprog))!=EOF) {
-    fputc(c,fbound);
-    proglen++;
-  }
-  fprintf(fbound,"\nend\n");
-  fprintf(fbound,"rem %08d\n",proglen);
-  fprintf(fbound,"rem %s\n",YABMAGIC);
-  fclose(fyab);
-  fclose(fprog);
-  fclose(fbound);
-  
-  return 1;
-}
-
-char *find_interpreter(char *name) /* find interpreter with full path */
-{
-  FILE *f;
-  char *path=NULL;
-
-#ifdef WINDOWS
-  path=my_malloc(1000);
-  GetModuleFileName(NULL,path,1000);
-  if (f=fopen(path,"r")) {
-    fclose(f);
-    return path;
-  } else {
-    my_free(path);
-    return my_strdup(name);
-  }
-  
-#else	
-  if (f=fopen(name,"r")) {
-    fclose(f);
-    path=my_strdup(name);
-    return path;
-  } else {
-    char *from,*to,*try;
-    from=to=path=getenv("PATH");
-    try=my_malloc(strlen(path)+strlen(name)+2);
-    to=strchr(to+1,':');
-    while(to) {
-      strncpy(try,from,to-from);
-      try[to-from]=0;
-      if (try[to-from-1]!='/') strcat(try,"/");
-      strcat(try,name);
-      if (f=fopen(try,"r")) {
-	fclose(f);
-	return try;
-      }
-      from=to+1;
-      to=strchr(to+1,':');
-    }
-    return name;
-  }
-#endif
-}
-
-	
 char *my_strerror(int err) { /* return description of error */
 #ifdef WINDOWS
   return strerror(err);

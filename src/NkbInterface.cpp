@@ -73,11 +73,11 @@
 #include "config.h"
 
 #include "CalendarControl.h"
-#include "YabFilePanel.h"
+#include "NkbFilePanel.h"
 #include "SplitPane.h"
 #include "URLView.h"
 #include "Spinner.h"
-#include "YabTabView.h"
+#include "NkbTabView.h"
 #include "TabView.h"
 #ifdef LIBBSVG
 	#include <SVGView.h>
@@ -87,16 +87,16 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "YabInterface.h"
-#include "YabWindow.h"
-#include "YabView.h"
-#include "YabBitmapView.h"
-#include "YabList.h"
+#include "NkbInterface.h"
+#include "NkbWindow.h"
+#include "NkbView.h"
+#include "NkbBitmapView.h"
+#include "NkbList.h"
 
-#include "YabText.h"
-#include "YabMenu.h"
-#include "YabStackView.h"
-#include "column/YabColumnType.h"
+#include "NkbText.h"
+#include "NkbMenu.h"
+#include "NkbStackView.h"
+#include "column/NkbColumnType.h"
 #include "column/ColorTools.h"
 #include "column/ColumnListView.h"
 //Some own cursor added  lorglas 2020/09/08*/
@@ -9789,7 +9789,7 @@ float YabInterface::LoudnessGet()
 	media_node mixer;
 	status_t status = roster->GetAudioMixer(&mixer);
 	if (status != B_OK) {
-		fprintf(stderr, "Yab cannot get audio mixer: %s\n", strerror(status));
+		fprintf(stderr, "RenkuBASIC cannot get audio mixer: %s\n", strerror(status));
 		return 1;
 	}
 	BParameterWeb *ParaWeb;
@@ -9797,7 +9797,7 @@ float YabInterface::LoudnessGet()
 	roster->ReleaseNode(mixer);
 		// the web is all we need :-)
 	if (status != B_OK) {
-		fprintf(stderr, "Yab cannot get parameter ParaWeb for audio mixer: %s\n", strerror(status));
+		fprintf(stderr, "RenkuBASIC cannot get parameter ParaWeb for audio mixer: %s\n", strerror(status));
 		return 1;
 	}
 	BContinuousParameter *gain = NULL;
@@ -9915,7 +9915,7 @@ int YabInterface::MediaSound(const char* filename) //Implementation MediaSound L
 			playFile->ReleaseTrack(track);
 		}
 	}			
-		player = new BSoundPlayer(&playFormat.u.raw_audio, "Yab-Mediaoutput", play_buffer);
+		player = new BSoundPlayer(&playFormat.u.raw_audio, "RenkuBASIC-Mediaoutput", play_buffer);
 		//player->SetVolume(1.0f);
 		player->SetHasData(true);
 		player->Start();	

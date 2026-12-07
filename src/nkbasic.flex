@@ -19,10 +19,10 @@
 
 #include "bison.h"       /* get tokens from BISON */
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"     /* definitions of yabasic */
+#include "nkbasic.h"     /* definitions of RenkuBASIC */
 #endif
-extern int main_lineno; /* defined in yabasic.bison: line number of main file */
-extern int mylineno; /* defined in yabasic.bison: line number of main file */
+extern int main_lineno; /* defined in nkbasic.bison: line number of main file */
+extern int mylineno; /* defined in nkbasic.bison: line number of main file */
 int import_lib(char *); /* import library */
 
 #define MAX_INCLUDE_DEPTH 5
@@ -52,10 +52,8 @@ NAME ([A-Za-z_][A-za-z0-9_]*\.[A-Za-z_][A-za-z0-9_]*)|([A-Za-z_][A-za-z0-9_]*)
   if (--include_stack_ptr<0) {
     return tEOPROG;
   } else {
-    if (!is_bound) {
-      yy_delete_buffer(YY_CURRENT_BUFFER);
-      yy_switch_to_buffer(include_stack[include_stack_ptr]);
-    }
+    yy_delete_buffer(YY_CURRENT_BUFFER);
+    yy_switch_to_buffer(include_stack[include_stack_ptr]);
     flex_line+=yylval.sep=-1;
     return tSEP;
   }
@@ -187,7 +185,6 @@ ARRAYDIMENSION return tARDIM;
 ARRAYSIZE return tARSIZE;
 ARRAYERASE return tARRAYERASE;
 NUMPARAM(S)?({WS}*\({WS}*\))? {yylval.symbol=(char *)my_strdup("numparams"); return tSYMBOL;}
-BIND return tBIND;
 SET return tSET;
 LOCALIZE return tLOCALIZE;
 BUTTON return tBUTTON;
@@ -495,14 +492,10 @@ int import_lib(char *name) /* import library */
     return FALSE;
   }
 
-  if (is_bound) {
-    full=name;
-  } else {
-    yyin=open_library(name,&full,FALSE);
-    if (!yyin) return FALSE;
-    yy_switch_to_buffer(yy_create_buffer(yyin,YY_BUF_SIZE));
-    include_stack[include_stack_ptr]=YY_CURRENT_BUFFER;
-  }
+  yyin=open_library(name,&full,FALSE);
+  if (!yyin) return FALSE;
+  yy_switch_to_buffer(yy_create_buffer(yyin,YY_BUF_SIZE));
+  include_stack[include_stack_ptr]=YY_CURRENT_BUFFER;
   libfile_stack[include_stack_ptr]=new_file(full,NULL);
   libfile_chain[libfile_chain_length++]=libfile_stack[include_stack_ptr];
   if (libfile_chain_length>=MAX_INCLUDE_NUMBER) {
@@ -516,7 +509,7 @@ int import_lib(char *name) /* import library */
     return FALSE;
   } 
 
-  if (infolevel>=NOTE && !is_bound) {
+  if (infolevel>=NOTE) {
     sprintf(string,"importing from file '%s'",full);
     error(NOTE,string);
   }
@@ -557,7 +550,6 @@ FILE *open_library(char *name,char **fullreturn,int without) /* search and open 
   }
 
   if (!strcmp(name,"main")) {
-    if (is_bound) return NULL;
     error(ERROR,"invalid library name 'main'");
     return NULL;
   }

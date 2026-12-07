@@ -1,5 +1,5 @@
 // #include <string.h>
-#include "YabStackView.h"
+#include "NkbStackView.h"
 
 
 YabStackView::YabStackView(BRect frame, const char *name, int32 number_of_views, uint32 resizingMode, uint32 flags, const BFont *labelFont) : BView(frame, name, resizingMode, flags)

@@ -1,0 +1,28 @@
+Several commands require ncurses compiled in to work. These are all related to terminal functions.
+
+Compiling RenkuBASIC with ncurses
+
+RenkuBASIC is built with ncurses support by default: BUILD_NCURSES is defined in
+src/global.h, and CMake links against libncurses.
+
+1  Check that src/global.h line 1 reads:
+
+#define BUILD_NCURSES
+
+   Comment it out only if you want a build without terminal control and have
+   removed ncurses from the link libraries in src/CMakeLists.txt.
+
+2  Install ncurses and ncurses_devel with HaikuDepot/pkgs if they are missing.
+
+3  Build with CMake from the top of the source tree:
+
+mkdir build
+cd build
+cmake ..
+make
+
+   This produces the renkubasic executable and librenkubasic.so.
+
+NOTE:
+An ncurses enabled version of RenkuBASIC and librenkubasic.so are not compatible
+with a non-ncurses build and may break working programs if installed alongside it.

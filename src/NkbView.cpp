@@ -3,8 +3,8 @@
 #include <Picture.h>
 #include <Region.h>
 #include <View.h>
-#include "YabWindow.h"
-#include "YabView.h"
+#include "NkbWindow.h"
+#include "NkbView.h"
 
 YabView::YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flags) 
 	: BView(frame, name, resizingMode, flags)

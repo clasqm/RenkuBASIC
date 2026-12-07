@@ -33,7 +33,7 @@
 #include <String.h>
 #include <View.h>  
 #include <stdio.h>
-#include "YabTabView.h"
+#include "NkbTabView.h"
 
 
 YabTabView::YabTabView(BRect frame, const char* name, button_width width, uint32 resizingMode, uint32 flags)

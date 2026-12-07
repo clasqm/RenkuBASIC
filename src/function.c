@@ -15,9 +15,9 @@
 
 
 /* ------------- includes ---------------- */
-#include "YabInterface.h"
+#include "NkbInterface.h"
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"       /* all prototypes and structures */
+#include "nkbasic.h"       /* all prototypes and structures */
 #endif
 
 
@@ -1938,7 +1938,7 @@ static double peek(char *dest, YabInterface *yab) /* peek into internals */
   else if (!strcmp(dest,"version")) return strtod(VERSION,NULL);
   else if (!strcmp(dest,"error")) return errorcode;
   else if (!strcmp(dest,"read_controls")) return read_controls;
-  else if (!strcmp(dest,"isbound")) return is_bound;
+  else if (!strcmp(dest,"isbound")) return 0; /* RenkuBASIC is interpreter-only */
   else if (!strcmp(dest, "loudness")) return yi_LoudnessGet(yab);	//added new command Lorglas
    
   else if (dest[0]=='#') {
@@ -1985,10 +1985,12 @@ static char *peek2(char *dest,struct command *curr) /* peek into internals */
   else if (!strcmp(dest,"error")) return my_strdup(errorstring);
   else if (!strcmp(dest,"library")) return my_strdup(curr->lib->s);
   else if (!strcmp(dest,"os")) {
-#ifdef HAIKU
-    return my_strdup("Haiku");
+#ifdef BEOS
+    return my_strdup("RenkuOS");
+#elif defined(WINDOWS)
+    return my_strdup("windows");
 #else
-    return my_strdup("BeOS");
+    return my_strdup("unix");
 #endif
   }
   else if (!strcmp(dest,"directory")) return my_strdup(appdirectory);

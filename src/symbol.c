@@ -16,7 +16,7 @@
 /* ------------- includes ---------------- */
 
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"       /* all prototypes and structures */
+#include "nkbasic.h"       /* all prototypes and structures */
 #endif
 
 

@@ -16,12 +16,12 @@
 
 /* ------------- includes ---------------- */
 
-//include "YabInterface.h"
+//include "NkbInterface.h"
 
 #include "global.h"
 
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"       /* all prototypes and structures */
+#include "nkbasic.h"       /* all prototypes and structures */
 #endif
 #ifdef UNIX
 #ifdef BUILD_NCURSES

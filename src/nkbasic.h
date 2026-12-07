@@ -4,9 +4,9 @@
     written by Marc-Oliver Ihm 1995-2004
     homepage: www.yabasic.de
     
-    yabasic.h --- function prototypes and global variables
+    nkbasic.h --- function prototypes and global variables
     
-    This file is part of yabasic and may be copied only 
+    This file is part of RenkuBASIC (based on yabasic) and may be copied only
     under the terms of either the Artistic License or 
     the GNU General Public License (GPL), both of which 
     can be found at www.yabasic.de
@@ -16,16 +16,16 @@
 
 #define YABLICENSE \
 "\n"\
-"  yab may only be copied under the terms of the Artistic                 \n"\
+"  RenkuBASIC may only be copied under the terms of the Artistic         \n"\
 "  License which can be found at https://github.com/lorglas/yab/blob/master/data/licenses/Artistic        \n"\
 "\n"\
 "  The Artistic License gives you the right to use and distribute         \n"\
-"  yab in a more-or-less customary fashion, plus the right to make        \n"\
+"  RenkuBASIC in a more-or-less customary fashion, plus the right to make \n"\
 "  reasonable modifications and distribute (or even sell) such a          \n"\
 "  modified version under a different name.                               \n"\
 "  However, the original author and copyright holder still reserves       \n"\
 "  himself some sort of artistic control over the development             \n"\
-"  of yab itself.                                                         \n"\
+"  of RenkuBASIC itself.                                                  \n"\
 
 
 
@@ -68,7 +68,7 @@ UNIX and WINDOWS are defined at once; check your compiler settings
 #endif
 #endif
 
-#include "YabInterface.h"
+#include "NkbInterface.h"
 
 
 #ifdef UNIX
@@ -114,7 +114,7 @@ UNIX and WINDOWS are defined at once; check your compiler settings
 
 #ifdef UNIX
 #ifndef LIBRARY_PATH
-#define LIBRARY_PATH "/boot/home/config/settings/yab"
+#define LIBRARY_PATH "/boot/home/config/settings/renkubasic"
 #endif
 #endif
 
@@ -144,7 +144,6 @@ extern int errorcode; /* error-codes */
 extern char library_path[]; /* full path to search libraries */
 extern int program_state;  /* state of program */
 extern int check_compat; /* true, if compatibility should be checked */
-extern int is_bound; /* true, if this executable is bound */
 extern char* appdirectory; /* appdir */
 
 
@@ -333,7 +332,7 @@ enum cmd_type { /* type of command */
   cFIRST_COMMAND, /* no command, just marks start of list */
   
   cLABEL,cSUBLINK,cGOTO,cQGOTO,cGOSUB,cQGOSUB,cRETURN,  /* flow control */
-  cEND,cEXIT,cBIND,cDECIDE,cSKIPPER,cNOP,cFINDNOP,cEXCEPTION,cANDSHORT,
+  cEND,cEXIT,cDECIDE,cSKIPPER,cNOP,cFINDNOP,cEXCEPTION,cANDSHORT,
   cORSHORT,cSKIPONCE,cRESETSKIPONCE,cCOMPILE,cEXECUTE,cEXECUTE2,
   
   cDIM,cFUNCTION,cDOARRAY,cARRAYLINK,cPUSHARRAYREF,cCLEARREFS,   /* everything with "()" */
@@ -531,7 +530,6 @@ extern void add_variables(char *); /* add pi and e to symbol table */
 void compile(void); /* create a subroutine at runtime */
 void create_execute(int); /* create command 'cEXECUTE' */
 void execute(struct command *); /* execute a subroutine */
-int isbound(void); /* check if this interpreter is bound to a program */
 
 
 /* io.c */

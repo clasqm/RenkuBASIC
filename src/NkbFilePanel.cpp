@@ -3,8 +3,8 @@
 #include <FilePanel.h>
 #include <Messenger.h>
 #include <Window.h>
-#include "YabFilePanel.h"
-#include "YabFilePanelLooper.h"
+#include "NkbFilePanel.h"
+#include "NkbFilePanelLooper.h"
 
 BEntry *YabFilePanel::MyFilePanel(const char *name, const char *directory, const char* filename, int mode)
 {

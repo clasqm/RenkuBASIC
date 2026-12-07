@@ -16,7 +16,7 @@
 
 
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"     /* definitions of yabasic */
+#include "nkbasic.h"     /* definitions of RenkuBASIC */
 #endif
 
 #include <malloc.h>
@@ -110,7 +110,7 @@ void report_missing(int severity,char *text) {
 %token tNEQ tLEQ tGEQ tLTN tGTN tEQU tEQU2 tPOW
 %token tREAD tDATA tRESTORE
 %token tOPEN tCLOSE tSEEK tTELL tAS tREADING tWRITING 
-%token tWAIT tBELL tLET tARDIM tARSIZE tBIND tARRAYERASE
+%token tWAIT tBELL tLET tARDIM tARSIZE tARRAYERASE
 %token tWINDOW tDOT tCIRCLE tTRIANGLE tPOLYGON  tPOLYGON2 tCLEAR tFILL tPRINTER tSETUP
 %token tBUTTON tALERT tMENU tCHECKBOX tRADIOBUTTON tTEXTCONTROL
 %token tLISTBOX tDROPBOX tADD tREMOVE tLOCALIZE tFILEPANEL tSLIDER tSTATUSBAR tLANGUAGEAVAILABLE tTIMEZONESAVAILABLE
@@ -407,7 +407,6 @@ statement:  /* empty */
   | tEXIT {create_pushdbl(0);add_command(cEXIT,NULL);}
   | tEXIT expression {add_command(cEXIT,NULL);}
   | tDOCU {create_docu($1);}
-  | tBIND string_expression {add_command(cBIND,NULL);}
   ;
 
 /*

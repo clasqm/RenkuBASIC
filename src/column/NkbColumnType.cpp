@@ -32,7 +32,7 @@ names are registered trademarks or trademarks of their respective holders.
 All rights reserved.
 */
 
-#include "YabColumnType.h"
+#include "NkbColumnType.h"
 #include <stdio.h>
 #include <Application.h>
 #include <BitmapStream.h> 

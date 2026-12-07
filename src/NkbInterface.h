@@ -10,7 +10,7 @@
 	#include <PropertyInfo.h>
 	#include <String.h>
 	#include <TranslatorRoster.h>
-	#include "YabList.h"
+	#include "NkbList.h"
 	#include "global.h"
 	#include "config.h"
 	#include <FileGameSound.h>

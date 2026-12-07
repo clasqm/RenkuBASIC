@@ -3,6 +3,63 @@
 RenkuBASIC is a programming langage that can access both ncurses 
 and the Haiku/RenkuOS API (see AGENTS.md).
 
+## Conversion status
+
+The original version of this planning document is preserved as BUILDING-original.md.
+Phases 0-3 have been implemented in one pass; phases 4-8 are still open.
+
+### Phase 0 (build system) - implemented
+
+- Root CMakeLists.txt plus src/CMakeLists.txt. Targets: `renkubasic` (the
+  executable) and `librenkubasic.so`. Flex and Bison generate flex.c and bison.c
+  in the build directory.
+- Build with `mkdir build && cd build && cmake .. && make`. `make clean` works
+  through the generated build system.
+- The interpreter and the library share one set of objects, so the executable
+  does not need a runtime search path for the library.
+- AutoFooter.mak and resattrMakefile are superseded by CMake but are left in the
+  tree until the user has verified the new build; they are candidates for removal
+  in Phase 6.
+
+### Phase 1 (renaming) - implemented
+
+- Source files renamed: yabasic.* -> nkbasic.*, YAB.rdef -> NKB.rdef, and every
+  Yab*.cpp/.h became Nkb*.cpp/.h (including column/YabColumnType.*).
+- Executable is `renkubasic`, library is `librenkubasic.so`, and the default
+  library path is /boot/home/config/settings/renkubasic.
+- C++ class names (YabInterface, YabWindow, ...) were intentionally left alone:
+  renaming them touches thousands of identifiers and is safer once the build is
+  known to work. Only file names and the includes that reference them changed.
+
+### Phase 2 (interpreter-only) - implemented
+
+- Removed the BIND command (grammar, lexer keyword, command enum, executor),
+  mybind(), isbound(), find_interpreter(), the -bind command line option and the
+  embedded-program magic that yab appended to bound executables.
+- peek("isbound") is kept for source compatibility and always returns 0.
+- RenkuBASIC registers as application/x-vnd.renkubasic and no longer reads
+  application/x-vnd.yab-app from the program file.
+
+### Phase 3 (branding) - implemented
+
+- New banner, version 1.8.3.0, build architecture BePC-RenkuOS, and yabos$
+  returns "RenkuOS".
+- User-visible "yab"/"yabasic"/"Haiku" text replaced with RenkuBASIC/RenkuOS,
+  except copyright/history lines and compatibility identifiers (yabos$, the
+  Yab* class names, peek("isbound"), the YabSendString scripting property, the
+  .yab program-file extension).
+- Not done: Phase 4 (rkb_launcher), Phase 5 (user manual), Phase 6 (source
+  cleanup), Phase 7 (BUILDREPORT.md), Phase 8 (continuous development).
+
+### Decisions awaiting the user's permission
+
+- Windows-only code and non-BeOS UNIX/X11 code remain in the interpreter as
+  cruft. It is not compiled on RenkuOS; removing it is a Phase 3 question.
+- Documentation/ still documents `bind`. It is left untouched until the Phase 5
+  manual replaces it.
+- The .rdef is not applied by the CMake build yet (that needs rc/resattr); it
+  already carries the new signature and version for packaging.
+
 RenkuBASIC code will be based on and largely backwards-compatible with yab. Version numbering will follow the
 underlying yab version, with a fourth version number added to document new RenkuBASIC-specific additions. 
 

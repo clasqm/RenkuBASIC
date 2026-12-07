@@ -1,5 +1,5 @@
 #include <Input.h>
-#include "YabText.h"
+#include "NkbText.h"
 
 const uint32 YABTEXT_ANALYSE		= 'YTan';
 const uint32 YABTEXT_FILECHANGED	= 'YTfc';

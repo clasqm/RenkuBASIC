@@ -21,18 +21,18 @@ resource vector_icon {
 };
 
 
-resource app_signature "application/x-vnd.yab-app";
+resource app_signature "application/x-vnd.renkubasic";
 
 resource app_version {
 	major  = 1,
 	middle = 8,
-	minor  = 2,
+	minor  = 3,
 
 	variety = B_APPV_FINAL,
-	internal = 1,
+	internal = 0,
 
-	short_info = "Yab BASIC programming language",
-	long_info = "Yab allows fast prototyping with simple and clean code. yab contains a large number of BeAPI specific commands for GUI creation and much, much more."
+	short_info = "RenkuBASIC programming language for RenkuOS",
+	long_info = "RenkuBASIC is a yab-compatible BASIC interpreter for RenkuOS with ncurses and Haiku/RenkuOS API access."
 };
 
 resource app_flags 1;

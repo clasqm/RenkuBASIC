@@ -23,7 +23,7 @@
 /* ------------- includes ---------------- */
 
 #ifndef YABASIC_INCLUDED
-#include "yabasic.h"       /* all prototypes and structures */
+#include "nkbasic.h"       /* all prototypes and structures */
 #endif
 
 
@@ -714,7 +714,7 @@ void myopen(struct command *cmd) /* open specified file for given name */
     *n='\0';
     
     OpenPrinter(PrinterName,&lineprinter,NULL);  
-    di.pDocName="yabasic text";
+    di.pDocName="RenkuBASIC text";
     di.pOutputFile=(LPTSTR)NULL;
     di.pDatatype="RAW";
     if (!StartDocPrinter(lineprinter,1,(LPBYTE)&di)) {
