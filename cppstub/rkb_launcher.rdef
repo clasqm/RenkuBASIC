@@ -1,0 +1,22 @@
+/* rkb_launcher.rdef --- resources of the RenkuBASIC program launcher.
+ *
+ * Compile into the executable with:  make resources
+ */
+
+resource app_signature "application/x-vnd.renkubasic-launcher";
+
+resource app_version {
+	major   = 1,
+	middle  = 8,
+	minor   = 3,
+
+	variety = B_APPV_FINAL,
+	internal = 0,
+
+	short_info = "RenkuBASIC program launcher",
+	long_info = "Starts a RenkuBASIC program and gives it a Deskbar entry."
+};
+
+/* B_MULTIPLE_LAUNCH: every started RenkuBASIC program needs its own
+ * launcher, so the launcher must be startable more than once. */
+resource app_flags 2;

@@ -35,4 +35,7 @@ resource app_version {
 	long_info = "RenkuBASIC is a yab-compatible BASIC interpreter for RenkuOS with ncurses and Haiku/RenkuOS API access."
 };
 
-resource app_flags 1;
+/* B_MULTIPLE_LAUNCH | B_BACKGROUND_APP: any number of RenkuBASIC programs may
+ * run at once, and the interpreter itself stays out of the Deskbar - the
+ * rkb_launcher stub in cppstub/ provides the application's Deskbar entry. */
+resource app_flags 10;

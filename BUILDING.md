@@ -6,7 +6,7 @@ and the Haiku/RenkuOS API (see AGENTS.md).
 ## Conversion status
 
 The original version of this planning document is preserved as BUILDING-original.md.
-Phases 0-3 have been implemented in one pass; phases 4-8 are still open.
+Phases 0-4 have been implemented; phases 5-8 are still open.
 
 ### Phase 0 (build system) - implemented
 
@@ -49,8 +49,39 @@ Phases 0-3 have been implemented in one pass; phases 4-8 are still open.
   except copyright/history lines and compatibility identifiers (yabos$, the
   Yab* class names, peek("isbound"), the YabSendString scripting property, the
   .yab program-file extension).
-- Not done: Phase 4 (rkb_launcher), Phase 5 (user manual), Phase 6 (source
-  cleanup), Phase 7 (BUILDREPORT.md), Phase 8 (continuous development).
+### Phase 4 (launcher stub) - implemented
+
+- New directory `cppstub/` holding `rkb_launcher`, a C++ program using the
+  RenkuOS/Haiku API. It is built by a plain Makefile, deliberately separately
+  from the CMake build: `cd cppstub && make` builds `rkb_launcher`,
+  `make resources` embeds `rkb_launcher.rdef` (signature
+  application/x-vnd.renkubasic-launcher, B_MULTIPLE_LAUNCH) with `rc`, and
+  `make clean` removes both.
+- `rkb_launcher <program.yab>` looks for the interpreter (RENKUBASIC_DIR, then
+  the launcher's own directory, then PATH, then the standard bin directories),
+  starts it as `renkubasic -- <program>`, and waits. The `--` keeps a path with
+  spaces in one piece, because the interpreter splits its first argument on
+  whitespace.
+- The launcher is a normal foreground BApplication, so it is the Deskbar entry
+  (and the Recent applications entry) for the program it runs. RenkuBASIC
+  itself is a background application and has no Deskbar entry of its own: the
+  CMake build now applies `NKB.rdef` to `renkubasic` with `rc` and `xres`
+  after linking, and that file carries app_flags 10 (B_MULTIPLE_LAUNCH |
+  B_BACKGROUND_APP). If `rc` or `xres` is missing the build still succeeds and
+  CMake says at configure time that the rdef was not applied.
+- Either side takes the other down. When the interpreter exits, the launcher
+  quits; when the launcher is quit, the interpreter is sent B_QUIT_REQUESTED
+  and is killed after a 1.5 second grace period.
+- Dropping program files on the launcher or on its Deskbar entry works through
+  B_REFS_RECEIVED. A further drop is ignored while a program runs, because one
+  launcher runs one program; start another launcher for another program.
+- Known limitation: the Deskbar label is the launcher's executable name
+  (app_info.name), so it reads "rkb_launcher". A packaged RenkuBASIC
+  application is expected to ship its own copy or symlink of the launcher under
+  the name it wants in the Deskbar.
+
+- Not done: Phase 5 (user manual), Phase 6 (source cleanup), Phase 7
+  (BUILDREPORT.md), Phase 8 (continuous development).
 
 ### Decisions awaiting the user's permission
 
@@ -58,8 +89,9 @@ Phases 0-3 have been implemented in one pass; phases 4-8 are still open.
   cruft. It is not compiled on RenkuOS; removing it is a Phase 3 question.
 - Documentation/ still documents `bind`. It is left untouched until the Phase 5
   manual replaces it.
-- The .rdef is not applied by the CMake build yet (that needs rc/resattr); it
-  already carries the new signature and version for packaging.
+- The .rdef is now applied to the executable by the CMake build (Phase 4,
+  using rc and xres). resattr.cpp and resattrMakefile are no longer needed and
+  are candidates for removal in Phase 6.
 
 RenkuBASIC code will be based on and largely backwards-compatible with yab. Version numbering will follow the
 underlying yab version, with a fourth version number added to document new RenkuBASIC-specific additions. 

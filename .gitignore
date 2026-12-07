@@ -66,3 +66,7 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# The launcher stub in cppstub/ is built by a plain Makefile; it is part of
+# the sources, not a generated file.
+!cppstub/Makefile
