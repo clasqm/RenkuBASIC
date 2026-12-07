@@ -1,0 +1,333 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # File -related subroutines
+REM ===============================================
+DOCU 
+DOCU **Subroutines that obtain information about, or manipulate files.**
+DOCU 
+DOCU Keep in mind that if there is even the slightest chance that your filename will
+DOCU have spaces in it, you should surround it with quotations, e.g.
+DOCU `a$ = chr$(34) + "/boot/home/Desktop/New text file" + chr$(34)`.
+DOCU 
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_files`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ===============================================
+DOCU ## BaseName$()
+REM ===============================================
+DOCU 
+DOCU Get a filemame with any leading directory components removed.
+DOCU 
+DOCU **Usage:** `a$ = BaseName(filename$)`
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_files:clear screen
+DOCU print BaseName$("/boot/home/Nextcloud/RenkuBASIC/data/RenkuBASIC/libs/stdlib_files.yab")
+DOCU ```
+DOCU 
+EXPORT SUB BaseName$(filename$)
+	return system$("basename -z " + chr$(34) + filename$ + chr$(34))
+END SUB
+
+REM ===============================================
+
+REM ===============================================
+DOCU ## ByteCount()
+REM ===============================================
+DOCU 
+DOCU Returns a number containing the number of bytes in a file
+DOCU 
+DOCU **Usage**: `a = ByteCount(File$)`
+DOCU 
+EXPORT SUB ByteCount(File$)
+	return val(system$("wc -c " + File$ ))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## CharCount()
+REM ===============================================
+DOCU 
+DOCU Returns a number containing the number of characters in a file
+DOCU 
+DOCU **Usage**: `a = CharCount(File$)`
+DOCU 
+EXPORT SUB CharCount(File$)
+	return val(system$("wc -m " + File$ ))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## DirectoryExists()
+REM ===============================================
+DOCU 
+DOCU Test for existence of a directory.
+DOCU 
+DOCU **Usage**: DirectoryExists(File$)
+DOCU 
+DOCU Returns: 1 for yes, 0 for no
+DOCU 
+EXPORT SUB DirectoryExists(File$)
+	local TestExistence$
+	TestExistence$ = "if [ -d " + File$ + " ] ; then echo exists; else echo huh; fi"
+	TestExistence$ = system$(TestExistence$ )
+	If instr(TestExistence$,"exists") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+
+REM ===============================================
+DOCU ## ExecutableFileExists()
+REM ===============================================
+DOCU 
+DOCU Test for existence of an executable file.
+DOCU 
+DOCU **Usage**: ExecutableFileExists(File$)
+DOCU 
+DOCU Returns: 1 for yes, 0 for no
+DOCU 
+EXPORT SUB ExecutableFileExists(File$)
+	local TestExistence$
+	TestExistence$ = "if [ -x " + File$ + " ] ; then echo exists; else echo huh; fi"
+	TestExistence$ = system$(TestExistence$ )
+	If instr(TestExistence$,"exists") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+
+REM ===============================================
+DOCU ## FileExists()
+REM ===============================================
+DOCU 
+DOCU Test for existence of a file.
+DOCU 
+DOCU **Usage**: FileExists(File$)
+DOCU 
+DOCU Returns: 1 for yes, 0 for no
+DOCU 
+EXPORT SUB FileExists(File$)
+	local TestExistence$
+	TestExistence$ = "if [ -e " + File$ + " ] ; then echo exists; else echo huh; fi"
+	TestExistence$ = system$(TestExistence$ )
+	If instr(TestExistence$,"exists") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Killfile()
+REM ===============================================
+DOCU 
+DOCU Delete a file
+DOCU 
+DOCU **Usage**: KillFile(filename$)
+DOCU 
+DOCU No, I won't make a version to delete a bunch of files. The possibility of encountering 
+DOCU spaces in the filenames is too much to deal with. Try a FOR...NEXT loop.
+DOCU 
+EXPORT SUB KillFile(filename$)
+	system ("rm -f " + chr$(34) + filename$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## LineCount()
+REM ===============================================
+DOCU 
+DOCU Returns a number containing the number of lines in a file
+DOCU 
+DOCU **Usage**: `a = LineCount(File$)`
+DOCU 
+EXPORT SUB LineCount(File$)
+	return val(system$("wc -l " + File$ ))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MakeFileExecutable()
+REM ===============================================
+DOCU Makes a file executable
+DOCU 
+DOCU **Usage**: `MakeFileExecutable(File$)`
+DOCU 
+EXPORT SUB MakeFileExecutable(File$)
+	local tempval$
+	tempval$ = "chmod +x " + file$
+	system(tempval$)
+end SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MakeFileReadable()
+REM ===============================================
+DOCU Makes a file executable
+DOCU 
+DOCU **Usage**: `MakeFileReadable(File$)`
+DOCU 
+EXPORT SUB MakeFileReadable(File$)
+	local tempval$
+	tempval$ = "chmod +r " + file$
+	system(tempval$)
+end SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MakeFileWritable()
+REM ===============================================
+DOCU Makes a file executable
+DOCU 
+DOCU **Usage**: `MakeFileWritable(File$)`
+DOCU 
+EXPORT SUB MakeFileWritable(File$)
+	local tempval$
+	tempval$ = "chmod +w " + file$
+	system(tempval$)
+end SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MakeFileUnUnExecutable()
+REM ===============================================
+DOCU Makes a file executable
+DOCU 
+DOCU **Usage**: `MakeFileUnUnExecutable(File$)`
+DOCU 
+EXPORT SUB MakeFileUnUnExecutable(File$)
+	local tempval$
+	tempval$ = "chmod -x " + file$
+	system(tempval$)
+end SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MakeFileUnUnReadable()
+REM ===============================================
+DOCU Makes a file executable
+DOCU 
+DOCU **Usage**: `MakeFileUnUnReadable(File$)`
+DOCU 
+EXPORT SUB MakeFileUnUnReadable(File$)
+	local tempval$
+	tempval$ = "chmod -r " + file$
+	system(tempval$)
+end SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MakeFileUnUnWritable()
+REM ===============================================
+DOCU Makes a file executable
+DOCU 
+DOCU **Usage**: `MakeFileUnUnWritable(File$)`
+DOCU 
+EXPORT SUB MakeFileUnUnWritable(File$)
+	local tempval$
+	tempval$ = "chmod -w " + file$
+	system(tempval$)
+end SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## RemoveExtension$()
+REM ===============================================
+DOCU 
+DOCU Remove a file's extension
+DOCU 
+DOCU This can be useful as a first step when you want to change the 
+DOCU extension of a file, even if you don't know what it is.
+DOCU 
+DOCU Dotfiles (files that start with a dot, typically used for
+DOCU configuration and settings) and files without a dot
+DOCU in their name will NOT be changed, for in both cases
+DOCU you would end up with an empty string,
+DOCU 
+DOCU Note that this routine does not actually rename the file: your
+DOCU code does that. It simply gives you the filename  without the extension.
+DOCU 
+DOCU **Usage** `a$ = RemoveExtension$(filename$)`
+DOCU 
+DOCU **Returns:** `filename$` with the extension removed.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_files:clear screen
+DOCU print RemoveExtension$("stdlib_files.yab")
+DOCU print RemoveExtension$("stdlib_files.yab") + ".bas"
+DOCU print RemoveExtension$("/boot/home/RenkuBASIC/data/RenkuBASIC/libs/stdlib_files.yab")
+DOCU ```
+DOCU 
+EXPORT SUB RemoveExtension$(filename$)
+	REM refuse to work on dotfiles
+	if left$(filename$,1) = "." return filename$
+	REM refuse to work on files without . in their name
+	if instr(filename$, ".") = 0 return filename$
+	for f = len(filename$) to 1 step -1
+		if mid$(filename$, f,1) = "." then
+			filename$ = left$(filename$, f-1)
+			return filename$
+		endif
+	next f
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## SymlinkExists()
+REM ===============================================
+DOCU 
+DOCU Test for existence of a symbolic link.
+DOCU 
+DOCU **Usage**: SymlinkExists(File$)
+DOCU 
+DOCU Returns: 1 for yes, 0 for no
+DOCU 
+EXPORT SUB SymlinkExists(File$)
+	local TestExistence$
+	TestExistence$ = "if [ -L " + File$ + " ] ; then echo exists; else echo huh; fi"
+	TestExistence$ = system$(TestExistence$ )
+	If instr(TestExistence$,"exists") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## WordCount()
+REM ===============================================
+DOCU 
+DOCU Returns a number containing the number of words in a file
+DOCU 
+DOCU **Usage**: `a = WordCount(File$)`
+DOCU 
+EXPORT SUB WordCount(File$)
+	return val(system$("wc -w " + File$ ))
+END SUB
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+
+

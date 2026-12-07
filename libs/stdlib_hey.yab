@@ -1,0 +1,9 @@
+REM 
+
+DOCU Commands that use the 'hey' utility
+
+EXPORT SUB HeyNuclearKill(appname$)
+	REM kill ALL instances of a program in memory
+	local result
+	result = system("hey " + appname$ + " QUIT"
+END SUB

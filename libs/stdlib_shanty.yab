@@ -1,0 +1,470 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Shanty-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Display a variety of graphical widgets and obtain information from the user.**
+DOCU 
+DOCU These subroutines require the utility *shanty*. This is not part of the
+DOCU default RenkuOS installation and must be installed with the command
+DOCU ``pkgman install shanty``
+DOCU or set as a dependency in your app's ``.PackageInfo.``
+DOCU These routines will NOT check for the availability of *shanty*.
+DOCU 
+DOCU To use this library put the following commands early in your code:
+DOCU 
+DOCU `import stdlib_core`  
+DOCU `import stdlib_shanty`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ====================================================
+DOCU ## ShantyCalendar$()
+REM ====================================================
+DOCU Pick a date from a calendar widget
+DOCU 
+DOCU **Usage**: `a$ = ShantyCalendar$(Title$,Text$, year$, month$, day$)`
+DOCU 
+DOCU - `Title$`: Text to appear in titlebar
+DOCU - `Text$`: Text to appear in widget
+DOCU - `year$`: Default year e.g "1960"
+DOCU - `month$`: default month e.g "2" or "02"
+DOCU - `day$`: default day e.g "11"
+DOCU 
+DOCU All of these can be given as empty strings, in which case built-in default 
+DOCU values are used. Starting date defaults to today
+DOCU 
+DOCU Returns the chosen date in American format MM/DD/YY  
+DOCU `--date-format` seems to be broken
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_shanty: clear screen
+DOCU print ShantyCalendar$ ("Date selector", "Pick a date", "1960", "2", "11")
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_date.png)
+DOCU 
+EXPORT SUB ShantyCalendar$(Title$, Text$, year$, month$, day$) 
+	local dothis$
+	dothis$= "shanty --calendar "
+	if Title$ <> "" dothis$ = dothis$ + "--title=" + chr$(34) + Title$+ chr$(34) + " "
+	if Text$ <> "" dothis$ = dothis$ + "--text=" + chr$(34) + Text$+ chr$(34) + " "
+	if year$ <> "" dothis$ = dothis$ + "--year=" + year$ + " "
+	if month$ <> "" dothis$ = dothis$ + "--month=" + month$ + " "
+	if day$ <> "" dothis$ = dothis$ + "--day=" + day$ + " "
+	return system$(dothis$)
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyColor$()
+REM ====================================================
+DOCU 
+DOCU Display a colour selector
+DOCU 
+DOCU **Usage**: `a$ = ShantyColor$(Title$)`
+DOCU 
+DOCU - `Title$`: Text to appear in titlebar (can be an empty string)
+DOCU 
+DOCU Returns a hexadecimal string with the chosen colour code
+DOCU 
+DOCU **Example**: `Print ShantyColor$("Pick a colour")`
+DOCU 
+EXPORT SUB ShantyColor$(Title$)
+	local dothis$
+	dothis$ = "shanty --color-selection "
+	if Title$ <> "" dothis$ = dothis$ + "--title=" + chr$(34) + Title$+ chr$(34) + " "
+	return system$(dothis$)
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyError()
+REM ====================================================
+DOCU 
+DOCU Create a dialog  box with an "Error" icon and a single button
+DOCU 
+DOCU **Usage**: `ShantyError (Text$)`
+DOCU 
+DOCU - Text$:	Text to appear in the dialog
+DOCU 
+DOCU **Example**: `ShantyError ("This is an example of a Shanty error box\nNote how we can break it up with a LF")`
+DOCU 
+DOCU ![](imgs/shanty_error.png)
+DOCU 
+EXPORT SUB ShantyError (Text$)
+	system("shanty --error --text=" + chr$(34) + Text$ + chr$(34))
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyInfo()
+REM ====================================================
+DOCU 
+DOCU Create a dialog  box with an "info" icon and a single button
+DOCU 
+DOCU **Usage**: `ShantyInfo (Text$)`
+DOCU 
+DOCU - Text$:	Text to appear in the dialog
+DOCU 
+DOCU **Example**: `ShantyInfo ("This is an example of a Shanty info box\nNote how we can break it up with a LF")`
+DOCU 
+DOCU ![](imgs/shanty_info.png)
+DOCU 
+EXPORT SUB ShantyInfo (Text$)
+	system("shanty --info --text=" + chr$(34) + Text$ + chr$(34))
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyNotify()
+REM ====================================================
+DOCU 
+DOCU Display a notification in the bottom left corner
+DOCU 
+DOCU **DO NOT USE THIS UNTIL SHANTY HAS BEEN FIXED**
+DOCU 
+DOCU FWIW, it works flawlessly in Boxer
+DOCU 
+DOCU **Usage**: `ShantyNotify(Title$, Text$)`
+DOCU 
+DOCU DOCU - `Title$`: Text to appear in titlebar
+DOCU DOCU - `Text$`: Text to appear in widget
+DOCU 
+EXPORT SUB ShantyNotify(Title$, Text$)
+	local dothis$
+	dothis$ = "shanty --notification "
+	if Title$ <> "" dothis$ = dothis$ + "--title=" + chr$(34) + Title$ + chr$(34) + " "
+	if Text$ <> "" dothis$ = dothis$ + "--text=" + chr$(34) + Text$ + chr$(34) 
+	system(dothis$)
+END SUB
+REM ====================================================
+
+REM ===============================================
+DOCU ## ShantyOpenFile$()
+REM ===============================================
+DOCU 
+DOCU Open the Shanty filepanel using file-open mode. Only one item can be selected. 
+DOCU 
+DOCU **Usage**: `a$ = ShantyOpenFile$(Title$)`
+DOCU 
+DOCU - `Title$` - The text to be printed in the title tab.
+DOCU 
+DOCU **Returns**: The name of the selected file as a string
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU FTitle$ = "Pick a file"
+DOCU print ShantyOpenFile$(FTitle$)
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_openfile.png)
+DOCU 
+EXPORT SUB ShantyOpenFile$(Title$)
+	local tempval$
+	tempval$ = "shanty --file-selection"
+	if Title$ <> "" tempval$ = tempval$ + " --title=" + chr$(34) + Title$ + chr$(34)
+	return system$(tempval$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ShantyOpenFolder$()
+REM ===============================================
+DOCU 
+DOCU Open the Shanty filepanel using directory-open mode. Only one item can be selected. 
+DOCU 
+DOCU **Usage**: `a$ = ShantyOpenFolder$(Title$)`
+DOCU 
+DOCU - `Title$` - The text to be printed in the title tab.
+DOCU 
+DOCU **Returns**: The name of the selected directory as a string
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU DTitle$ = "Pick a folder"
+DOCU print ShantyOpenFolder$(DTitle$)
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_openfolder.png)
+DOCU 
+EXPORT SUB ShantyOpenFolder$(Title$)
+	local tempval$
+	tempval$ = "shanty --file-selection --directory"
+	if Title$ <> "" tempval$ = tempval$ + " --title=" + chr$(34) + Title$ + chr$(34)
+	return system$(tempval$)
+END SUB
+REM ===============================================
+
+REM ====================================================
+DOCU ## ShantyQuestion()
+REM ====================================================
+DOCU 
+DOCU Display a message dialog with two buttons
+DOCU 
+DOCU **Usage**: `a= ShantyQuestion(text$, yes$, no$)`
+DOCU 
+DOCU - `text$`: The tet to be displayed
+DOCU - `yes$`: The text on the Yes/OK button (default: Yes)
+DOCU - `no$`: The text on the No/Cancel button (default: No)
+DOCU 
+DOCU **Returns**: 1 for Yes, 0 for No
+DOCU 
+DOCU **Example:** 
+DOCU 
+DOCU ```
+DOCU import stdlib_shanty: clear screen
+DOCU print ShantyQuestion("Is this a question?", "Yes", "No")
+DOCU ```
+DOCU ![](imgs/shanty_question.png)
+DOCU 
+EXPORT SUB ShantyQuestion(text$, yes$, no$)
+	local result
+	if system("shanty --question --text=" + chr$(34) + text$ + chr$(34) + " --ok-label=" + chr$(34) + yes$ + chr$(34) + " --cancel-label=" + chr$(34) + no$ + chr$(34)) = 0 then
+		return 1
+	else 
+		return 0
+	endif
+END SUB
+REM ====================================================
+
+REM ===============================================
+DOCU ## ShantySaveFile$()
+REM ===============================================
+DOCU 
+DOCU Open the Shanty filepanel using file-save mode. Only one item can be selected. 
+DOCU 
+DOCU **Usage**: `a$ = ShantySaveFile$(Title$, DefName$)`
+DOCU 
+DOCU - `Title$` - The text to be printed in the title tab.
+DOCU - `DefName$` - Default filename to be filled in.
+DOCU 
+DOCU **Returns**: The name of the selected file as a string
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU FTitle$ = "Save a file"
+DOCU print ShantySaveFile$(FTitle$, "test.txt")
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_savefile.png)
+DOCU 
+EXPORT SUB ShantySaveFile$(Title$, DefName$)
+	local tempval$
+	tempval$ = "shanty --file-selection --save"
+	if Title$ <> "" tempval$ = tempval$ + " --title=" + chr$(34) + Title$ + chr$(34)
+	if DefName$ <> "" tempval$ = tempval$  + " --filename=" + chr$(34) + DefName$ + chr$(34)
+	return system$(tempval$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ShantySaveFolder$()
+REM ===============================================
+DOCU 
+DOCU Open the Shanty filepanel using directory-save mode. Only one item can be selected. 
+DOCU 
+DOCU **Usage**: `a$ = ShantySaveFolder$(Title$, DefName$)`
+DOCU 
+DOCU - `Title$` - The text to be printed in the title tab.
+DOCU - `DefName$` - Default filename to be filled in.
+DOCU 
+DOCU **Returns**: The name of the selected directory as a string
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU DTitle$ = "Create a folder"
+DOCU print ShantySaveFolder$(DTitle$, "testing")
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_savefolder.png)
+DOCU 
+EXPORT SUB ShantySaveFolder$(Title$, DefName$)
+	local tempval$
+	tempval$ = "shanty --file-selection --save --directory"
+	if Title$ <> "" tempval$ = tempval$ + " --title=" + chr$(34) + Title$ + chr$(34)
+	if DefName$ <> "" tempval$ = tempval$  + " --filename=" + chr$(34) + DefName$ + chr$(34)
+	return system$(tempval$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ShantyScale10()
+REM ===============================================
+DOCU 
+DOCU Put up a widget with a sliding scale from 0 to 10
+DOCU 
+DOCU **Usage**: a= ShantyScale10(text$)
+DOCU 
+DOCU - `text$`: The text to be printed in the widget (Default: Adjust the scale value)
+DOCU 
+DOCU **Returns**: The chosen vale as a numeric variable
+DOCU 
+DOCU Note: Pressing Cancel will return 0
+DOCU 
+EXPORT SUB ShantyScale10(text$)
+	local scale$
+	scale$=system$(" shanty --scale --text=" + chr$(34) + text$ + chr$(34) + " --value=5 --min-value=0 --max-value=10 --step=1")
+	if scale$="" scale$="0"
+	return val(scale$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ShantyScale100()
+REM ===============================================
+DOCU 
+DOCU Put up a widget with a sliding scale from 0 to 100
+DOCU 
+DOCU **Usage**: a= ShantyScale100(text$)
+DOCU 
+DOCU **Returns**: The chosen vale as a numeric variable
+DOCU 
+DOCU - `text$`: The text to be printed in the widget (Default: Adjust the scale value)
+DOCU 
+DOCU Note: Pressing Cancel will return 0
+DOCU 
+EXPORT SUB ShantyScale100(text$)
+	local scale$
+	scale$=system$(" shanty --scale --text=" + chr$(34) + text$ + chr$(34) + " --value=50 --min-value=0 --max-value=100 --step=1")
+	if scale$="" scale$="0"
+	return val(scale$)
+END SUB
+REM ===============================================
+
+REM ====================================================
+DOCU ## ShantyTextInfo()
+REM ====================================================
+DOCU 
+DOCU Display a text file. Not editable, meant for displaying help files and such
+DOCU 
+DOCU **Usage**: `ShantyTextInfo(FileName$, Title$)`
+DOCU 
+DOCU - `FileName$`: The file to display
+DOCU - `Title$`: The text in the titlebar
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_shanty
+DOCU ShantyTextInfo ("stdlib_shanty.yab", "An Example")
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_textinfo.png)
+DOCU 
+EXPORT SUB ShantyTextInfo(FileName$, Title$)
+	system("shanty --text-info " + "--title=" + chr$(34) + Title$ + chr$(34) + " --filename=" + chr$(34) + FileName$ + chr$(34))
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyTextInfo$()
+REM ====================================================
+DOCU 
+DOCU Display a text file. Like ShantyTextInfo(), but editable.
+DOCU 
+DOCU **Returns**: the edited text as a string.
+DOCU 
+DOCU **Usage**: `a$ = ShantyTextInfo(FileName$, Title$)`
+DOCU 
+DOCU - `FileName$`: The file to edit
+DOCU - `Title$`: The text in the titlebar
+DOCU 
+EXPORT SUB ShantyTextInfo$(FileName$, Title$)
+	return system("shanty --text-info --editable " + "--title=" + chr$(34) + Title$ + chr$(34) + " --filename=" + chr$(34) + FileName$ + chr$(34))
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyTextInput$()
+REM ====================================================
+DOCU 
+DOCU Put up a widget that allows user to supply a line of text
+DOCU 
+DOCU **Usage**: `a$ = ShantyTextInput$(Title$, Text$, DefaultText$, hide)`
+DOCU 
+DOCU - `Title$`: Text to appear in titlebar
+DOCU - `Text$`: Text to appear in widget
+DOCU - `DefaultText$`: Text to appear initially in input field
+DOCU - `Hide`: 1 to hide entered text, otherwise 0
+DOCU 
+DOCU All of these can be given as empty strings, in which case built-in default values are used.
+DOCU 
+DOCU **Example 1**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_shanty: clear screen
+DOCU print ShantyTextInput$("Text Input Widget", "This is a test of the shanty text input box", "some text")
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_textinput1.png)
+DOCU 
+DOCU **Example2**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_shanty: clear screen
+DOCU print ShantyTextInput$("Text Input Widget", "Enter a password", "", 1)
+DOCU ```
+DOCU 
+DOCU ![](imgs/shanty_textinput2.png)
+DOCU 
+EXPORT SUB ShantyTextInput$(Title$, Text$, DefaultText$, hide)
+	local dothis$
+	dothis$ = "shanty --entry "
+	if hide <> 0 dothis$ = dothis$ + "--hide-text "
+	if Title$ <> "" dothis$ = dothis$ + "--title=" + chr$(34) + Title$+ chr$(34) + " "
+	if Text$ <> "" dothis$ = dothis$ + "--text=" + chr$(34) + Text$+ chr$(34) + " "
+	if DefaultText$ <> "" dothis$ = dothis$ + "--entry-text=" + chr$(34) + Text$+ chr$(34) + " "
+	return system$(dothis$)
+END SUB
+REM ====================================================
+
+REM ====================================================
+DOCU ## ShantyWarning()
+REM ====================================================
+DOCU 
+DOCU Create a dialog  box with an "Warning" icon and a single button
+DOCU 
+DOCU **Usage**: `ShantyWarning (Text$)`
+DOCU 
+DOCU - Text$:	Text to appear in the dialog
+DOCU 
+DOCU **Example**: `ShantyWarning ("This is an example of a Shanty warning box\nNote how we can break it up with a LF")`
+DOCU 
+DOCU ![](imgs/shanty_warning.png)
+DOCU 
+EXPORT SUB ShantyWarning (Text$)
+	system("shanty --warning --text=" + chr$(34) + Text$ + chr$(34))
+END SUB
+REM ====================================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 

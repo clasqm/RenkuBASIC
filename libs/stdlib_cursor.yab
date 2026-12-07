@@ -1,0 +1,296 @@
+REM rows marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Cursor-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Manipulate the cursor.**
+DOCU 
+DOCU These subroutines require the utility *tput*. This is part of the
+DOCU package `ncurses`and should be already present in a default
+DOCU RenkuOS Installation.
+DOCU 
+DOCU Sure, you can do it with PRINT AT. This is easier. Keep in mind
+DOCU that `tput` starts counting at 0,0 in the top left corner.
+DOCU 
+DOCU To use this library put the following commands early in your code:
+DOCU 
+DOCU `import stdlib_core`  
+DOCU `import stdlib_cursor`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ============================
+DOCU ## CursorBottom()
+REM ============================
+DOCU 
+DOCU Move the cursor to bottom left
+DOCU 
+DOCU **Usage**: `CursorBottom()`
+DOCU 
+EXPORT SUB CursorBottom()
+	system("tput cup $(($(tput lines) - 1)) ")
+END SUB
+REM ============================
+
+
+REM ============================
+DOCU ## CursorDown()
+REM ============================
+DOCU 
+DOCU Move the cursor down x rows
+DOCU 
+DOCU **Usage**: `CursorDown(rows)`
+EXPORT SUB CursorDown(rows)
+	system("tput cud " + str$(rows))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorDownOne()
+REM ============================
+DOCU 
+DOCU Move the cursor down 1 row
+DOCU 
+DOCU **Usage**: `CursorDownOne()`
+DOCU 
+EXPORT SUB CursorDownOne()
+	system("tput cud1")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorHide()
+REM ============================
+DOCU 
+DOCU Hide the cursor
+DOCU 
+DOCU **Usage**: `CursorHide()`
+DOCU 
+EXPORT SUB CursorHide()
+	system("tput civis")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorHome()
+REM ============================
+DOCU 
+DOCU Move the cursor to top left (0,0)
+DOCU 
+DOCU **Usage**: `CursorHome()`
+DOCU 
+EXPORT SUB CursorHome()
+	system("tput home")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorLeft()
+REM ============================
+DOCU 
+DOCU Move the cursor left x columns
+DOCU 
+DOCU **Usage**: `CursorLeft(columns)`
+DOCU 
+EXPORT SUB CursorLeft(columns)
+	system("tput cub " + str$(columns))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorLeftOne()
+REM ============================
+DOCU 
+DOCU Move the cursor left 1 column
+DOCU 
+DOCU **Usage**: `CursorLeftOne()`
+DOCU 
+EXPORT SUB CursorLeftOne()
+	system("tput cub1")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorRestore()
+REM ============================
+DOCU 
+DOCU Restore the cursor position. Only useful after a `CursorSave()`
+DOCU 
+DOCU Note that this is saved in ONE spot, so if you have competing programs
+DOCU using this, results are unpredictable
+DOCU 
+DOCU **Usage**: `CursorRestore()`
+DOCU 
+EXPORT SUB CursorRestore()
+	system("tput rc")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorRight()
+REM ============================
+DOCU 
+DOCU Move the cursor right x columns
+DOCU 
+DOCU **Usage**: `CursorRight(columns)`
+DOCU 
+EXPORT SUB CursorRight(columns)
+	system("tput cuf " + str$(columns))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorRightOne()
+REM ============================
+DOCU 
+DOCU Move the cursor right 1 column
+DOCU 
+DOCU **Usage**: `CursorRightOne()`
+DOCU 
+EXPORT SUB CursorRightOne()
+	system("tput cuf1")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorSave()
+REM ============================
+DOCU 
+DOCU Save the cursor position. Afterwards, use `CursorRestore` to put it back.
+DOCU 
+DOCU Note that this is saved in ONE spot, so if you have competing programs
+DOCU using this, results are unpredictable
+DOCU 
+DOCU **Usage**: `CursorSave()`
+DOCU 
+EXPORT SUB CursorSave()
+	system("tput sc")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorShow()
+REM ============================
+DOCU 
+DOCU Show the cursor.
+DOCU 
+DOCU **Usage**: `CursorShow()`
+DOCU 
+EXPORT SUB CursorShow()
+	system("tput cnorm")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorToColZero()
+REM ============================
+DOCU 
+DOCU Move the cursor to column zero (extreme left)
+DOCU 
+DOCU **Usage:** `CursorToColZero()`
+DOCU 
+EXPORT SUB CursorToColZero()
+	system("tput hpa 0")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorToLineZero()
+REM ============================
+DOCU 
+DOCU Move the cursor to line zero (extreme top)
+DOCU 
+DOCU **Usage:** `CursorToLineZero()`
+DOCU 
+EXPORT SUB CursorToLineZero()
+	system("tput vpa 0")
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorToMiddle()
+REM ============================
+DOCU 
+DOCU Moves the cursor to the centre of the Terminal
+DOCU 
+DOCU **Usage**: `CursorToMiddle()`
+DOCU 
+EXPORT SUB CursorToMiddle()
+	local x,y
+	x = int(val(system$("tput cols"))/2)
+	y = int(val(system$("tput lines"))/2)
+	system("tput cup " + str$(y) + " " + str$(x))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorTop()
+REM ============================
+DOCU 
+DOCU A sysnonym for `CursorHome()`
+DOCU    
+DOCU Move the cursor to top left (0,0)
+DOCU 
+DOCU **Usage**: `CursorTop()`
+DOCU 
+EXPORT SUB CursorTop()
+	CursorHome()
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorToXY()
+REM ============================
+DOCU 
+DOCU Move the cursor to position x, y (col, row)
+DOCU 
+DOCU Note that this is the proper sequence, no matter how much other
+DOCU BASICs, and even tput itself, insist on (row, col).
+DOCU 
+DOCU **Usage**: `CursorToXY(col, row)`
+DOCU 
+EXPORT SUB CursorToXY(col, row)
+	system("tput cup " + str$(row) + " " + str$(col))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorUp()
+REM ============================
+DOCU 
+DOCU Move the cursor up x rows
+DOCU 
+DOCU **Usage**: `CursorUp(rows)`
+EXPORT SUB CursorUp(rows)
+	system("tput cuu " + str$(rows))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## CursorUpOne()
+REM ============================
+DOCU 
+DOCU Move the cursor up 1 row
+DOCU 
+DOCU **Usage**: `CursorUpOne()`
+DOCU 
+EXPORT SUB CursorUpOne()
+	system("tput cuu1")
+END SUB
+REM ============================
+
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+
+

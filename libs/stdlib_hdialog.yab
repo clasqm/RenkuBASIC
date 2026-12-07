@@ -1,0 +1,250 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Hdialog-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Display a variety of graphical widgets and obtain information from the user.**
+DOCU 
+DOCU These subroutines require the utility *hdialog*. This is not part of the
+DOCU default RenkuOS installation and must be installed with the command
+DOCU `pkgman install hdialog`
+DOCU or set as a dependency in your app's `.PackageInfo.`
+DOCU The subroutines will NOT check for the availability of *hdialog*.
+DOCU 
+DOCU In this library, we let `hdialog` decide the most appropriate width and height automatically,
+DOCU but if you want to be more hands-on, you can adapt these subroutines.
+DOCU 
+DOCU To use this library put the following commands early in your code:  
+DOCU `import stdlib_core`  
+DOCU `import stdlib_hdialog`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ============================
+DOCU ## HD_Checkbox$()
+REM ============================
+DOCU 
+DOCU Puts up a checkbox with options
+DOCU 
+DOCU **Usage**:	a$ = `HD_CheckBox$(tab, Message$, Options$, Title$)`
+DOCU 
+DOCU - *tab:*         1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
+DOCU - *Message$:*     The message you want the dialog to display
+DOCU - *Options$:*     A string of options that will be given from which you must select ONE.
+DOCU                   These should be single words (no spaces), but you can use an
+DOCU                   underscore or non-breaking space (Unicode U+00A0). Note that the
+DOCU                   non-breaking spaces will also be returned, so be prepared to parse it out! On
+DOCU                   second thought, just stick to one-word options.
+DOCU - *Title$:*       What is printed in the tab, if there is one. Can be an empty string. Will be ignored
+DOCU                   in a tabless dialog.
+DOCU 
+DOCU **Returns**:      The chosen option as a string. If more than one is selected, they are returned with a LF separating them.
+DOCU 
+DOCU **Example**:
+DOCU ```
+DOCU import stdlib_core: import stdlib_hdialog
+DOCU print HD_Checkbox$(1, "How good is RenkuBASIC?\nSelect one or more options", "Great! Good Okay Meh Terrible", "RenkuBASIC opinion poll")
+DOCU ```
+DOCU 
+DOCU ![](imgs/hdialog_checkbox.png)
+DOCU 
+DOCU Note how we can split message$ into 2 lines by inserting a LF (\\n).
+DOCU 
+EXPORT SUB HD_Checkbox$ (tab, Message$, Options$, Title$)
+	local Executable$
+	Executable$ = "hdialog"
+	Executable$ = Executable$ + " --checkbox " + chr$(34) + Message$ + chr$(34) + " " + Options$
+	if tab = 0 Executable$ = Executable$ + " -m"
+	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
+	return bsnj_core.StripLF$(system$(Executable$))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## HD_Color$()
+REM ============================
+DOCU 
+DOCU Puts up a RenkuOS colour selector.
+DOCU  
+DOCU **Usage**: `a$ = HD_Color$ (tab, Message$, Title$)`
+DOCU 
+DOCU - *tab:* 1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
+DOCU - *Message$:* The message you want the dialog to display
+DOCU - *Title$:* What is printed in the tab, if there is one. Can be empty. Will be ignored
+DOCU in a tabless dialog. 
+DOCU 
+DOCU **Returns**: The chosen colour code as an RGB string, in hexadecimal format.
+DOCU 
+DOCU **Example**:
+DOCU ```
+DOCU import stdlib_core: import stdlib_hdialog
+DOCU print HD_Color$(0, "Pick a colour","")
+DOCU ```
+DOCU 
+DOCU ![](imgs/hdialog_color.png)
+DOCU 
+EXPORT SUB HD_Color$ (tab, Message$, Title$)
+	local executable$
+	Executable$ = "hdialog"
+	Executable$ = Executable$ + " --color " + chr$(34) + Message$ + chr$(34)
+	if tab = 0 Executable$ = Executable$ + " -m"
+	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
+	return bsnj_core.StripLF$(system$(Executable$))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## HD_Info()
+REM ============================
+DOCU 
+DOCU Display a message (much like RenkuOS's one-button `alert`
+DOCU 
+DOCU **Usage**: HD_Info(tab, Message$, Title$)
+DOCU - 			*tab:* 		1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
+DOCU - 			*Message$:* 	The message you want the dialog to display
+DOCU - 			*Title$:* 		What is printed in the tab, if there is one. Can be empty. Will be ignored
+DOCU 							in a tabless dialog.
+DOCU 
+DOCU **Returns**: Nothing
+DOCU 
+DOCU **Example**:
+DOCU ```
+DOCU import stdlib_core: import stdlib_hdialog
+DOCU HD_Info(1, "This is a hdialog Info widget\nNote how we can split the\ntext with a linefeed","Info!")
+DOCU ```
+DOCU 
+DOCU ![](imgs/hdialog_info.png)
+DOCU 
+EXPORT SUB HD_Info (tab, Message$, Title$)
+	local Executable$
+	Executable$ = "hdialog"
+	Executable$ = Executable$ + " --info " + chr$(34) + Message$ + chr$(34)
+	if tab = 0 Executable$ = Executable$ + " -m"
+	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
+	system(Executable$)
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## HD_Input$()
+REM ============================
+DOCU 
+DOCU Display a one line text input widget.
+DOCU 
+DOCU **Usage**:	a$ = HD_Input(tab, Message$, Title$)
+DOCU 
+DOCU - 			*tab:* 			1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
+DOCU - 			*Message$:* 	The message you want the dialog to display
+DOCU - 			*Title$:* 		What is printed in the tab, if there is one. Can be empty. Will be ignored
+DOCU 							in a tabless dialog.
+DOCU 
+DOCU **Returns**: The inputted text as a string.
+DOCU 
+DOCU **Example**:
+DOCU ```
+DOCU import stdlib_core: import stdlib_hdialog
+DOCU print HD_Input$(1, "Send us your honest opinion of RenkuBASIC","RenkuBASIC customer feedback")
+DOCU ```
+DOCU 
+DOCU ![](imgs/hdialog_input.png)
+DOCU 
+EXPORT SUB HD_Input$ (tab, Message$, Title$)
+	local executable$
+	Executable$ = "hdialog"
+	Executable$ = Executable$ + " --input " + chr$(34) + Message$ + chr$(34)
+	if tab = 0 Executable$ = Executable$ + " -m"
+	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
+	return bsnj_core.StripLF$(system$(Executable$))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## HD_Radiobox$()
+REM ============================
+DOCU 
+DOCU Puts up a radiobox with options. Much like HD_Checkbox, but allows only ONE option to be selected.
+DOCU 
+DOCU **Usage**:	a$ = `HD_RadioBox$(tab, Message$, Options$, Title$)`
+DOCU 
+DOCU - *tab:*         1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
+DOCU - *Message$:*     The message you want the dialog to display
+DOCU - *Options$:*     A string of options that will be given from which you must select ONE.
+DOCU                   These should be single words  (no spaces), but you can use an
+DOCU                   underscore or non-breaking space (Unicode U+00A0). Note that the
+DOCU                   non-breaking spaces will also be returned, so be prepared to parse it out! On
+DOCU                   second thought, just stick to one-word options.
+DOCU - *Title$:*       What is printed in the tab, if there is one. Can be empty. Will be ignored
+DOCU                   in a tabless dialog.
+DOCU 
+DOCU **Returns**:      The chosen option as a string.
+DOCU 
+DOCU **Example**:
+DOCU ```
+DOCU import stdlib_core: import stdlib_hdialog
+DOCU print HD_Radiobox$(1, "How good is RenkuBASIC? Select one option", "Great! Good Okay Meh Terrible", "RenkuBASIC opinion poll")
+DOCU ```
+DOCU 
+DOCU ![](imgs/hdialog_radiobox.png)
+DOCU 
+EXPORT SUB HD_Radiobox$ (tab, Message$, Options$, Title$)
+	local Executable$
+	Executable$ = "hdialog"
+	Executable$ = Executable$ + " --radio " + chr$(34) + Message$ + chr$(34) + " " + Options$
+	if tab = 0 Executable$ = Executable$ + " -m"
+	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
+	return bsnj_core.StripLF$(system$(Executable$))
+END SUB
+REM ============================
+
+REM ============================
+DOCU ## HD_YesNo()
+REM ============================
+REM Undocumented feature - I wish someone would fix the --help already!
+DOCU 
+DOCU Display a query box with the options being yes or no.
+DOCU 
+DOCU **Usage**: 				a = HD_YesNo(tab, Message$, Title$)
+DOCU - 			*tab:* 			1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
+DOCU - 			*Message$:* 	The message you want the dialog to display
+DOCU - 			*Title$:* 		What is printed in the tab, if there is one. Can be an empty string. Will be ignored
+DOCU 							in a tabless dialog.
+DOCU 
+DOCU **Returns**: 1 for Yes, 0 for No
+DOCU 
+DOCU **Example**:
+DOCU ```
+DOCU import stdlib_core: import stdlib_hdialog
+DOCU print HD_YesNo(1, "Do you really, really like  RenkuBASIC?","RenkuBASIC customer feedback")
+DOCU ```
+DOCU 
+DOCU ![](imgs/hdialog_yesno.png)
+DOCU 
+EXPORT SUB HD_YesNo(tab, Message$, Title$)
+	local Executable$, Result$
+	Executable$ = "hdialog"
+	Executable$ = Executable$ + " --yesno " + chr$(34) + Message$ + chr$(34)
+	if tab = 0 Executable$ = Executable$ + " -m"
+	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
+	Result$ =  system$(Executable$)
+	REM Need to check if this shows e.g. "Oui" and "Non" in a French locale
+	if instr(lower$(Result$),"yes") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+REM ============================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+

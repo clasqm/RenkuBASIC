@@ -1,0 +1,186 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Menu-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Routines that create onscreen menus for your program.**
+DOCU 
+DOCU These subroutines require various external utiities. Installation
+DOCU  instructions are provided in each section.
+DOCU 
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_menu`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ===============================================
+DOCU ## LotusMenu$()
+REM ===============================================
+DOCU 
+DOCU Create a Lotus 1-2-3 style menu
+DOCU 
+DOCU For the young 'uns among us, Lotus 1-2-3 was a DOS-era spreadsheet that used 
+DOCU a one-line horizontal menu at the bottom of the screen. This subroutine emulates
+DOCU that ability, but you can also place it at the top of the screen. Or anywhere, really.
+DOCU 
+DOCU This subroutine requires the bundled utility `stdlib_smenu`, a program that creates menus.
+DOCU You can find the source code and licensing conditions [here](https://github.com/p-gen/smenu).
+DOCU 
+DOCU **Usage**: `a$ = LotusMenu$(Itemlist$)`
+DOCU 
+DOCU - `Itemlist$`:	A list of ONE-WORD menu options, separated by spaces
+DOCU 
+DOCU Navigate the menu with the left and right arrow keys,
+DOCU Press ENTER to select. Mouse awareness has been deactivated
+DOCU (single-click worked, but double-click did not).
+DOCU 
+DOCU Alternatively press / and then type the name of the item until the correct
+DOCU one is the only one highlighted, then Press Enter.
+DOCU 
+DOCU If the options exceed the available horizontal space, the menu
+DOCU will scroll to compensate.
+DOCU 
+DOCU LotusMenu always works with reverse video, so color is not something you need to worry about.
+DOCU 
+DOCU ![](imgs/menu_lotusmenu2.png)
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_menu: import stdlib_cursor: clear screen
+DOCU while(instr(a$,"Exit") = 0)
+DOCU 	CursorHome()
+DOCU 	a$ = LotusMenu$("This is just a demo. Select Exit")
+DOCU wend
+DOCU a$ = ""
+DOCU while(instr(a$,"Exit") = 0)
+DOCU 	CursorBottom()
+DOCU 	a$ = LotusMenu$("This is the second demo. Select Exit")
+DOCU wend: exit
+DOCU ```
+DOCU 
+DOCU ![](imgs/menu_lotusmenu.png)
+DOCU 
+EXPORT SUB LotusMenu$ (Itemlist$)
+	local Executable$
+	Executable$ = "echo $( echo " + chr$(34)
+	Executable$ = Executable$ + Itemlist$  + chr$(34) + " " + chr$(124) + " "
+	Executable$ = Executable$ + "stdlib_smenu -no_bar -nm -c -w -a i:rb c:n b:r)"
+	return system$(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Pmenu()
+REM ===============================================
+DOCU 
+DOCU Create a simple drop-down menu
+DOCU 
+DOCU This subroutine requires the bundled utility `stdlib_pmenu`, a python program that creates simple drop-down menus.
+DOCU You can get an the source code and licensing conditions [here](https://github.com/sgtpep/pmenu). Using this utility will add 
+DOCU `python3` to your app's dependencies.
+DOCU 
+DOCU `Pmenu` will clear the screen as it displays its menu, so be prepared to recreate your screen.
+DOCU 
+DOCU Once created, the user can either navigate the menu with arrow keys or just type the options until only one is left.
+DOCU ENTER selects.ESC exits and produces an empty string.
+DOCU 
+DOCU **Usage**: `a$ = Pmenu$ (Title$, Item$)`
+DOCU 
+DOCU - `Title$:` 	What will be printed above the menu. Can be multiple words.
+DOCU - `Item$:` 		A list of ONE-WORD menu items, separated by spaces.
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_menu: clear screen
+DOCU print reverse "Press ESC to access the menu": print
+DOCU for f = 1 to 2: LoremIpsum(): next f
+DOCU while (m$ <> "esc"): m$ = inkey$ : wend
+DOCU a$ = Pmenu$( "The Menu!", "File Edit Search View Window Help")
+DOCU a$ = StripLF$(a$) //get rid of unwanted LF
+DOCU clear screen: print: print: 
+DOCU for f = 1 to 2: LoremIpsum(): next f   //recreate screen
+DOCU Print reverse at (0,0) "   You selected " + a$ + "   "
+DOCU inkey$: exit
+DOCU ```
+DOCU 
+DOCU ![](imgs/menu_pmenu.png)
+DOCU 
+EXPORT SUB Pmenu$ (Title$, Item$)
+	local Executable$
+	Executable$ = ("stdlib_pmenu")
+	Executable$ = Executable$ + " -p " + chr$(34) + Title$ + chr$(34) + " " + Item$
+	return system$(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## PmenuDir()
+REM ===============================================
+DOCU 
+DOCU Create a simple drop-down menu that chooses a directory
+DOCU 
+DOCU This subroutine requires the bundled utility `stdlib_pmenu`, a python program that creates simple drop-down menus.
+DOCU You can get an the source code and licensing conditions [here](https://github.com/sgtpep/pmenu). Using this utility will add 
+DOCU `python3` to your app's dependencies.
+DOCU 
+DOCU `Pmenu` will clear the screen as it displays its menu, so be prepared to recreate your screen.
+DOCU 
+DOCU Once created, the user can either navigate the menu with arrow keys or just type the options until only one is left.
+DOCU ENTER selects.ESC exits and produces an empty string.
+DOCU 
+DOCU **Usage**: `a$ = PmenuDir$ (Title$, InitialDir$)`
+DOCU 
+DOCU - `Title$:` 		What will be printed above the menu. Can be multiple words.
+DOCU - `InitialDir$:` 	The optional directory to start from.
+DOCU 
+DOCU **Returns**: The chosen directory as a string
+DOCU 
+DOCU Unfortunately, we can only use this to build up pathnames, since we don't have a CHDIR command.
+DOCU
+DOCU **Example***
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_menu: clear screen
+DOCU print reverse "Press ESC to access the menu": print
+DOCU while (m$ <> "esc"): m$ = inkey$ : wend
+DOCU d$ = StripLF$(system$("pwd"))
+DOCU a$ = PmenuDir$( "Directories in " + d$)
+DOCU clear screen
+DOCU Print reverse " You selected " + d$ + "/" + a$ : 
+DOCU print reverse "Press ESC to access the menu again": inkey$
+DOCU d$ = "/boot/home/Desktop"
+DOCU a$ = PmenuDir$( "Directories in " + d$, d$)
+DOCU clear screen
+DOCU Print reverse " You selected " + d$ + "/" + a$ 
+DOCU inkey$: exit
+DOCU ```
+DOCU 
+EXPORT SUB PmenuDir$ (Title$, InitialDir$)
+	local Executable$
+	if InitialDir$ <> "" Executable$ = "cd " + InitialDir$ + " && "
+	Executable$ = Executable$ + ("ls -d */ | stdlib_pmenu")
+	Executable$ = Executable$ + " -p " + chr$(34) + Title$ + chr$(34)
+	Executable$ = system$(Executable$)
+	Executable$ = stdlib_core.StripLF$(Executable$)
+	if instr(Executable$, "/") Executable$ = mid$(Executable$, 1, instr(Executable$, "/") -1)
+	return Executable$
+END SUB
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 

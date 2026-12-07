@@ -1,0 +1,141 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Foreign subroutines
+REM ===============================================
+DOCU 
+DOCU **Use foreign progams within RenkuBASIC code.**
+DOCU 
+DOCU These subroutines utilise utiities that are not bundled with a
+DOCU default RenkuOS installation, and can not be installed from the 
+DOCU RenkuOSPorts repository, but must be downloaded and possibly compiled
+DOCU from a foreign website,
+DOCU **or** that are bundled with RenkuBASIC. Instructions follow for every routine.
+DOCU 
+DOCU You will have to ensure that your user has the underlying utilities. 
+DOCU 
+DOCU To use this library put the following commands early in your code:
+DOCU 
+DOCU `import stdlib_core`  
+DOCU `import stdlib_foreign`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+REM ===============================================
+DOCU ## Banner()
+REM ===============================================
+DOCU 
+DOCU Displays large text
+DOCU 
+DOCU This is a simpler alternative to `figlet` and `toilet`and
+DOCU uses the bundled utility `stdlib_banner`. You can find the 
+DOCU original source code [here](https://github.com/UffeJakobsen/sysvbanner).
+DOCU The original license still applies.
+DOCU 
+DOCU If you distribute your program you will need to distribute this
+DOCU executable with it.
+DOCU 
+DOCU **Usage**: Banner (text$)
+DOCU 
+REM ===============================================
+EXPORT SUB Banner (text$)
+	system ("stdlib_banner " + chr$(34) + text$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ButtonBox()
+REM ===============================================
+DOCU 
+DOCU Create a window with a column of buttons
+DOCU 
+DOCU Dynamically creates and displays a series of buttons in 
+DOCU a GTK3 window, which each run a command when pressed.
+DOCU 
+DOCU **Usage**: `ButtonBox(label$, buttons$)`
+DOCU 
+DOCU + `label$`: The text in the yellow tab. Spaces allowed.
+DOCU + `buttons$`: A string containing alternating button titles and commands, separated by spaces.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_foreign
+DOCU ButtonBox("This is a test", "Editor StyledEdit Browser WebPositive Updater SoftwareUpdater")
+DOCU ```
+DOCU 
+DOCU ![](imgs/foreign_buttonbox.png)
+DOCU 
+DOCU `ButtonBox()` uses the utility `sgt`. You can download it 
+DOCU [here](https://sourceforge.net/projects/misc-RenkuOS-utilities-and-ports/files/sgt/)
+DOCU and the source code is [here](https://github.com/ngpaladi/simple-gtk-tools). The
+DOCU original license still applies.
+DOCU 
+DOCU `ButtonBox()` *will* print some error messages in your Terminal. That is not the 
+DOCU program's fault but that of RenkuOS's GTK implementation. Redraw your screen after 
+DOCU calling this utility!
+DOCU 
+EXPORT SUB ButtonBox(label$, buttons$)
+	system("sgt buttonbox " + chr$(34) + label$ + chr$(34)  + " " + buttons$ + " &")
+END SUB
+REM ===============================================
+
+
+REM ===============================================
+DOCU ## Rain()
+REM ===============================================
+DOCU 
+DOCU A terminal screensaver
+DOCU 
+DOCU **Usage**: `Rain()`
+DOCU
+DOCU Press q to quit the screensaver
+DOCU  
+DOCU Rain uses the bundled utility `stdlib_rain`. You can find the 
+DOCU original source code [here](https://github.com/nkleemann/ascii-rain).
+DOCU If you distribute your program you will need to distribute this
+DOCU executable with it.
+DOCU 
+EXPORT SUB Rain()
+	system("stdlib_rain")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Suck()
+REM ===============================================
+DOCU 
+DOCU Suck clears the Terminal's screen in a fun way by 'sucking' 
+DOCU everything into the middle of the screen. An alternative 
+DOCU to the CLS command.
+DOCU 
+DOCU Suck uses the bundled utility `stdlib_suck`. You can find the 
+DOCU original source code [here](http://mama.indstate.edu/users/ice/progs.html).
+DOCU If you distribute your program you will need to distribute this
+DOCU executable with it.
+DOCU 
+DOCU **Usage**: `Suck()`
+DOCU 
+REM ===============================================
+EXPORT SUB Suck ()
+	system("stdlib_suck")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+
+
+
+
+

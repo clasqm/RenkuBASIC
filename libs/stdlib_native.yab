@@ -1,0 +1,1368 @@
+REM Rows marked with DOCU are used to generate markdown documentation
+REM ===========================================
+DOCU # RenkuBASIC native subroutines
+REM ===========================================
+DOCU 
+DOCU **Use miscellaneous BASIC Routines**
+DOCU 
+DOCU These subroutines are written in BASIC and require 
+DOCU no external utilities except, in a few cases, `tput`, part of `ncurses`,
+DOCU which is installed by default on RenkuOS, and a few other common GNU utilities.
+DOCU 
+DOCU To use this library put the following commands early in your code:  
+DOCU `import stdlib_core`  
+DOCU `import stdlib_native`
+DOCU 
+DOCU --------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+
+REM the two colours below set the widget colours GLOBALLY
+widgetborder$ = "blue"
+widgetbackground$= "white"
+widgettrigger$ = "yellow"
+REM if you change the widgetbackground$ to something very 
+REM dark the text$ may become unreadable unless you change that too.
+REM Just search for "black" in this library. Or stick with cyan and yellow
+REM for the backgrounds.
+
+REM ===========================================
+DOCU ## ArraySort()
+REM ===========================================
+DOCU Sorts a ONE-dimensional numeric array
+DOCU 
+DOCU **Usage**: `ArraySort(a())`
+DOCU 
+DOCU Do not try a() =  ArraySort(a()), it won't work.  
+DOCU Your array should be global - I have had inconsistent results with local arrays.
+DOCU 
+EXPORT SUB ArraySort(z())
+	local tempfile1$, tempfile2$,upperlimit, handle, item$
+	tempfile1$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
+	tempfile2$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
+	upperlimit =arraysize(z(),1)
+	handle = open(tempfile1$,"w")
+	for f = 1 to upperlimit
+		print #handle str$(z(f))
+	next f
+	close handle
+	system("sort -bn " + tempfile1$ + " > " + tempfile2$)
+	handle = open(tempfile2$,"r")
+	for f = 1 to upperlimit
+		line input #handle item$
+		z(f) = val(item$)
+	next f
+	close handlehandle
+	system("rm -f " + tempfile1$ + " " + tempfile2$)
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## ArraySort$()
+REM ===========================================
+DOCU Sorts a ONE-dimensional string array (case-independent)
+DOCU 
+DOCU **Usage**: `ArraySort$(a$())`
+DOCU 
+DOCU Do not try a$() =  ArraySort$(a$()), it won't work.  
+DOCU Your array should be global - I have had inconsistent results with local arrays.
+DOCU 
+EXPORT SUB ArraySort$(z$())
+	local tempfile1$, tempfile2$,upperlimit, handle, item$
+	tempfile1$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
+	tempfile2$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
+	upperlimit =arraysize(z$(),1)
+	handle = open(tempfile1$,"w")
+	for f = 1 to upperlimit
+		print #handle z$(f)
+	next f
+	close handle
+	system("sort -bf " + tempfile1$ + " > " + tempfile2$)
+	handle = open(tempfile2$,"r")
+	for f = 1 to upperlimit
+		line input #handle item$
+		z$(f) = item$
+	next f
+	close handle
+	system("rm -f " + tempfile1$ + " " + tempfile2$)
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## BoxHat (Column, Row, Label$)
+REM ===========================================
+DOCU 
+DOCU Draw a "hat" (normally) above a `box` that resembles a RenkuOS title tab - will always 
+DOCU be black on yellow, to harmonize with RenkuOS's own tabs.
+DOCU 
+DOCU This routine is already incorporated in the native "box" commands in this library,
+DOCU but it is available for your own constructions.
+DOCU 
+DOCU **Usage**: `BoxHat (Column, Row, Label$)`  
+DOCU - *Row*: Where to start the boxhat from the top, starting from 1  
+DOCU - *Column*: Where to start the boxhat from the left, starting from 1  
+DOCU - *Label$*: Text to be printed  
+DOCU 
+EXPORT SUB BoxHat (Column, Row, Label$)
+	if Label$ = "" return
+	Label$ = " " + Label$ + " "
+	print at (Column, Row) color ("bla",  "yel") Label$;
+END SUB
+REM ===========================================
+
+REM ===============================================
+DOCU ## Capitalize$()
+REM ===============================================
+DOCU 
+DOCU Capitalizes the first letter of each word in a string after first
+DOCU converting the whole thing to lower case
+DOCU 
+DOCU Adapted/adopted from a QBASIC routine by Matthew R. Usner
+DOCU 
+DOCU **Usage:** Capitalize$(Orig$)
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_native
+DOCU print Capitalize$("this is a CLEAR case of capitalization")
+DOCU ```
+DOCU 
+DOCU Will also accept `Capitalise$()` but only in CamelCase.
+DOCU 
+EXPORT SUB Capitalize$(Orig$)
+	local New$
+	REM if original is null, return null
+    if Orig$ = "" return ""
+    New$ = lower$(Orig$)
+    REM capitalize the first character
+    mid$(New$, 1, 1) = upper$(mid$(New$, 1, 1))
+    REM process string, capitalizing anything that follows a space
+    for f = 1 TO (len(New$) - 1)
+		IF mid$(New$, f, 1) = " " then
+		   	mid$(New$, (f + 1), 1) = upper$(mid$(New$, (f + 1), 1))
+		endif
+	  next f
+	return New$
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ColorSelector()
+REM ===============================================
+DOCU 
+DOCU Put up a native color selection box.
+DOCU 
+DOCU Unlike the color selectors in Kdialog, Shanty etc. this native color
+DOCU selector only deals with colors that `RenkuBASIC` can handle. Nonsensical
+DOCU combinations like black text on a black background are NOT accepted.
+DOCU 
+DOCU The routine outputs a code which you can then feed into `PrintInColor()`
+DOCU or `PrintAtInColor()`.
+DOCU 
+DOCU **Usage:** `a = ColorSelector()`
+DOCU 
+DOCU **Returns:** a numeric variable that can be parsed by other routines
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_native
+DOCU clear screen
+DOCU a = ColorSelector()
+DOCU b$ = LoremIpsum$()
+DOCU clear screen
+DOCU PrintInColor(a, b$) 
+DOCU PrintAtInColor(0,10, 32, b$) 
+DOCU inkey$
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_color_selector.png)
+DOCU 
+DOCU If you already know the code, or your user has selected it,
+DOCU you can pass it to the routine and skip the selector:
+DOCU 
+DOCU `a = ColorSelector(32)`
+DOCU 
+DOCU In that case, passing 0 will trigger the selector again
+DOCU 
+DOCU You can also use `ColourSelector()`, but only in CamelCase.
+DOCU 
+EXPORT SUB ColorSelector(code)
+	local a$(8), result$, fg$, bg$, width
+	width = peek("ScreenWidth")
+	restore ColorSelectorData
+	for f = 1 to 8
+		read a$(f)
+	next f
+	if code = 0 then
+		clear screen
+		Print at ((width - 22) / 2, 1) "";
+		Print reverse "RenkuBASIC Color Selector"
+		ShadowBox(7,7, 57,9)
+		SolidBox(5,6, 57,9, widgetborder$,"")
+		for f = 1 to 8
+			print at (6,f + 6) "";
+			for n = 1 to 8
+				if f <> n print color(a$(n), a$(f)) "   " + str$(f) + str$(n) + "   ";
+			next n
+			print
+		next f
+		result$ = TextInputBottom$("Please input the code of the desired color combination (Q to exit)", "")
+		REM some rudimentary error checking
+		do
+			if len(result$) <> 2 then
+				result$ = TextInputBottom$("Please input the code of the desired color combination (Q to exit)", "Error - Input out of bounds                  ")
+			elseif left$(result$, 1) = right$(result$, 1)
+				result$ = TextInputBottom$("Please input the code of the desired color combination (Q to exit)", "Error - Foreground and backgound are the same")
+			elseif val(result$) < 12
+				result$ = TextInputBottom$("Please input the code of the desired color combination (Q to exit)", "Error - Input out of bounds                  ")
+			elseif val(result$) > 87
+				result$ = TextInputBottom$("Please input the code of the desired color combination (Q to exit)", "Error - Input out of bounds                  ")
+			elseif left$(result$, 1) = "9"
+				result$ = TextInputBottom$("Please input the code of the desired color combination (Q to exit)", "Error - Input out of bounds                  ")
+			else
+				break
+			endif
+		loop
+	else
+		result$ = str$(code)
+	endif
+	return val(result$)
+END SUB
+EXPORT SUB ColourSelector(code)
+	return ColorSelector(code)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## CountIn()
+REM ===============================================
+DOCU 
+DOCU Return the number of times that a substring `LookFor$` is found within the string `String$`.
+DOCU 
+DOCU **Usage:** CountIn(Search$, LookFor$, ignorecase)
+DOCU 
+DOCU `ignorecase`: 1 for case-insensitive search, 0 (or omitted) for case-sensitive.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_native
+DOCU print CountIn("AbracadabraABRACADABRA", "ra") // case-sensitive
+DOCU print CountIn("AbracadabraABRACADABRA", "ra",1) // case-insensitive
+DOCU ```
+DOCU 
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+EXPORT SUB CountIn (Search$, LookFor$, ignorecase)
+	local Count, X, Last
+	if ignorecase then
+		Search$ = lower$(Search$)
+		LookFor$ = lower$(LookFor$)
+	endif
+    REM exit if searching in or looking for a null string
+    if Search$ = "" OR LookFor$ = "" return 0
+    REM find first occurrence
+    X = instr(Search$, LookFor$)
+    REM proc. string, incrementing count and start pos each time sub is found
+    while (X > 0)
+       Count = Count + 1
+       Last = X
+       X = INSTR(Search$, LookFor$, (Last + 1))
+    wend
+    return Count
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Dissolve()
+REM ===============================================
+DOCU 
+DOCU An alternative screen cleaner
+DOCU 
+DOCU **Usage:** Dissolve(waitfor)
+DOCU 
+DOCU * `waitfor`: a slowdown factor, in ten-thousandths of a second. Minimum value 1, default 5. 
+DOCU 
+DOCU **Example:**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_native: clear screen
+DOCU for f = 1 to 5: LoremIpsum(): next f: wait 2
+DOCU Dissolve(4): inkey$: exit
+DOCU ```
+DOCU Inspired by a QuickBASIC routine by Matthew R. Usner, not that there's much of his code left in here.
+DOCU 
+EXPORT SUB Dissolve(waitfor)
+    local cells, done, xpos, ypos
+    xpos = peek("ScreenWidth") 
+    ypos = peek("ScreenHeight")
+    local ScreenPos(xpos, ypos)
+    cells = peek("ScreenWidth")  * peek("ScreenHeight")
+    if waitfor = 0 waitfor = 5
+    waitfor = waitfor/10000
+    while(done < cells)
+	   	xpos = Int(ran(peek("ScreenWidth"))+1)
+    	ypos = Int(ran(peek("ScreenHeight")))
+    	if ScreenPos(xpos, ypos) = 0 then
+    		print at (xpos-1, ypos-1) " ";
+    		ScreenPos(xpos, ypos) = 1
+    		done = done + 1
+    	endif
+   	wait waitfor
+   	REM speedup after halfway
+   	if done = cells/2 waitfor = waitfor/2
+   	rem and again after 3/4
+   	if done = cells * 0.75 waitfor = waitfor/2
+    wend
+    clear screen
+END SUB
+
+REM ===============================================
+
+
+REM ===========================================
+DOCU ## HollowBox ()
+REM ===========================================
+DOCU 
+DOCU Draw a hollow RenkuOS-style box on the screen.
+DOCU 
+DOCU **Usage**: `HollowBox (Column, Row, Width, Height, BoxColor$, Bordercolor$, Label$)`
+DOCU - *Row*: 			Where to start the box from the top, starting from 1 - leave space for the yellow tab!
+DOCU - *Column*:		Where to start the box from the left, starting from 1
+DOCU - *Width*:		Width of the box - use TerminalWidth to ensure you 
+DOCU 					are not writing past the right edge of the terminal
+DOCU - *Height*:		Height of the box - use TerminalHeigh to ensure you 
+DOCU 					are not writing past the bottom edge of the terminal
+DOCU - *BoxColor$*:		The color of the box
+DOCU - *BorderColor$*:	The color of the border - The following colours are available: "black", "blue", "green", "cyan", "red", "magenta", "white" and "reverse". 
+DOCU - *Label$*:  		The label of the yellow tab. Set to an empty string if you don't want a tab.
+DOCU 
+DOCU Example:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU clear screen:import stdlib_native
+DOCU SolidBox (5,5,50,8,"whi", "An example"): inkey$
+DOCU HollowBox (25, 12, 40,10,"blue", "red", "Another example") : inkey$
+DOCU ```
+DOCU ![](imgs/native_hollowbox.png)
+DOCU 
+EXPORT SUB HollowBox (Column, Row, Width, Height, BoxColor$, BorderColor$, Label$)
+	SolidBox (Column, Row, Width, Height, BorderColor$, Label$)
+	local Column2, Row2, Width2, Height2 
+	Row2= Row+ 1
+	Column2 = Column + 2
+	Width2 = Width - 4
+	Height2 = Height -2
+	SolidBox (Column2, Row2, Width2, Height2, BoxColor$, "")
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## InfoBox()
+REM ===========================================
+DOCU 
+DOCU Put up a box with informational text
+DOCU 
+DOCU Text will always be wordwrapped to 45 colums and centred on the Terminal. 
+DOCU The widget will resize vertically according to the content but your user's Terminal might only be at 80x25.
+DOCU You have about 900 characters to play with - don't put War and Peace in there!
+DOCU 
+DOCU **Usage**: `InfoBox(text$, label$)`
+DOCU 
+DOCU - `texts$`: The text to be formatted 
+DOCU - `label$`: The label in the widget's title tab. Set to an empty string if you don't want a tab.
+DOCU 
+DOCU **Example:**
+DOCU 
+DOCU ```
+DOCU import stdlib_native: clear screen
+DOCU a$ = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+DOCU InfoBox(a$, "Lorem Ipsummmmm...")
+DOCU inkey$ : exit
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_infobox.png)
+DOCU 
+EXPORT SUB InfoBox(text$, label$)
+	local lines, lpos
+	text$ = WrapMessage$(text$, 45)
+	lines = MessageLines(text$)
+	lpos = int((peek("screenwidth") -45)/2)
+	upos = int((peek("screenheight") - lines) /2)
+	ShadowBox(lpos-1, upos - 1, 49, lines + 3)
+	HollowBox(lpos-3, upos -2, 49, lines + 3, widgetbackground$, widgetborder$, label$)
+	PrintWrapMessage(text$, lpos, upos, lines)
+END SUB
+REM ===========================================
+
+REM =====================================
+DOCU ## InvertString$()
+REM =====================================
+DOCU 
+DOCU "12345" returns "54321"
+DOCU 
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+DOCU **Usage**: `a$ = InvertString$(StringToInvert$)`
+DOCU 
+DOCU **Example**: `clear screen: print InvertString$ ("abcdefghijklmnopqrstuvwxyz")`
+DOCU 
+EXPORT SUB InvertString$ (StringToInvert$)
+	LOCAL New$, X
+	IF StringToInvert$ = "" then 
+		return StringToInvert$
+	ELSE
+	    New$ = ""
+		FOR X = LEN(StringToInvert$) TO 1 STEP -1
+			New$ = New$ + MID$(StringToInvert$, X, 1)
+		NEXT X
+	ENDIF
+	return New$
+END SUB
+REM =====================================
+
+REM ===============================================
+DOCU ## PrintAtInColor()
+REM ===============================================
+DOCU 
+DOCU Print a string in specified colors at a apecific location
+DOCU 
+DOCU This routine uses the color code obtained from `ColorSelector()` 
+DOCU or you can feed the code in manually at this point
+DOCU 
+DOCU **Usage:** PrintAtInColor(x,y, code, text$)
+DOCU 
+DOCU **Example: ** see `ColorSelector()`
+DOCU 
+DOCU You can also use `PrintAtInColour()`, but only in CamelCase.
+DOCU 
+EXPORT SUB PrintAtInColor(x,y, code, text$)
+	local a$(8), fg$, bg$, code$
+	code$ = str$(code)
+	restore ColorSelectorData
+	for f = 1 to 8
+		read a$(f)
+	next f
+	bg$ = a$(val(left$(code$, 1)))
+	fg$ = a$(val(right$(code$, 1)))
+	print color(fg$, bg$) at (x,y) text$
+END SUB
+EXPORT SUB PrintAtInColour(x,y, code, text$)
+	PrintAtInColor(x,y, code, text$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## PrintCentered()
+REM ===============================================
+DOCU 
+DOCU Print a string horizontally centered on the screen at the cursor's current vertical position.
+DOCU 
+DOCU This assumes that your cursor is currently on the left margin.
+DOCU 
+DOCU Note that the entire line will be overwritten.
+DOCU 
+DOCU **Usage:** `PrintCentered(astring$, revprint)`
+DOCU 
+DOCU * `revprint`: 0 (or omitted) for regular printing, 1 for reverse print
+DOCU 
+DOCU Any other code for `revprint` will be interpreted as a color code obtained from `ColorSelector()`.
+DOCU 
+DOCU Will also accept `PrintCentred()` but only in CamelCase.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU clear screen: import stdlib_native
+DOCU PrintCentered("Abracadabra ABRACADABRA",0)
+DOCU PrintCentered("Abracadabra ABRACADABRA",1)
+DOCU PrintCentred("Abracadabra ABRACADABRA",32)
+DOCU 
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_printcentered.png)
+DOCU 
+EXPORT SUB PrintCentered(thestring$, revprint)
+	local width, xpos1, banner$, a$(8), fg$, bg$, code$
+	width = peek("ScreenWidth")
+	xpos1 = int((width - len(thestring$))/2)
+	for f = 1 to xpos1
+		banner$ = banner$ + " "
+	next f
+	banner$ = banner$ + thestring$
+	for f = len(banner$) to width -1
+		banner$ = banner$ + " "
+	next f
+	if revprint = 1 then
+		print reverse banner$;
+	elseif revprint = 0
+		print banner$;
+	else
+		code$ = str$(revprint)
+		restore ColorSelectorData
+		for f = 1 to 8
+			read a$(f)
+		next f
+		bg$ = a$(val(left$(code$, 1)))
+		fg$ = a$(val(right$(code$, 1)))
+		print color(fg$, bg$) banner$;
+	endif
+END SUB
+EXPORT SUB PrintCentred(thestring$, revprint)
+	PrintCentered(thestring$, revprint)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## PrintInColor()
+REM ===============================================
+DOCU 
+DOCU Print a string in specified colors at the current cursor location
+DOCU 
+DOCU This routine uses the color code obtained from `ColorSelector()` 
+DOCU or you can feed the code in manually at this point
+DOCU 
+DOCU **Usage:** PrintInColor(code, text$)
+DOCU 
+DOCU **Example: ** see `ColorSelector()`
+DOCU 
+DOCU You can also use `PrintInColour()`, but only in CamelCase.
+DOCU 
+EXPORT SUB PrintInColor(code, text$)
+	local a$(8), fg$, bg$, code$
+	code$ = str$(code)
+	restore ColorSelectorData
+	for f = 1 to 8
+		read a$(f)
+	next f
+	bg$ = a$(val(left$(code$, 1)))
+	fg$ = a$(val(right$(code$, 1)))
+	print color(fg$, bg$) text$
+END SUB
+EXPORT SUB PrintInColour(code, text$)
+	PrintInColor(code, text$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## PrintRight()
+REM ===============================================
+DOCU 
+DOCU Print a string right-justified on the screen at the cursor's current vertical position.
+DOCU 
+DOCU This assumes that your cursor is currently on the left margin.
+DOCU 
+DOCU Note that the entire line will be overwritten.
+DOCU 
+DOCU **Usage:** `PrintRight(thestring$, revprint)`
+DOCU 
+DOCU * `revprint`: 0 (or omitted) for regular printing, 1 for reverse print
+DOCU 
+DOCU Any other code for `revprint` will be interpreted as a color code obtained from `ColorSelector()`.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU clear screen: import stdlib_native
+DOCU PrintRight("Abracadabra ABRACADABRA",0)
+DOCU PrintRight("Abracadabra ABRACADABRA",1)
+DOCU PrintRight("Abracadabra ABRACADABRA",32)
+DOCU 
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_printright.png)
+DOCU 
+EXPORT SUB PrintRight(thestring$, revprint)
+	local width, xpos1, banner$, a$(8), fg$, bg$, code$
+	width = peek("ScreenWidth")
+	xpos1 = width - len(thestring$)
+	for f = 1 to xpos1
+		banner$ = banner$ + " "
+	next f
+	banner$ = banner$ + thestring$
+	if revprint = 1 then
+		print reverse banner$;
+	elseif revprint = 0
+		print banner$;
+	else
+		code$ = str$(revprint)
+		restore ColorSelectorData
+		for f = 1 to 8
+			read a$(f)
+		next f
+		bg$ = a$(val(left$(code$, 1)))
+		fg$ = a$(val(right$(code$, 1)))
+		print color(fg$, bg$) banner$;
+	endif
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Reverse$()
+REM ===============================================
+DOCU 
+DOCU Reverse a string
+DOCU 
+DOCU ABCDE returns EDCBA
+DOCU 
+DOCU **Usage:** a$ = Reverse$(Text$)
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_native
+DOCU print Reverse$("this is a CLEAR case of reversion")
+DOCU ```
+DOCU 
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+EXPORT SUB Reverse$(Text$)
+	local Temp$
+	for f = len(Text$) to 1 step -1
+		Temp$= Temp$ + mid$(Text$, f, 1)
+	next f
+	return Temp$
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## RotateLeft$()
+REM ===============================================
+DOCU 
+DOCU "1234567890" returns "2345678901"
+DOCU 
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+DOCU **Usage**: a$ = RotateLeft$(text$)
+DOCU 
+EXPORT SUB RotateLeft$(text$)
+	if len(text$) <1 then
+		return ""
+	else 
+		return right$(text$, len(text$) -1) + left$(text$, 1)
+	endif
+END SUB
+EXPORT SUB ROTATELEFT$(text$)
+	return RotateLeft$(text$)
+END SUB
+EXPORT SUB rotateleft$(text$)
+	return RotateLeft$(text$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## RotateRight()
+REM ===============================================
+DOCU 
+DOCU "1234567890" returns "0123456789"
+DOCU 
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+DOCU **Usage**: a$ = RotateRight$(text$)
+DOCU 
+EXPORT SUB RotateRight$(text$)
+	if len(text$) <1 then
+		return ""
+	else 
+		return right$(text$, 1) + left$(text$, len(text$) -1)
+	endif
+END SUB
+REM ===============================================
+
+REM ===========================================
+DOCU ## SolidBox()
+REM ===========================================
+DOCU 
+DOCU Draw a RenkuOS-style solid box on the screen
+DOCU 
+DOCU **Usage**: `SolidBox (Column, Row, Width, Height, BoxColor$, Label$)`
+DOCU 
+DOCU - *Row*: 			Where to start the box from the top, starting from 1 - leave space for the yellow tab!
+DOCU - *Column*:	Where to start the box from the left, starting from 1
+DOCU - *Width*:	Width of the box - use TerminalWidth to ensure you 
+DOCU 				are not writing past the right edge of the terminal
+DOCU - *Height*:	Height of the box - use TerminalHeight to ensure you 
+REM 				are not writing past the bottom edge of the terminal
+DOCU - *BorderColor$*:	The color of the border - The following colours are available: "black", "blue", "green", "cyan", "red", "magenta", "white" and "reverse". 
+DOCU - *Label$*:  		The label of the yellow tab. Set to an empty string if you don't want a tab.
+DOCU 
+DOCU Will FAIL if terminal is smaller than 80x25. Sorry, but I have to assume sane dimensions here.
+DOCU You may want to throw up an alert telling user to resize their terminal.
+DOCU 
+DOCU Example:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU clear screen:import stdlib_native
+DOCU SolidBox (5,5,50,8,"whi", "An example"): inkey$
+DOCU ```
+DOCU ![](imgs/native_solidbox.png)
+DOCU 
+EXPORT SUB SolidBox(Column, Row, Width, Height, BoxColor$, Label$)
+	local w, h,shrtcol$
+	shrtcol$ = left$(BoxColor$, 3)
+	w=peek("screenwidth")
+	h=peek("screenheight")
+	if w < 80 or h < 25 then
+		error "Terminal too small. at least 80 x 25 required"
+	endif
+	if BoxColor$ <> "shadow" BoxHat (Column, Row - 1, Label$)
+	for f = Row to (Row + Height)
+		for n = Column to Column + Width
+			if BoxColor$ = "reverse" then
+				print reverse at (n, f) " ";
+			elseif BoxColor$ = "shadow" then
+				print reverse at (n, f) " ";
+			else
+				switch shrtcol$
+					case "bla"
+						print at (n, f) color ("bla", "bla")  " ";
+						break
+					case "whi"
+						print at (n, f) color ("whi", "whi")  " ";
+						break
+					case "red"
+						print at (n, f) color ("red", "red")  " ";
+						break
+					case "blu"
+						print at (n, f) color ("blu", "blu")  " ";
+						break
+					case "gre"
+						print at (n, f) color ("gre", "gre")  " ";
+						break
+					case "yel"
+						print at (n, f) color ("yel", "yel")  " ";
+						break
+					case "cya"
+						print at (n, f) color ("cya", "cya")  " ";
+						break
+					case "mag"
+						print at (n, f) color ("mag", "mag")  " ";
+						break
+				end switch
+			endif
+		next n
+	next f
+END SUB
+
+REM ===========================================
+DOCU ## ShadowBox()
+REM ===========================================
+DOCU 
+DOCU A box without a hat in REVERSE colour, used to create a "shadow".
+DOCU 
+DOCU I like mine one cell down and two to the right from the regular box that
+DOCU will be drawn over it, but experiment, see what works for you.
+DOCU 
+DOCU Looks best on light backgounds
+DOCU 
+DOCU **Usage**: `ShadowBox(Column, Row, Width, Height)`
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_native: clear screen
+DOCU ShadowBox (7,6,50,8)
+DOCU SolidBox (5,5,50,8,"cyan", "An example"): inkey$
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_shadowbox.png)
+DOCU 
+EXPORT SUB ShadowBox(Column, Row, Width, Height)
+	SolidBox (Column, Row, Width, Height, "shadow")
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## SlideL2RBottom()
+REM ===========================================
+DOCU 
+DOCU Slide text from left to right starting from bottom left
+DOCU 
+DOCU **Usage:** `SlideL2RBottom(text$, inverse, delay)`
+DOCU 
+DOCU `text$`: test to slide
+DOCU `inverse`: 0 for regular text, 1 for reversed colors
+DOCU `delay`: delay between letters. defult: 0.1 seconds
+DOCU 
+DOCU **NOTE**: This routine will not slide to the very bottom right cell,
+DOCU to avoid the line of text scrolling up
+DOCU 
+EXPORT SUB SlideL2RBottom(text$, inverse, delay)
+	local width, height, textlen
+	if delay = 0 delay = 0.1
+	width = peek("screenwidth")-1
+	height = peek("screenheight") - 1
+	textlen = len(text$)
+	while(textlen < width)
+		text$ = " " + text$
+		textlen = len(text$)
+	wend
+	for f = 1 to textlen
+		if inverse = 0 then
+			print at (0,height) right$(text$, f);
+			wait delay
+		else
+			print reverse at (0,height) right$(text$, f);
+			wait delay
+		endif
+	next f
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## SlideL2RTop()
+REM ===========================================
+
+DOCU Slide text from left to right starting from top left
+
+EXPORT SUB SlideL2RTop(text$, inverse, delay)
+	local width, textlen, height
+	height = 0
+	if delay = 0 delay = 0.1
+	width = peek("screenwidth")
+	textlen = len(text$)
+	while(textlen < width)
+		text$ = " " + text$
+		textlen = len(text$)
+	wend
+	for f = 1 to textlen
+		if inverse = 0 then
+			print at (0,height) right$(text$, f);
+			wait delay
+		else
+			print reverse at (0,height) right$(text$, f);
+			wait delay
+		endif
+	next f
+END SUB
+REM ===========================================
+
+
+REM ===========================================
+DOCU ## TeleType()
+REM ===========================================
+DOCU 
+DOCU Type text slowly
+DOCU 
+DOCU Prints text one character at a time beginning at the current cursor
+DOCU location.  Delay between each character being printed is measured in
+DOCU milliseconds (1/1000ths second (delay of 1000 = 1 second).  If a value of zero or less*
+DOCU is specified, the delay defaults to 50/1000ths of a second.  If a key is
+DOCU pressed during the SUB, the remainder of string is printed with no delay.
+DOCU 
+DOCU **Usage:** TeleType(Text$, Delay)
+DOCU 
+DOCU + `Text$`: text to type
+DOCU + `Delay`: delay in milliseconds (default 50)
+DOCU 
+DOCU 
+DOCU **Example** 
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_native: clear screen
+DOCU a$ = LoremIpsum$()
+DOCU TeleType(a$, 200)
+DOCU TeleTypePlus(a$, 200)
+DOCU inkey$
+DOCU ```
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+EXPORT SUB TeleType(Text$, Delay)
+    local T$, CurrentTimer
+    REM if no delay, assign default
+    IF Delay < 1 Delay = 50
+    REM print text 1 char at a time
+    FOR f = 1 TO LEN(Text$)
+		T$ = MID$(Text$, f, 1)
+		PRINT T$;
+		REM get current timer value
+		CurrentTimer = peek("millisrunning")
+		REM delay appropriate time
+		WHILE (peek("millisrunning") < CurrentTimer + Delay)
+		WEND
+		REM stop delaying if a key is pressed
+		IF INKEY$(0.001) <> "" THEN
+	   		Delay = 0
+		END IF
+    NEXT f
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## TeleTypePlus()
+REM ===========================================
+DOCU 
+DOCU Type text slowly
+DOCU 
+DOCU Same as TeleType, above, but increases the illusion that a human is typing on the other
+DOCU end by adding extra wait states for spaces and punctuation. it's a subtle thing.
+DOCU 
+EXPORT SUB TeleTypePlus(Text$, Delay)
+    local T$, CurrentTimer, punct, space
+    punct = int(Delay/2)
+    space = int(Delay /4)
+    REM if no delay, assign default
+    IF Delay < 1 Delay = 50
+    REM print text 1 char at a time
+    FOR f = 1 TO LEN(Text$)
+		T$ = MID$(Text$, f, 1)
+		PRINT T$;
+		REM get current timer value
+		CurrentTimer = peek("millisrunning")
+		if T$ = " " CurrentTimer = CurrentTimer + space
+		if T$ = "." or T$ = "?" or T$ = "!" or T$ = "," CurrentTimer = CurrentTimer + punct
+		REM delay appropriate time
+		WHILE (peek("millisrunning") < CurrentTimer + Delay)
+		WEND
+		REM stop delaying if a key is pressed
+		IF INKEY$(0.001) <> "" THEN
+	   		Delay = 0
+	   		punct = 0
+	   		space = 0
+		END IF
+    NEXT f
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## TextBox()
+REM ===========================================
+DOCU 
+DOCU Display a text file
+DOCU 
+DOCU This command displays a text file using
+DOCU `less`, with `more` as a fallback.
+DOCU 
+DOCU Requires the library `stdlib_files` to be loaded
+DOCU 
+DOCU **Usage:** `TextBox(filename$)`
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_native: import stdlib_files: clear screen
+DOCU TextBox("/boot/home/Nextcloud/RenkuBASIC/data/RenkuBASIC/libs/stdlib_native.yab")
+DOCU ```
+DOCU 
+EXPORT SUB TextBox(filename$)
+	local dothis$
+	if stdlib_files.FileExists("/boot/system/bin/less") then
+		dothis$ = "less "
+	else
+		dothis$ = "more "
+	endif
+	dothis$ = dothis$ + chr$(34) + filename$ + chr$(34)
+	system (dothis$)
+clear screen
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## TextInputBottom$()
+REM ===========================================
+DOCU 
+DOCU Create a widget at the bottom of the terminal into which the user can type a response
+DOCU 
+DOCU **Usage:** a$ = TextInputBottom$(text$, label$)
+DOCU 
+DOCU - `text$`: The text or question to be printed in the widget
+DOCU - `label$`: The label of the yellow tab. Set to an empty string if you don't want a tab.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_native: clear screen
+DOCU b$ = "The routines in this library try to provide homegrown equivalents to the shanty or hdialog ones. "
+DOCU b$ = b$ + "You just suply the prompt and the dialog is created for you. "
+DOCU b$ = b$ + "How does this way of getting a line of text stack up to Shanty or hdialog?"
+DOCU a$ = TextInputBottom$(b$, "The question is ...")
+DOCU print at (0,0) a$
+DOCU inkey$:exit
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_textinputbottom.png)
+DOCU 
+EXPORT SUB TextInputBottom$(text$, label$)
+REM too many fudge factors here, but it will do for now
+	local bottom, right,maxwidth, msgheight
+	bottom= peek("screenheight") - 1
+	right = peek("screenwidth") - 1
+	maxwidth = right -4
+	text$ = WrapMessage$ (text$, maxwidth)
+	msgheight = MessageLines(text$)
+	HollowBox(0, bottom-msgheight - 4, right, msgheight + 3, widgetbackground$, widgetborder$, label$)
+	PrintWrapMessage(text$,2, bottom-msgheight-3, msgheight)
+	print at (2, bottom - 2) "";
+	line input text$
+	return text$
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## TextInputTop$()
+REM ===========================================
+DOCU 
+DOCU Create a widget at the top of the terminal into which the user can type a response.
+DOCU 
+DOCU **Usage:** a$ = TextInputTop$(text$)
+DOCU 
+DOCU - `text$`: The text or question to be printed in the widget
+DOCU 
+DOCU This widget never gets a yellow label.I tried it, but it looked silly.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_native: clear screen
+DOCU b$ = "The routines in this library try to provide homegrown equivalents to the shanty or hdialog ones. "
+DOCU b$ = b$ + "You just suply the prompt and the dialog is created for you. "
+DOCU b$ = b$ + "How does this way of getting a line of text stack up to Shanty or hdialog?"
+DOCU a$ = TextInputTop$(b$)
+DOCU print at (0,20) a$;
+DOCU inkey$:exit
+DOCU 
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_textinputtop.png)
+DOCU 
+EXPORT SUB TextInputTop$(text$)
+REM too many fudge factors here, but it will do for now
+	local bottom, right,maxwidth, msgheight
+	right = peek("screenwidth") - 1
+	maxwidth = right -4
+	text$ = WrapMessage$ (text$, maxwidth)
+	msgheight = MessageLines(text$)
+	HollowBox(0, 0, right, msgheight + 4, widgetbackground$, widgetborder$, "")
+	PrintWrapMessage(text$,2, 1, msgheight)
+	print at (2, msgheight + 3) "";
+	line input text$
+	return text$
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## TodaysDate$()
+REM ===========================================
+DOCU 
+DOCU Present the current date in a more human friendly format.
+DOCU 
+DOCU Sorry, this works in Eglish only, but if you want to send me
+DOCU translations, please do.
+DOCU 
+DOCU **Usage**: `TodaysDate$(form)`
+DOCU 
+DOCU If `form` is set to zero (or is omitted) then the result will
+DOCU be given in a mixed alphanumeric format. There is probably
+DOCU a name for it.
+DOCU 
+DOCU ```
+DOCU print TodaysDate$(0)
+DOCU 
+DOCU Sunday, the 3rd of August, 2025
+DOCU ```
+DOCU 
+DOCU If any other value is given for `form` the date is fully
+DOCU translated into words. This might be a bit slower.
+DOCU 
+DOCU ```
+DOCU Print TodaysDate$(1)
+DOCU 
+DOCU Sunday, the third of August, 2025
+DOCU ```
+DOCU 
+EXPORT SUB TodaysDate$(form)
+	local today$, months$, weekday$, wd$, result$, suffix$, pos1, pos2, day
+	today$ = date$
+	months$= "January:February:March:April:May:June:July:August:September:October:November:December:"
+	weekday$ = "Monday:Tuesday:Wednesday:Thursday:Friday:Saturday:Sunday:"
+	wd$=mid$(today$, 14,3)
+	pos1 = instr(weekday$, wd$)
+	pos2 = instr(weekday$, ":", pos1)
+	wd$ = mid$(weekday$, pos1, pos2-pos1)
+	result$ = wd$ + ", the "
+	day = val(mid$(today$, 6,2))
+	if form = 0 then
+		if day = 1 or day = 21 or day = 31 then
+			suffix$ = "st"
+		elseif day = 2 or day = 22 then
+			suffix$ = "nd"
+		elseif day = 3 or day = 23 then
+			suffix$ = "rd"
+		else
+			suffix$ = "th"
+		endif
+		result$ = result$ + str$(day) + suffix$ + " of "
+	else
+		wd$ =""
+		switch day
+			case 1
+				suffix$ = "first"
+				break
+			case 2
+				suffix$ = "second"
+				break
+			case 3
+				suffix$ = "third"
+				break
+			case 4
+				suffix$ = "fourth"
+				break
+			case 5
+				suffix$ = "fifth"
+				break
+			case 6
+				suffix$ = "sixth"
+				break
+			case 7
+				suffix$ = "seventh"
+				break
+			case 8
+				suffix$ = "eighth"
+				break
+			case 9
+				suffix$ = "ninth"
+				break
+			case 10
+				suffix$ = "tenth"
+				break
+			case 11
+				suffix$ = "eleventh"
+				break
+			case 12
+				suffix$ = "twelfth"
+				break
+			case 13
+				suffix$ = "thirteenth"
+				break
+			case 14
+				suffix$ = "fourteenth"
+				break
+			case 15
+				suffix$ = "fifteenth"
+				break
+			case 16
+				suffix$ = "sixteenth"
+				break
+			case 17
+				suffix$ = "seventeenth"
+				break
+			case 18
+				suffix$ = "eighteenth"
+				break
+			case 19
+				suffix$ = "nineteenth"
+				break
+			case 20
+				suffix$ = "twentieth"
+				break
+			case 21
+				suffix$ = "twenty-first"
+				break
+			case 22
+				suffix$ = "twenty-second"
+				break
+			case 23
+				suffix$ = "twenty-third"
+				break
+			case 24
+				suffix$ = "twenty-fourth"
+				break
+			case 25
+				suffix$ = "twenty-fifth"
+				break
+			case 26
+				suffix$ = "twenty-sixth"
+				break
+			case 27
+				suffix$ = "twenty-seventh"
+				break
+			case 28
+				suffix$ = "twenty-eighth"
+				break
+			case 29
+				suffix$ = "twenty-ninth"
+				break
+			case 30
+				suffix$ = "thirtieth"
+				break
+			case 31
+				suffix$ = "thirty-first"
+				break
+			end switch
+			result$ = result$ + suffix$ + " of "
+	endif
+	wd$ = right$(today$, 3)
+	pos1 = instr(months$, wd$)
+	pos2 = instr(months$, ":", pos1)
+	wd$ = mid$(months$, pos1, pos2-pos1)
+	result$ = result$ + wd$ + ", " + mid$(today$, 9,4)
+	return result$
+END SUB
+REM ===========================================
+
+REM ===========================================
+DOCU ## TriggerStrip()
+REM ===========================================
+DOCU 
+DOCU Put a one-line strip at the bottom of the Terminal,with up to four 'buttons'
+DOCU 
+DOCU It can also have an optional second strip above it with instructions.
+DOCU 
+DOCU **Usage:** `TriggerStrip(instructions$, trigger1$, trigger2$, trigger3$, trigger4$)`
+DOCU 
+DOCU - `instructions$`: If present, will be used to create a second script above the buttons with succinct instructions.
+DOCU - `trigger1$` to `trigger4$`: The text of the `buttons`if you don't need all four, for example if you have just a single OK button, you can leave the others as empty strings, starting from the back!
+DOCU 
+DOCU **Examples**
+DOCU 
+DOCU `TriggerStrip()` can be used on its own
+DOCU 
+DOCU ```
+DOCU import stdlib_native: clear screen
+DOCU TriggerStrip("How likely are you to use this widget?", "Certain", "Probably", "Possibly", "")
+DOCU inkey$
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_triggerstrip.png)
+DOCU 
+DOCU or it can be used in conjunction with `InfoBox'
+DOCU 
+DOCU ```
+DOCU import stdlib_native: clear screen
+DOCU abouttstrip$ = "The TriggerStrip routine puts a one-line strip at the bottom of the Terminal, "
+DOCU abouttstrip$ = abouttstrip$ + "with up to four 'buttons'. It can also have "
+DOCU abouttstrip$ = abouttstrip$ + "an optional second strip above it with instructions. "
+DOCU abouttstrip$ = abouttstrip$ + "How likely are you to use this widget?"
+DOCU InfoBox(abouttstrip$, "About TriggerStrip$")
+DOCU TriggerStrip("", "Certain", "Probably", "Possibly", "Unlikely")
+DOCU inkey$
+DOCU ```
+DOCU 
+DOCU ![](imgs/native_triggerstripinfobox.png)
+DOCU 
+DOCU 
+EXPORT SUB TriggerStrip(instructions$, trigger1$, trigger2$, trigger3$, trigger4$)
+	local barwidth, instrpos, alltrigger$
+	local hotkey1, hotkey2, hotkey3, hotkey4
+	local hotkey1$, hotkey2$, hotkey3$, hotkey4$
+	barwidth = peek("screenwidth") -3
+	if instructions$ <> "" then
+		if len(instructions$) -3 > barwidth instructions$ = left$(instructions$, barwidth - 2)
+		SolidBox(1, peek("screenheight") - 2, barwidth, 2, widgetborder$ ,"")
+		instrpos = int(peek("screenwidth") - len(instructions$)) /2
+		print at (instrpos, peek("screenheight") - 2) color (widgetbackground$, widgetborder$) instructions$;
+	else
+		SolidBox(1, peek("screenheight") - 1, barwidth, 1, widgetborder$ ,"")
+	endif
+	if trigger1$ <> "" then
+	hotkey1= 3: hotkey1$ = left$(trigger1$, 1)		
+	trigger1$ = " < " + trigger1$ + " > "
+	endif
+	if trigger2$ <> ""  then
+		hotkey2= hotkey1 + len(trigger1$) 
+		hotkey2$ = left$(trigger2$, 1)	
+		trigger2$ = " < " + trigger2$ + " > "
+	endif
+	if trigger3$ <> ""  then
+		hotkey3= hotkey2 + len(trigger2$) 
+		hotkey3$ = left$(trigger3$, 1)
+		trigger3$ = " < " + trigger3$ + " > "
+	endif
+	if trigger4$ <> ""  then
+		hotkey4= hotkey3 + len(trigger3$) 
+		hotkey4$ = left$(trigger4$, 1)
+		trigger4$ = " < " + trigger4$ + " > "
+	endif
+	alltrigger$ = trigger1$ + trigger2$ + trigger3$ + trigger4$
+	instrpos = int(peek("screenwidth") - len(alltrigger$)) /2
+	print at (instrpos, peek("screenheight") - 1) color (widgetbackground$, widgetborder$) alltrigger$;
+	if hotkey1$ <> "" print at (instrpos + hotkey1, peek("screenheight") - 1) color (widgettrigger$, widgetborder$) hotkey1$;
+	if hotkey2$ <> "" print at (instrpos + hotkey2, peek("screenheight") - 1) color (widgettrigger$, widgetborder$) hotkey2$;
+	if hotkey3$ <> "" print at (instrpos + hotkey3, peek("screenheight") - 1) color (widgettrigger$, widgetborder$) hotkey3$;
+	if hotkey4$ <> "" print at (instrpos + hotkey4, peek("screenheight") - 1) color (widgettrigger$, widgetborder$) hotkey4$;
+END SUB
+REM ===========================================
+
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+
+REM ###############################################################
+REM ###############INTERNAL ROUTINES###############################
+REM ################ NOT FOR EXPORT ###############################
+REM ###############################################################
+
+SUB MessageLines(text$)
+REM Counts the number of LFs in a string
+REM returns the number of lines in the message
+REM adapted from InCount() in the core library
+	local Count, X, Last, lookfor$
+	Count = 0 : lookfor$ = chr$(10)
+	REM exit if searching in an empty string, or if INSTR finds nothing, just to speed things up
+	IF text$ = "" OR INSTR(text$, lookfor$) = 0 then
+		CountIn = Count
+		return Count
+	ELSE
+		REM find first occurrence
+		X = INSTR(text$, lookfor$)
+		REM proc. string, incrementing count and start pos each time sub is found
+		WHILE (X > 0)
+			Count = Count + 1
+			Last = X
+			X = INSTR(text$, lookfor$, (Last + 1))
+		WEND
+		return Count
+	ENDIF
+END SUB
+
+SUB PrintWrapMessage(text$,x, y,lines)
+	local position, character$
+	position = len(text$)
+	print at(x,y)"";
+	for f = 1 to position
+		character$ = mid$(text$, f, 1)
+		if character$ = "\n" then
+			y = y + 1
+			print at(x,y)"";
+		else
+			print color ("black",widgetbackground$) character$;
+		endif
+	next f
+END SUB
+
+SUB WrapMessage$(text$, maxwidth)
+REM wrap a message text into roughly equal chunks, delimited by linefeeds
+REM This can simply be PRINTED if you don't mind it ending up on the left margin
+REM or place it precisely on the screen with PrintWrapMessage()
+REM adapted from a QuickBASIC routine by Ethan Winer.
+	local result$
+	if len(text$) < maxwidth return text$
+	while (len(text$) > maxwidth)
+		for f = maxwidth to 1 step -1
+			if mid$(text$, f,1) = " " then
+				result$ = result$ + left$ (text$, f) + "\n"
+				text$ = mid$(text$, f+1)
+				break
+			endif
+		next f
+	wend
+	result$ = result$ + text$ + "\n"
+	return result$
+END SUB
+
+
+label ColorSelectorData
+data "black", "white", "red", "blue", "green", "yellow", "cyan", "magenta"

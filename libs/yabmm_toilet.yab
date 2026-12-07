@@ -1,0 +1,557 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Toilet-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Display text messages in fancy fonts**
+DOCU 
+DOCU These subroutines require the utility `toilet`. This is not part of the
+DOCU default RenkuOS installation and must be installed with the command `pkgman install toilet`
+DOCU or set as a dependency in your app's `.PackageInfo.`
+DOCU These routines will NOT check for the availability of *toilet*.
+DOCU 
+DOCU There are a lot of toilet fonts available on the web. I have no
+DOCU intention of making subroutines for all of them. This library will
+DOCU only handle the fonts packaged with the RenkuOS distribution of `toilet`.
+DOCU and then only the ones that work during testing (`smbraille.tlf`,
+DOCU for example, always cuts off the last letter).
+DOCU 
+DOCU `Toilet` is supposed to be able to work with `figlet` fonts too. My experience
+DOCU with that has been ... mixed.
+DOCU 
+DOCU All the subroutines in this library use the same parameters:  
+DOCU `ToiletFontName(width, text$, effect$)`
+DOCU 
+DOCU - Width: Width of the Terminal, 0 defaults to 80. Use `peek("screenwidth")` or `system$("tput cols")` if you are unsure.
+DOCU - text$: The text to print
+DOCU - effects: ONE of the following
+DOCU     - `""`: No effect
+DOCU     - `"rainbow"`: add a rainbow colour effect
+DOCU     - `"metal"`: add a metallic colour effect
+DOCU     - `"flip"`: flip horizontally
+DOCU     - `"flop"`: flip vertically
+DOCU     - `"180"`: rotate 180 degrees
+DOCU     - `"border"`: surround text with a border
+DOCU 
+DOCU Multiple effects are supposed to be possible. Don't even bother to try.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_toilet: clear screen
+DOCU ToiletAscii9(80, "Testing 123", ""): inkey$
+DOCU ToiletAscii9(80, "Testing 123", "rainbow"): inkey$
+DOCU ToiletAscii9(80, "Testing 123", "metal"): inkey$
+DOCU ToiletAscii9(80, "Testing 123", "flip"): inkey$
+DOCU ToiletAscii9(80, "Testing 123", "flop"): inkey$
+DOCU ToiletAscii9(80, "Testing 123", "180"): inkey$
+DOCU ToiletAscii9(80, "Testing 123", "border"): inkey$
+DOCU ```
+DOCU 
+DOCU ![](imgs/toilet_effects.png)
+DOCU 
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_toilet`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ===============================================
+DOCU ## ToiletAscii9()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU    mm                   "      "     mmmm 
+DOCU    ##    mmm    mmm   mmm    mmm    #"  "m
+DOCU   #  #  #   "  #"  "    #      #    #m  m#
+DOCU   #mm#   """m  #        #      #     """ #
+DOCU  #    # "mmm"  "#mm"  mm#mm  mm#mm  "mmm" 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletAscii9(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f ascii9 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletAscii12()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU     mm                            ##        ##       mmm      mmmmm   
+DOCU    ####                           ""        ""      #"##     #""""##m 
+DOCU    ####    mm#####m   m#####m   ####      ####        ##           ## 
+DOCU   ##  ##   ##mmmm "  ##"    "     ##        ##        ##         m#"  
+DOCU   ######    """"##m  ##           ##        ##        ##       m#"    
+DOCU  m##  ##m  #mmmmm##  "##mmmm#  mmm##mmm  mmm##mmm  mmm##mmm  m##mmmmm 
+DOCU  ""    ""   """"""     """""   """"""""  """"""""  """"""""  """""""" 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletAscii12(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f ascii12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletBigAscii9()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                                                                
+DOCU           #                                  #      #          
+DOCU  #####.                 ##                                ###  
+DOCU  #   :#                 ##                               #   #:
+DOCU  #    # ###     ## #   :##:  :###:    ##:  ###    ###    #    #
+DOCU  #   :#   #    #   #    ::   #: .#   #       #      #    #    #
+DOCU  #####.   #    #   #   #..#  #:.    #.       #      #    #    #
+DOCU  #   :#   #    #   #   #  #  .###:  #        #      #     ###:#
+DOCU  #    #   #    #   #  :####:    :#  #.       #      #        :#
+DOCU  #   :#   #    #   #   :  :  #. :#   #       #      #       :#.
+DOCU  #####. #####   ##:#  #.  .# :###:    ##:  #####  #####  :###: 
+DOCU                    #                                           
+DOCU                   :#                                           
+DOCU                 :##.  
+DOCU ```
+DOCU 
+EXPORT SUB ToiletBigAscii9(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f bigascii9 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletBigAscii12()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                                                                                                     
+DOCU               ##                                                ##        ##                        
+DOCU  ######:      ##                 :##:                           ##        ##      .###     . ####:  
+DOCU  #######      ##                  ##                            ##        ##      ####     #######: 
+DOCU  ##   :##                        ####                                             #:##     #:.   ## 
+DOCU  ##    ##   ####      :###:##    ####     :#####.     ####:   ####      ####        ##           ## 
+DOCU  ##   :##   ####     .#######   :#  #:   ########   #######   ####      ####        ##          :#  
+DOCU  #######.     ##     ###  ###    #::#    ##:  .:#   ##:  :#     ##        ##        ##          ##  
+DOCU  #######.     ##     ##.  .##   ##  ##   ##### .   ##.          ##        ##        ##        .##:  
+DOCU  ##   :##     ##     ##    ##   ######   .######:  ##           ##        ##        ##       .##:   
+DOCU  ##    ##     ##     ##.  .##  .######.     .: ##  ##.          ##        ##        ##      :##:    
+DOCU  ##   :##     ##     ###  ###  :##  ##:  #:.  :##   ##:  .#     ##        ##        ##     :##:     
+DOCU  ########  ########  .#######  ###  ###  ########   #######  ########  ########  ########  ######## 
+DOCU  ######    ########   :###:##  ##:  :##  . ####       ####:  ########  ########  ########  ######## 
+DOCU                       #.  :##                                                                       
+DOCU                       ######                                                                        
+DOCU                       :####: 
+DOCU 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletBigAscii12(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f bigascii12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletBigMono9()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  
+DOCU  
+DOCU  █████░               █▒  ▒█                       ███▓ 
+DOCU  █   ▒█               ██  ██                      █▓  █▒
+DOCU  █    █ ███     ██▓█  ██░░██  ███   █▒██▒   ███   █    █
+DOCU  █   ▒█   █    █▓ ▓█  █▒▓▓▒█ █▓ ▓█  █▓ ▒█  █▓ ▓█  █    █
+DOCU  █████░   █    █   █  █ ██ █ █   █  █   █  █   █  █▓  ▓█
+DOCU  █   ▒█   █    █   █  █ █▓ █ █   █  █   █  █   █   ███▒█
+DOCU  █    █   █    █   █  █    █ █   █  █   █  █   █      ▒█
+DOCU  █   ▒█   █    █▓ ▓█  █    █ █▓ ▓█  █   █  █▓ ▓█  ▓  ▒█░
+DOCU  █████░ █████   ██▒█  █    █  ███   █   █   ███   ▒███▒ 
+DOCU                    █                                    
+DOCU                 ▓ ▒█                                    
+DOCU                 ▒██░ 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletBigMono9(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f bigmono9 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletBigMono12()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU 
+DOCU               ██                                                                          
+DOCU  ██████▒      ██               ███  ███                                 ░███     ░▓████▒  
+DOCU  ███████▓     ██               ███  ███                                 ████     ███████▒ 
+DOCU  ██   ▒██                      ███▒▒███                                 █▒██     █▒░  ▓██ 
+DOCU  ██    ██   ████      ▒███▒██  ███▓▓███   ░████░   ██░████    ░████░      ██           ██ 
+DOCU  ██   ▒██   ████     ░███████  ██▓██▓██  ░██████░  ███████▓  ░██████░     ██          ▒█▓ 
+DOCU  ███████░     ██     ███  ███  ██▒██▒██  ███  ███  ███  ▒██  ███  ███     ██          ██  
+DOCU  ███████░     ██     ██░  ░██  ██░██░██  ██░  ░██  ██    ██  ██░  ░██     ██        ░██▒  
+DOCU  ██   ▒██     ██     ██    ██  ██ ██ ██  ██    ██  ██    ██  ██    ██     ██       ░██▒   
+DOCU  ██    ██     ██     ██░  ░██  ██    ██  ██░  ░██  ██    ██  ██░  ░██     ██      ▒██▒    
+DOCU  ██   ▒██     ██     ███  ███  ██    ██  ███  ███  ██    ██  ███  ███     ██     ▒██▒     
+DOCU  ████████  ████████  ░███████  ██    ██  ░██████░  ██    ██  ░██████░  ████████  ████████ 
+DOCU  ██████▓   ████████   ▒███▒██  ██    ██   ░████░   ██    ██   ░████░   ████████  ████████ 
+DOCU                       █░  ▒██                                                             
+DOCU                       ██████▓                                                             
+DOCU                       ▒████▒ 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletBigMono12(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f bigmono12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletEmboss()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU ┏━┛┏┏ ┏━ ┏━┃┏━┛┏━┛
+DOCU ┏━┛┃┃┃┏━┃┃ ┃━━┃━━┃
+DOCU ━━┛┛┛┛━━ ━━┛━━┛━━┛
+DOCU ```
+DOCU 
+EXPORT SUB ToiletEmboss(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f emboss " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletEmboss2()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU ╔═╝╔╔ ╔═ ╔═║╔═╝╔═╝══║
+DOCU ╔═╝║║║╔═║║ ║══║══║╔═╝
+DOCU ══╝╝╝╝══ ══╝══╝══╝══╝
+DOCU ```
+DOCU 
+EXPORT SUB ToiletEmboss2(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f emboss2 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletFuture()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU ┏━╸╻ ╻╺┳╸╻ ╻┏━┓┏━╸
+DOCU ┣╸ ┃ ┃ ┃ ┃ ┃┣┳┛┣╸ 
+DOCU ╹  ┗━┛ ╹ ┗━┛╹┗╸┗━╸
+DOCU ```
+DOCU 
+EXPORT SUB ToiletFuture(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f future " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletLetter()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU L     EEEEE TTTTT TTTTT EEEEE RRRR  
+DOCU L     E       T     T   E     R   R 
+DOCU L     EEEE    T     T   EEEE  RRRR  
+DOCU L     E       T     T   E     R  R  
+DOCU LLLLL EEEEE   T     T   EEEEE R   R 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletLetter(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f letter " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletMono9()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  ▄    ▄                       ▄▄▄▄ 
+DOCU  ██  ██  ▄▄▄   ▄ ▄▄    ▄▄▄   █▀  ▀▄
+DOCU  █ ██ █ █▀ ▀█  █▀  █  █▀ ▀█  █▄  ▄█
+DOCU  █ ▀▀ █ █   █  █   █  █   █   ▀▀▀ █
+DOCU  █    █ ▀█▄█▀  █   █  ▀█▄█▀  ▀▄▄▄▀ 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletMono9(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f mono9 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletMono12()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  ▄▄▄  ▄▄▄                                  ▄▄▄      ▄▄▄▄▄   
+DOCU  ███  ███                                 █▀██     █▀▀▀▀██▄ 
+DOCU  ████████   ▄████▄   ██▄████▄   ▄████▄      ██           ██ 
+DOCU  ██ ██ ██  ██▀  ▀██  ██▀   ██  ██▀  ▀██     ██         ▄█▀  
+DOCU  ██ ▀▀ ██  ██    ██  ██    ██  ██    ██     ██       ▄█▀    
+DOCU  ██    ██  ▀██▄▄██▀  ██    ██  ▀██▄▄██▀  ▄▄▄██▄▄▄  ▄██▄▄▄▄▄ 
+DOCU  ▀▀    ▀▀    ▀▀▀▀    ▀▀    ▀▀    ▀▀▀▀    ▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀ 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletMono12(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f mono12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletPagga()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU ░█▀█░█▀█░█▀▀░█▀▀░█▀█
+DOCU ░█▀▀░█▀█░█░█░█░█░█▀█
+DOCU ░▀░░░▀░▀░▀▀▀░▀▀▀░▀░▀
+DOCU ```
+DOCU 
+EXPORT SUB ToiletPagga(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f mono12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletSmallAscii9()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  mm         'T  'T   .,          '   '   mm 
+DOCU ]` `.mm  m,  ]   ]   ][  m,  m, .m  .m  ]`',
+DOCU 'bm ]]] ' ]  ]   ]   [] ] ' ]`'  ]   ]  ],.[
+DOCU   '[]]] ."T  ]   ]   bd  "\ ]    ]   ]   "`[
+DOCU 'md`]]] 'mT  'm  'm ]  ['m/ 'b/ .dm .dm 'm/ 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletSmallAscii9(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f smascii9 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletSmallAscii12()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  .m,           .m,  .m,    m              W    W   .m   mm, 
+DOCU .P"T           'T[  'T[   ]W[             "    "   PW  ]""W,
+DOCU ]b   ]WbW, dWW, ][   ][   ]W[ .dWW, dWW, WW   WW    W     ][
+DOCU  TWb ][W][ `md[ ][   ][   W W ]bm,`]P  `  W    W    W    .P 
+DOCU    T[][W][.W"T[ ][   ][   WWW  ""W,][     W    W    W   .P  
+DOCU ]mmd`][W][]bmW[ ]bm  ]bm .W W,]mmd['Wmm[.mWm,.mWm,.mWm,.Wmm,
+DOCU  ""` '`"'` ""'`  ""   "" '` '` """  '"" '"""`'"""`'"""`'"""`
+DOCU ```
+DOCU 
+EXPORT SUB ToiletSmallAscii12(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f smascii12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletSmallMono9()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  ▄▄         ▝▜  ▝▜  ▗  ▖             ▄▄ 
+DOCU ▐▘ ▘▗▄▄  ▄▖  ▐   ▐  ▐▌▐▌ ▄▖ ▗▗▖  ▄▖ ▐▘▝▖
+DOCU ▝▙▄ ▐▐▐ ▝ ▐  ▐   ▐  ▐▐▌▌▐▘▜ ▐▘▐ ▐▘▜ ▐▖▗▌
+DOCU   ▝▌▐▐▐ ▗▀▜  ▐   ▐  ▐▝▘▌▐ ▐ ▐ ▐ ▐ ▐  ▀▘▌
+DOCU ▝▄▟▘▐▐▐ ▝▄▜  ▝▄  ▝▄ ▐  ▌▝▙▛ ▐ ▐ ▝▙▛ ▝▄▞ 
+DOCU ```
+DOCU 
+EXPORT SUB ToiletSmallMono9(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f smmono9 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ToiletSmallMono12()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  ▗▄▖           ▗▄▖  ▗▄▖  ▗▄ ▄▖                ▗▄   ▄▄▖ 
+DOCU ▗▛▀▜           ▝▜▌  ▝▜▌  ▐█ █▌                ▛█  ▐▀▀█▖
+DOCU ▐▙   ▐█▙█▖ ▟██▖ ▐▌   ▐▌  ▐███▌ ▟█▙ ▐▙██▖ ▟█▙   █     ▐▌
+DOCU  ▜█▙ ▐▌█▐▌ ▘▄▟▌ ▐▌   ▐▌  ▐▌█▐▌▐▛ ▜▌▐▛ ▐▌▐▛ ▜▌  █    ▗▛ 
+DOCU    ▜▌▐▌█▐▌▗█▀▜▌ ▐▌   ▐▌  ▐▌▀▐▌▐▌ ▐▌▐▌ ▐▌▐▌ ▐▌  █   ▗▛  
+DOCU ▐▄▄▟▘▐▌█▐▌▐▙▄█▌ ▐▙▄  ▐▙▄ ▐▌ ▐▌▝█▄█▘▐▌ ▐▌▝█▄█▘▗▄█▄▖▗█▄▄▖
+DOCU  ▀▀▘ ▝▘▀▝▘ ▀▀▝▘  ▀▀   ▀▀ ▝▘ ▝▘ ▝▀▘ ▝▘ ▝▘ ▝▀▘ ▝▀▀▀▘▝▀▀▀▘
+DOCU ```
+DOCU 
+EXPORT SUB ToiletSmallMono12(Width, Text$, Effect$)
+	local Executable$
+	Executable$ = "toilet -f smmono12 " 
+	if Effect$ <> "" then 
+		Effect$ = lower$(Effect$)
+		Executable$ = Executable$ + "-F " + Effect$ + " "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(Width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+System(Executable$)
+END SUB
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+
+

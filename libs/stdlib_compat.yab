@@ -1,0 +1,75 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Compatibility subroutines
+REM ===============================================
+DOCU 
+DOCU **Experimental!! Compatibility subroutines.**
+DOCU 
+DOCU Created to make the importing of BASIC programs from other dialects a little easier
+DOCU by creating aliases for existing RenkuBASIC commands. But don't rely on it - learn the `RenkuBASIC` equivalents.
+DOCU 
+DOCU ----------------------------------------------------
+DOCU 
+DOCU **Usage**: from within RenkuBASIC, use  
+DOCU `import stdlib_compat`
+DOCU 
+DOCU Now you can use the routines below like RenkuBASIC had always known about them.
+DOCU 
+DOCU 
+REM ***************************************
+DOCU ## cls()
+REM ***************************************
+DOCU 
+DOCU clear screen in RenkuBASIC
+DOCU 
+export sub cls()
+	clear screen
+	//about as close as we can get - sorry but you'll have to use the brackets
+end sub
+
+REM ***************************************
+DOCU ## lcase$(z$)
+REM ***************************************
+DOCU 
+DOCU lower$(z$) in RenkuBASIC
+DOCU 
+export sub lcase$(z$)
+	z$=lower$(z$): return z$
+end sub
+
+REM ***************************************
+DOCU ## sys(z$)
+REM ***************************************
+DOCU 
+DOCU system(z$) in RenkuBASIC
+DOCU 
+export sub sys(z$)
+	local z
+	z=system(z$):return z
+end sub
+
+REM ***************************************
+DOCU ## sys$(z$)
+REM ***************************************
+DOCU 
+DOCU system$(z$) in RenkuBASIC
+DOCU 
+export sub sys$(z$)
+	local z$
+	z$=system$(z$ + "> /dev/null"):return z$
+end sub
+
+REM ***************************************
+DOCU ## ucase$(z$)
+REM ***************************************
+DOCU 
+DOCU upper$(z$) in RenkuBASIC
+DOCU 
+export sub ucase$(z$)
+	z$=upper$(z$):return z$
+end sub
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 

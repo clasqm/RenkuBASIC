@@ -1,0 +1,514 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # RenkuOS-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Utilise utiities that are bundled with a
+DOCU default RenkuOS installation.**
+DOCU 
+DOCU Please note that this varies between RenkuOS releases and routines may be moved between
+DOCU `stdlib_renkuos` and `stdlib_repo` to match this movement. In addition, 
+DOCU there is some overlap between this library and `stdlib_core`. 
+DOCU These routines are more GUI-related and RenkuOS-specific, while `stdlib_core`
+DOCU is more system-related. Still, it is a fluid 
+DOCU situation and routines may move between these libraries in the
+DOCU early stages of RenkuBASIC's development.
+DOCU 
+DOCU To use this library put the following commands early in your code:  
+DOCU `import stdlib_core`  
+DOCU `import stdlib_renkuos`
+DOCU 
+DOCU ------------------------------------
+REM ===============================================
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU DOCU ## Attributes
+DOCU 
+REM ===============================================
+DOCU ### AddAttr()
+REM ===============================================
+DOCU 
+DOCU Add an extended attribute to a file.
+DOCU 
+DOCU Works for string attributes only: If you want to add another kind of
+DOCU attribute you will have to adapt your own subroutine from this One
+DOCU 
+DOCU **Usage**: `AddAttr (attr$,value$, file$)`
+DOCU 
+EXPORT SUB AddAttr (attr$, value$, file$)
+	local dothis$
+	dothis$ = "addattr -t string "
+	dothis$ = dothis$ + chr$(34) + attr$ + chr$(34)+ " "
+	dothis$ = dothis$ + chr$(34) + value$ + chr$(34)+ " "
+	dothis$ = dothis$ + chr$(34) + file$ + chr$(34)
+	system (dothis$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### ListAttr$()
+REM ===============================================
+DOCU 
+DOCU Get all a file's attributes in a single LF-demarcated string
+DOCU 
+DOCU **Usage**: `ListAttr$(File$)`
+DOCU 
+EXPORT SUB ListAttr$(File$)
+	return system$("listattr " + chr$(34) + File$+ chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### RmAttr()
+REM ===============================================
+DOCU 
+DOCU Remove an extended attribute from a file
+DOCU 
+DOCU Works for string attributes only: If you want to rm another kind of
+DOCU attribute you will have to adapt your own subroutine from this One
+DOCU 
+DOCU **Usage**: `RmAttr (attr$, file$)`
+DOCU 
+EXPORT SUB RmAttr (attr$, file$)
+	local dothis$
+	dothis$ = "rmattr "
+	dothis$ = dothis$ + chr$(34) + attr$ + chr$(34)+ " "
+	dothis$ = dothis$ + chr$(34) + file$ + chr$(34)	
+	system (dothis$)
+END SUB
+REM ===============================================
+
+DOCU ## BePDF
+DOCU 
+REM ===============================================
+DOCU ### OpenBePDF(), OPENBEPDF(), openbepdf()
+REM ===============================================
+DOCU 
+DOCU Open the BePDF Document viewer.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenBePDF ()
+	system ("/boot/system/apps/BePDF/BePDF")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenBePDFWithFile(a$)
+REM ===============================================
+DOCU 
+DOCU Open the BePDF document viewer with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenBePDFWithFile (filename$)
+	system ("/boot/system/apps/BePDF/BePDF " +  chr$(34) + filename$ + chr$(34)  + " &")
+END SUB
+
+DOCU ## Depot
+DOCU 
+DOCU Access the RenkuOS packaging system, both the graphical app and the command-line utility
+DOCU 
+REM ===============================================
+DOCU ### InstallPackage()
+REM ===============================================
+DOCU 
+DOCU Install a specific package with all its dependencies
+DOCU 
+DOCU **Usage**: `InstallPackage(pkgname$)`
+DOCU 
+EXPORT SUB InstallPackage(pkgname$)
+	system("pkgman install " + pkgname$)	
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenRenkuOSDepot()
+REM ===============================================
+DOCU 
+DOCU Open the RenkuOSDepot graphical application
+DOCU 
+DOCU **Usage**: `OpenRenkuOSDepot()`
+DOCU 
+DOCU 
+EXPORT SUB OpenRenkuOSDepot()
+	system("open /boot/system/apps/RenkuOSDepot")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenSoftwareUpdater()
+REM ===============================================
+DOCU 
+DOCU Open the SoftwareUpdater graphical application
+DOCU 
+DOCU **Usage**: `OpenSoftwareUpdater()`
+DOCU 
+EXPORT SUB OpenSoftwareUpdater()
+	system("open /boot/system/apps/SoftwareUpdater")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### UpdatePackages()
+REM ===============================================
+DOCU 
+DOCU Update entire system non-graphically.
+DOCU 
+DOCU **Usage**: UpdatePackages()
+DOCU 
+EXPORT SUB UpdatePackages()
+	system("pkgman full-sync -y")
+END SUB
+REM ===============================================
+
+DOCU ## Desklink
+DOCU
+REM ===============================================
+DOCU ### DesklinkAdd()
+REM ===============================================
+DOCU 
+DOCU Temporarily add a link to a program or file to the Deskbar tray.
+DOCU 
+DOCU The link will remain in the deskbar tray until you reboot the computer
+DOCU or remove it with `DesklinkRemove().
+DOCU 
+DOCU **Usage**: `DesklinkAdd(filename$")`
+DOCU 
+DOCU - `filename$`: The full path to the file or program you want to place in the Deskbar
+DOCU 
+DOCU **Example**: `DesklinkAdd ("/boot/home/Nextcloud/RenkuBASIC/documentation/packages/RenkuBASIC/TODO")`
+DOCU 
+EXPORT SUB DesklinkAdd(filename$)
+	system("desklink " + chr$(34) + filename$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### DesklinkRemove()
+REM ===============================================
+DOCU 
+DOCU Remove Deskbar tray item.
+DOCU 
+DOCU **Usage**: DesklinkRemove(text$)
+DOCU 
+DOCU This will remove the Deskbar tray item whose item name corresponds to `text$`. Do not supply the
+DOCU full pathname here.
+DOCU 
+DOCU If you use the example given above,  
+DOCU `DesklinkAdd ("/boot/home/Nextcloud/RenkuBASIC/documentation/packages/RenkuBASIC/TODO")`  
+DOCU then you can remove that entry with  
+DOCU `DesklinkRemove("TODO")`
+DOCU 
+DOCU Run `desklink --list` in Terminal to see the current list of entries.
+DOCU 
+EXPORT SUB DesklinkRemove()
+	system("desklink --remove=" + chr$(34) + text$ + chr$(34))
+END SUB
+REM ===============================================
+
+DOCU ## Expander
+DOCU 
+
+REM ===============================================
+DOCU ### OpenExpander()
+REM ===============================================
+DOCU 
+DOCU Open the Expander decompression utility.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenExpander ()
+	system ("/boot/system/apps/Expander")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenExpanderWithFile(a$)
+REM ===============================================
+DOCU 
+DOCU Open the Expander decompression utility with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenExpanderWithFile (filename$)
+	system ("/boot/system/apps/Expander " +  chr$(34) + filename$ + chr$(34)  + " &")
+END SUB
+
+DOCU ## Icon-O-Matic
+DOCU 
+REM ===============================================
+DOCU ### OpenIconOMatic()
+REM ===============================================
+DOCU 
+DOCU Open the Icon-O-matic vector drawing program.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenIconOMatic ()
+	system ("/boot/system/apps/Icon-O-Matic")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenIconOMaticWithFile(a$)
+REM ===============================================
+DOCU 
+DOCU Open the Icon-O-matic vector drawing program with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenIconOMaticWithFile (filename$)
+	system ("/boot/system/apps/Icon-O-Matic " +  chr$(34) + filename$ + chr$(34)  + " &")
+END SUB
+
+DOCU ## Nano
+DOCU 
+REM ===============================================
+DOCU ### OpenNano()
+REM ===============================================
+DOCU 
+DOCU Open the nano text editor in this terminal.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenNano ()
+	system ("nano")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenNanoNewTerm()
+REM ===============================================
+DOCU Open the nano text editor in a New terminal.
+REM ===============================================
+EXPORT SUB OpenNanoNewTerm ()
+	system ("Terminal nano &")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenNanoWithFile(a$)
+REM ===============================================
+DOCU 
+DOCU Open the nano text editor in this Terminal with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenNanoWithFile (filename$)
+	system ("nano " +  chr$(34) + filename$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenNanoNewTermWithFile(a$)
+REM ===============================================
+DOCU 
+DOCU Open the nano text editor in a new Terminal with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenNanoNewTermWithFile (filename$)
+	system ("Terminal nano " +  chr$(34) + filename$ + chr$(34) + " &")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Notify()
+REM ===============================================
+DOCU 
+DOCU Send a notification through the RenkuOS notification server.
+DOCU 
+DOCU **Usage:** `Notify(text$)`
+DOCU 
+DOCU - `text$`: The notification content.
+DOCU 
+DOCU Notifications will disappear after ten seconds or when clicked.
+DOCU 
+EXPORT SUB Notify(text$)
+	system("notify --title RenkuBASIC Notification --timeout 10 " + chr$(34) + text$ + chr$(34))
+END SUB
+
+REM ===============================================
+
+DOCU ## Pe
+DOCU 
+REM ===============================================
+DOCU ### OpenPe()
+REM ===============================================
+DOCU 
+DOCU Open the Pe text editor.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenPe ()
+	system ("Pe")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenPeWithFile(a$)
+REM ===============================================
+DOCU 
+DOCU Open the Pe text editor with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenPeWithFile (filename$)
+	system ("lpe " +  chr$(34) + filename$ + chr$(34)  + " &")
+END SUB
+
+DOCU ## PlayAudio
+DOCU 
+REM ===============================================
+DOCU ### PlayAudio()
+REM ===============================================
+DOCU 
+DOCU Play any audio file that MediaPlayer can handle
+DOCU 
+DOCU Freezes your program until done.
+DOCU 
+DOCU **Usage**: PlayAudio (File$)
+DOCU 
+EXPORT SUB PlayAudio (File$)
+	system("media_client play " + chr$(34) + File$ + chr$(34) + " >& /dev/null")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### PlayAudioAnd()
+REM ===============================================
+DOCU 
+DOCU Play any audio file that MediaPlayer can handle,
+DOCU but in a separate process so the rest of your program continues.
+DOCU 
+DOCU Best suited for a program's little beeps and bongs.
+DOCU 
+DOCU **Usage**: PlayAudioAnd (File$)
+DOCU 
+EXPORT SUB PlayAudioAnd (File$)
+	system("media_client play " + chr$(34) + File$ + chr$(34) + " >& /dev/null &")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ScreenBlanker()
+REM ===============================================
+DOCU 
+DOCU Activate the currently selected RenkuOS screen saver immediately.
+DOCU This is for the whole screen, not just for Terminal.
+DOCU May take a second to restore control
+DOCU 
+EXPORT SUB ScreenBlanker()
+	system("screen_blanker >& /dev/null")
+END SUB
+REM ===============================================
+
+DOCU ## Screenshot
+DOCU 
+DOCU Routines to work with screenshots
+DOCU 
+REM ===============================================
+DOCU ### ScreenshotToClipboard()
+REM ===============================================
+DOCU 
+DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to the clipboard in PNG format.
+DOCU 
+DOCU Warning: if you want to paste the results into a graphics program,
+DOCU be aware that native solutions like ArtPaint handle this better than
+DOCU foreign ones like GIMP.
+DOCU 
+DOCU **Usage**: `ScreenshotToClipboard()`
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_renkuos: clear screen
+DOCU ScreenshotToClipboard()
+DOCU ```
+DOCU 
+EXPORT SUB ScreenshotToClipboard()
+	system("screenshot -s -c -w -b -f png")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### ScreenshotToDisk()
+REM ===============================================
+DOCU 
+DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to disk in PPM format.
+DOCU 
+DOCU **Usage**: ScreenshotToDisk(path_to_ppm_file$)
+DOCU 
+DOCU If no filepath is given, the file will be saved as `/boot/home/Desktop/RenkuBASIC_screenshot.ppm`
+DOCU 
+DOCU **Why PPM?**
+DOCU 
+DOCU PPM is a bit of an obscure format these days, but it has the 
+DOCU advantage of being a pure ASCII representation of the graphic.
+DOCU (you may have to tweak the settings in the DataTranslations Preference).
+DOCU I like to hide PPM graphics in DATA statements, which you can't do with
+DOCU any other format.
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_renkuos: clear screen
+DOCU ScreenshotToDisk("")
+DOCU ```
+DOCU 
+EXPORT SUB ScreenshotToDisk(filepath$)
+	if filepath$ = "" filepath$ = "/boot/home/Desktop/RenkuBASIC_screenshot.ppm"
+	system("screenshot -s -w -b -f ppm " + filepath$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## SetVolume()
+REM ===============================================
+DOCU 
+DOCU Adjust or mute the system sound level
+DOCU 
+DOCU **Usage**: `SetVolume(vol$)
+DOCU 
+DOCU vol$ can be one of
+DOCU 
+DOCU - `m`: mute
+DOCU - `u`: unmute
+DOCU - `t`: toggles muting
+DOCU - `i`: increase by 3 dB
+DOCU - `d`: decrease by 3 dB
+DOCU 
+DOCU **Example:** `SetVolume ("m")`
+DOCU 
+EXPORT SUB Setvolume(vol$)
+	sytem("setvolume -" + vol$ + " > /dev/null")
+END SUB
+REM ===============================================
+
+DOCU ## StyledEdit
+DOCU 
+REM ===============================================
+DOCU ### OpenStyledEdit()
+REM ===============================================
+DOCU 
+DOCU Open the StyledEdit text editor.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenStyledEdit ()
+	system ("StyledEdit")
+END SUB
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ### OpenStyledEditWithFile(f$)
+REM ===============================================
+DOCU 
+DOCU Open the StyledEdit text editor with a file loaded.
+DOCU 
+REM ===============================================
+EXPORT SUB OpenStyledEditWithFile (filename$)
+	system ("StyledEdit " +  chr$(34) + filename$ + chr$(34))
+END SUB
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 

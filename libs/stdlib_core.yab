@@ -1,0 +1,736 @@
+REM lines marked with DOCU  are used to generate markdown documentation
+REM ===============================================
+DOCU # Core subroutines
+REM ===============================================
+DOCU 
+DOCU **System-related subroutines**
+DOCU 
+DOCU To use this library put the following command early in your code:
+DOCU `import stdlib_core`
+DOCU 
+DOCU There is some overlap between this library and `stdlib_renkuos`. 
+DOCU These routines are more system-related while `stdlib_renkuos`
+DOCU is more GUI-related and RenkuOS-specific. Still, it is a fluid 
+DOCU situation and routines may move between these libraries in the
+DOCU early stages of RenkuBASIC's development.
+DOCU 
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_core`  
+DOCU 
+DOCU ----------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+
+REM ===============================================
+DOCU ## BrightnessDown()
+REM ===============================================
+DOCU 
+DOCU Reduce screen brightness by 10%
+DOCU 
+DOCU **Usage**: `BrightnessDown()`
+DOCU 
+EXPORT SUB BrightnessDown()
+	system("screenmode -b -0.1 > /dev/null")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## BrightnessMid()
+REM ===============================================
+DOCU 
+DOCU Set screen brightness to 50%
+DOCU 
+DOCU **Usage**: `BrightnessMid()`
+DOCU 
+EXPORT SUB BrightnessMid()
+	system("screenmode -b 0.5 > /dev/null")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## BrightnessUp()
+REM ===============================================
+DOCU 
+DOCU Increase screen brightness by 10%
+DOCU 
+DOCU **Usage**: `BrightnessUp()`
+DOCU 
+EXPORT SUB BrightnessUp()
+	system("screenmode -b +0.1 > /dev/null")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## CatTextfile$()
+REM ===============================================
+DOCU 
+DOCU Grab a text file's content and assign it to a variable
+DOCU 
+DOCU An alternative to OPENing a file, reading it line by line and then CLOSE-ing it.
+DOCU 
+DOCU **Usage**: a$ = `CatTextfile$(filename$)`
+DOCU 
+EXPORT SUB CatTextfile$(filename$)
+	return system$("cat " + chr$(34) + filename$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ClearKeyboard()
+REM ===============================================
+DOCU Clears the keyboard buffer to help prevent accidental keystrokes.
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+DOCU **Usage**: `ClearKeyboard()`
+DOCU 
+DOCU CLEAR SCREEN required
+DOCU 
+EXPORT SUB ClearKeyboard()
+	local a$
+	for f = 1 to 30
+		a$=inkey$(0.01)
+	next f
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## DateISO$()
+REM ===============================================
+DOCU 
+DOCU Return the output of the RenkuOS `date` command in ISO8601 
+DOCU format, which is a different from RenkuBASIC's native format.
+DOCU 
+DOCU Please note that this will return your **harware clock's** time.
+DOCU If yours is set to GMT/UTC rather than local time, that is what you will get.
+DOCU 
+DOCU **Usage:** a$ = DateISO$()
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: clear screen
+DOCU print date$
+DOCU print DatePosix$()
+DOCU print DateISO$()
+DOCU inkey$
+DOCU ```
+DOCU 
+DOCU ![](imgs/core_date.png)
+DOCU 
+EXPORT SUB DateISO$()
+	return StripLF$(system$("date -u +" + chr$(34) + "%Y-%m-%dT%H:%M:%S.%3N%Z" + chr$(34)))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## GetKey$()
+REM ===============================================
+DOCU
+DOCU INKEY$ replacement
+DOCU INKEY$ is not working in the current version of RenkuBASIC
+DOCU There is some incompatibility between the current version of 
+DOCU ncurses and yab code. Investigation continues, but until
+DOCU it is resolved, you can use this instead. Detectable keys are:
+DOCU ABCDEFGHIJKLMNOPQRSTUVWXYZDOCU abcdefghijklmnopqrstuvwxyz
+DOCU 1234567890 ~`!@#$%^&*()_+{}[]|\\:";'<>,.?/
+DOCU f1 .. f12 (may require the Fn key on some keyboards)
+DOCU esc tab scrndown (aka PgDown) scrnup (aka PgUp) enter
+DOCU 
+DOCU **Usage**: `a$ = GetKey$(timeout)`
+DOCU
+EXPORT SUB GetKey$(timeout)
+	local tempval$
+	if timeout = 0 then
+		tempval$ = "stdlib_inkey"
+	else
+		tempval$ = "stdlib_inkey " + str$(timeout)
+	endif
+	tempval$ = system$(tempval$)
+	return StripLF$(tempval$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## GetLanguage$()
+REM ===============================================
+DOCU 
+DOCU Retrieve the current system language, e.g. en, de, fr ... .
+DOCU 
+DOCU **Usage**: `a$ = GetLanguage()`
+DOCU 
+EXPORT SUB GetLanguage$()
+	return StripLF$(system$("locale -l"))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## DatePosix$(), DATEPOSIX$(), dateposix$()
+REM ===============================================
+DOCU 
+DOCU Return the default output of the RenkuOS `date` command, which
+DOCU is in a different format than RenkuBASIC's native format.
+DOCU 
+DOCU **Usage:** a$ = DatePosix$()
+DOCU 
+DOCU **Example:** see `DateISO$()` above
+DOCU 
+EXPORT SUB DatePosix$()
+	return StripLF$(system$("date"))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FindTempDir$()
+REM ===============================================
+DOCU 
+DOCU Find RenkuOS's TMP directory (it has been moved around, historically)
+DOCU 
+DOCU **Usage**: `a$ = FindTempDir$()`
+DOCU 
+DOCU Other standard directories that can be found by adapting this 
+DOCU routine can be viewed at:  
+DOCU [file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which](file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which)  
+DOCU or  
+DOCU [https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which](https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which)
+DOCU 
+EXPORT SUB FindTempDir$ ()
+REM THIS SHOULD WORK!!!!!!!!!
+REM	local Executable$, Result$
+REM Executable$ = "finddir B_COMMON_TEMP_DIRECTORY"
+REM	Result$ = StripLF$(system$ (Executable$))
+REM	return Result$
+REM OK, let's try it this way
+	local Executable$, Result$, handle
+	Executable$ = "/boot/home/temp.sh"
+REM would rather put this in temp, but we don't officially know where that is yet!
+REM Don't use Freefile () here or we'll get into a loop
+	handle = Open(Executable$, "w")
+	print #handle "echo $(finddir B_COMMON_TEMP_DIRECTORY)"
+	close #handle
+	Result$ = StripLF$(system$ ("sh " + Executable$))
+	system ("rm -f " + Executable$)
+	return Result$
+END SUB
+REM ============================================
+
+REM ============================================
+DOCU ## FreeFile()
+REM ============================================
+DOCU 
+DOCU Returns the lowest available file handle
+DOCU 
+DOCU **Usage**: `handle = FreeFile() : open file.txt for writing as #handle`
+DOCU 
+EXPORT SUB FreeFile ()
+	local handle, file2open$
+	file2open$ =FindTempDir$ () + "/RenkuBASICtemp.txt"
+	handle = open (file2open$, "w")
+	close #handle
+	system("rm -f " + file2open$)
+	return handle
+END SUB
+REM ============================================
+
+REM ============================================
+DOCU ## InCount()
+REM ============================================
+DOCU 
+DOCU Returns the number of times that a substring is found within a string.
+DOCU 
+DOCU While `INSTR()` tells you if (and where) a  substring can be found,
+DOCU `InCount` tels you how often it can be found.
+DOCU 
+DOCU **Usage**: `a = InCount(Searchthis$, LookForThis$)`
+DOCU 
+DOCU **Example**: `print InCount("abracadabra", "bra")`
+DOCU 
+DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
+DOCU 
+EXPORT SUB InCount(Search$, LookFor$)
+	local Counter, X, Last
+	Counter = 0
+	REM exit if searching in or looking for a null string
+	IF Search$ = "" OR LookFor$ = "" THEN
+		CountIn = Counter
+		return Counter
+		REM exit if INSTR finds nothing, just to speed things up
+	ELSEIF INSTR(Search$, LookFor$) = 0 THEN
+		CountIn = Counter
+		return Counter
+	ELSE
+		REM find first occurrence
+		X = INSTR(Search$, LookFor$)
+		REM proc. string, incrementing count and start pos each time sub is found
+		WHILE (X > 0)
+			Counter = Counter + 1
+			Last = X
+			X = INSTR(Search$, LookFor$, (Last + 1))
+		WEND
+		return Counter
+	ENDIF
+END SUB
+REM ============================================
+
+REM ============================================
+DOCU ## InTerminal()
+REM ============================================
+DOCU 
+DOCU Determines if your program is running in a Terminal or not
+DOCU 
+DOCU **Usage**: `a = InTerminal()`
+DOCU 
+DOCU Returns 1 if running in a Terminal, 0 if not
+DOCU 
+DOCU Use this **BEFORE** `CLEAR SCREEN` to determine if your program is running in a terminal.  
+DOCU `CLEAR SCREEN` will crash your program if it is running headless.
+DOCU 
+EXPORT SUB InTerminal()
+	local tempval$
+	tempval$ = system$("tty")
+	if instr(tempval$, "/dev/tt/") = 0 then
+		return 0
+	else
+		return 1
+	endif
+END SUB
+REM =====================================
+
+REM =====================================
+DOCU ## KillProgram()
+REM =====================================
+DOCU 
+DOCU For our purposes, this will kill an entire program, for 
+DOCU example, MediaPlayer or WebPositive, and ALL its windows
+DOCU although the underlying kill command can drill down more precisely.
+DOCU 
+DOCU **Usage**: `KillProgram(Program$)`
+DOCU 
+EXPORT SUB KillProgram (Program$)
+	system (chr$(34) + "/boot/system/kill " + Program$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## LaunchMe()
+REM ===============================================
+DOCU 
+DOCU Open any program on your system, or any file in its default program.
+DOCU 
+DOCU (Can't call it OPEN: RenkuBASIC is already using that)
+DOCU 
+DOCU **Usage**: `LaunchMe(pathname$)`
+DOCU 
+DOCU **Example**: `LaunchMe("/boot/system/apps/Otter-Browser/Otter-Browser")`
+DOCU 
+EXPORT SUB LaunchMe(pathname$)
+	pathname$ = chr$(34) + pathname$ + chr$(34)
+	system("open " + pathname$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## LoremIpsum()
+REM ===============================================
+DOCU 
+DOCU Print placeholder text. Note: no LF at the end
+DOCU 
+DOCU **Usage**: `LoremIpsum()`
+DOCU 
+EXPORT SUB LoremIpsum ()
+	print "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. ";
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## LoremIpsum$()
+REM ===============================================
+DOCU 
+DOCU Save placeholder text to a string variable
+DOCU 
+DOCU **Usage**: `a$ = LoremIpsum$()`
+DOCU 
+EXPORT SUB LoremIpsum$ ()
+	return "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. "
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MkTempDir$()
+REM ===============================================
+DOCU Create a temporary directory using the standard RenkuOS `mktemp` utility,  and return its name.
+DOCU 
+DOCU Temporary directory will have the pattern /tmp/tmp.XXXXXXXXXX,
+DOCU where XXXXXXXXXX is a random alhanumeric sequence.
+DOCU 
+DOCU **Usage**: `a$ = MkTempDir$()`
+DOCU 
+EXPORT SUB MkTempDir$()
+	return StripLF$(system$("mktemp -d"))
+END SUB
+EXPORT SUB MKTEMPDIR$()
+	return StripLF$(system$("mktemp -d"))
+END SUB
+EXPORT SUB mktempdir$()
+	return StripLF$(system$("mktemp -d"))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MkTempFile$()
+REM ===============================================
+DOCU Create a temporary file using the standard RenkuOS `mktemp` utility,  and return its name.
+DOCU 
+DOCU Temporary file will have the pattern /tmp/tmp.XXXXXXXXXX,
+DOCU where XXXXXXXXXX is a random alhanumeric sequence.
+DOCU 
+DOCU **Usage**: `a$ = MkTempFile$()`
+DOCU 
+EXPORT SUB MkTempFile$()
+	return StripLF$(system$("mktemp"))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MountAllVolumes()
+REM ===============================================
+DOCU 
+DOCU Mount all mountable volumes R/W
+DOCU 
+DOCU **Usage**: `MountAllVolumes()`
+DOCU 
+EXPORT SUB MountAllVolumes()
+	system("mountvolume -all")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MountVolume()
+REM ===============================================
+DOCU 
+DOCU Mount a specified volume R/W
+DOCU 
+DOCU **Usage**: `MountVolume(vol$)`
+DOCU 
+EXPORT SUB MountVolume(vol$)
+	system("mountvolume " + chr$(34) + vol$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## MountVolumeRO()
+REM ===============================================
+DOCU 
+DOCU Mount a specified volume read-only
+DOCU 
+DOCU **Usage**: `MountVolumeRO(vol$)`
+DOCU 
+EXPORT SUB MountVolumeRO(vol$)
+	system("mountvolume -ro " + chr$(34) + vol$ + chr$(34))
+END SUB
+REM ===============================================
+
+
+REM ===============================================
+DOCU ## NetworkIsUp()
+REM ===============================================
+REM Is ping locale-aware?????
+DOCU 
+DOCU Pings Google's DNS server to see if your network is working.
+DOCU 
+DOCU It will fail if Google is down, but in that case civilization has collapsed
+DOCU and you have bigger problems! Enjoy the apocalypse.
+DOCU 
+DOCU If your network is actually down, this might freeze your program for a few seconds.
+DOCU 
+DOCU **Usage**: `if NetworkIsUp() do something ...`
+DOCU 
+DOCU Returns 1 if network is working, 0 if not.
+EXPORT SUB NetworkIsUp()
+	local tempval$
+	tempval$ = system$("ping -c 1 8.8.8.8")
+	if instr(tempval$, "Network is unreachable") then
+		return 0
+	else
+		return 1
+	endif
+END SUB
+REM ===============================================
+
+
+REM ===============================================
+DOCU ## ReadLink$()
+REM ===============================================
+DOCU 
+DOCU Gives the real path of a symbolic link
+DOCU 
+DOCU **Usage**: `a$ = ReadLink$(link$)`
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: clear screen
+DOCU print ReadLink$("/boot/system/lib/libamd.so.2")
+DOCU 
+DOCU Output is: /boot/system/lib/libamd.so.2.4.6
+DOCU ```
+EXPORT SUB ReadLink$(link$)
+	return system$("readlink -z -f " + chr$(34) + link$ + chr$(34))
+END SUB
+
+REM ===============================================
+DOCU ## ScreenMode$()
+REM ===============================================
+DOCU 
+DOCU Get the screen properties of the current RenkuOS workspace
+DOCU 
+DOCU **Usage**: `a$ = ScreenMode$()`
+DOCU 
+DOCU **Returns**: a string with the following information, separated by spaces:
+DOCU 
+DOCU x-dimension y-dimension colourdepth frequency
+DOCU 
+DOCU Use TOKEN or SPLIT to get the bit you need, then VAL to transform it into a numeric value.
+DOCU 
+EXPORT SUB ScreenMode$()
+	return StripLF$(system("screenmode -s"))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## SetType()
+REM ===============================================
+DOCU Set the MIME type of a file
+DOCU 
+DOCU **Usage**: SetType (type$, file$)
+DOCU 
+EXPORT SUB SetType (type$, file$)
+	local dothis$
+	dothis$ = "settype -t "
+	dothis$ = dothis$ + chr$(34) + type$ + chr$(34) + " "
+	dothis$ = dothis$ + chr$(34) + file$ + chr$(34)
+	system(dothis$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ShutDown()
+REM ===============================================
+DOCU 
+DOCU Shutdown or reboot the computer
+DOCU 
+DOCU Shows a shutdown/restart/cancel dialog
+DOCU 
+DOCU **Usage:* `ShutDown()`
+DOCU 
+EXPORT SUB ShutDown()
+	system("shutdown -a")
+END SUB
+REM ===============================================
+
+
+REM ===============================================
+DOCU ## StripLF$()
+REM ===============================================
+DOCU 
+DOCU If a function or subroutine returns a string with an unwanted LF at the end
+DOCU (it shouldn't, but ...) this willl get rid of it.
+DOCU It also checks for CR endings if you are reading data from DOS/Windows files.
+DOCU The built-in STRIP (or RSTRIP) will also do this, but perhaps you want to
+DOCU keep the spaces and tabs?
+DOCU 
+DOCU **Usage**:	`a$ = StripLF$(Other_Function)`  
+DOCU or  
+DOCU `a$ = Other_Function(parameters)`  
+DOCU `a$ = StripLF$(a$)`
+DOCU 
+DOCU This routine is used extensively in other libraries.
+DOCU 
+EXPORT SUB StripLF$(thestring$)
+If right$(thestring$, 1) = chr$(13) then
+	thestring$ = left$(thestring$, len(thestring$) - 1)
+endif
+If right$(thestring$, 1) = chr$(10) then
+	thestring$ = left$(thestring$, len(thestring$) - 1)
+endif
+return thestring$
+END sub
+REM ===============================================
+
+REM ===============================================
+DOCU ## SwitchToWorkspace()
+REM ===============================================
+DOCU 
+DOCU Switch to specified worksspace (0 to 31, NOT 1 to 32)
+DOCU 
+DOCU **Usage**: `SwitchToWorkspace(space)`
+DOCU 
+DOCU if you try to switch to a Workspace that doesn't exist, this will have no effect
+DOCU 
+EXPORT SUB SwitchToWorkspace(space)
+	system("/boot/system/apps/Workspaces "+ str$(space))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## SysInfo$()
+REM ===============================================
+DOCU 
+DOCU Get system information.
+DOCU 
+DOCU Get system information from the `sysinfo` utility, in one seriously big LF-demarcated string.
+DOCU 
+DOCU **Usage**: a$ = SysInfo$()
+DOCU 
+EXPORT SUB SysInfo$()
+	return system$("sysinfo")
+END SUB
+EXPORT SUB SYSINFO$()
+	return system$("sysinfo")
+END SUB
+EXPORT SUB sysinfo$()
+	return system$("sysinfo")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## TermHeight()
+REM ===============================================
+DOCU 
+DOCU An alternative to `peek("screenheight")`
+DOCU 
+DOCU I find this a touch more reliable, especially with Konsole
+DOCU 
+DOCU **Usage**: `a = TermHeight()`
+DOCU 
+EXPORT SUB TermHeight()
+	return val(StripLF$(system$("tput init && sleep 0.1 && tput lines")))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## TermSizeWarning()
+REM ===============================================
+DOCU 
+DOCU Warn user if Terminal size is too small.
+DOCU 
+DOCU A Terminal or Konsole window can be resized to quite ridiculously small sizes.
+DOCU Some of the commands in RenkuBASIC (particularly the "box" commands in `stdlib_native`)
+DOCU presuppose a Terminal of at least 80x25. It's all about sane defaults.
+DOCU 
+DOCU This routine, if you call it early in your program (but after `clear screen`),
+DOCU asks the user to resize their Terminal to at least that size.
+DOCU 
+DOCU **Usage:** `TermSizeWarning()`
+DOCU 
+DOCU **Example:**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: clear screen
+DOCU TermSizeWarning()
+DOCU ```
+DOCU 
+EXPORT SUB TermSizeWarning()
+	if peek("screenwidth") < 80 or peek("screenheight") < 25 then
+		system("alert --warning --modal " + chr$(34) + "Your terminal is too small for this program. Please resize it to at least 80x25 before proceeding, then try running the program again." + chr$(34) + " OK")
+		exit
+	endif
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## TermWidth()
+REM ===============================================
+DOCU 
+DOCU An alternative to `peek("screenwidth")`
+DOCU 
+DOCU I find this a touch more reliable, especially with Konsole
+DOCU 
+DOCU **Usage**: `a = TermWidth()`
+DOCU 
+EXPORT SUB TermWidth()
+	return val(StripLF$(system$("tput init && sleep 0.1 && tput cols")))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## UnmountVolume()
+REM ===============================================
+DOCU 
+DOCU Unmount a specified volume
+DOCU 
+DOCU **Usage**: `UnmountVolume(vol$)`
+DOCU 
+EXPORT SUB UnmountVolume(vol$)
+	system("mountvolume -u " + chr$(34) + vol$ + chr$(34))
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Vmstat$()
+REM ===============================================
+DOCU 
+DOCU Get system information.
+DOCU 
+DOCU Get system information from the `vmstat` utility, in one big LF-demarcated string, in the following order:
+DOCU 
+DOCU - max memory
+DOCU - free memory
+DOCU - needed memory
+DOCU - block cache memory
+DOCU - max swap space
+DOCU - free swap space
+DOCU - page faults
+DOCU 
+DOCU **Usage**: a$ = Vmstat$()
+DOCU 
+EXPORT SUB Vmstat$()
+	return system$("vmstat")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Uname$()
+REM ===============================================
+DOCU 
+DOCU Get system information.
+DOCU 
+DOCU Get system information from the `uname` utility, in one big string, in the following order:
+DOCU 
+DOCU - kernel name
+DOCU - Network node name
+DOCU = kernel release
+DOCU = kernel version
+DOCU - machine
+DOCU - processor
+DOCU - operating system
+DOCU 
+DOCU On my machine that gives us:  
+DOCU `RenkuOS shredder 1 hrev57937+129 Dec 10 2024 21:49 x86_64 x86_64 RenkuOS`
+DOCU 
+DOCU A bit repetitive, but you can use SPLIT or TOKEN to get at the bits you actually need.
+DOCU 
+EXPORT SUB Uname$()
+	return system$("uname -a")
+END SUB
+
+REM Undocumented for compatibility with old programs of mine
+
+EXPORT SUB WhereAmI$()
+	return StripLF$(system$("pwd -P"))
+END SUB
+
+
+REM ===============================================
+
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+

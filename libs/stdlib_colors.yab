@@ -1,0 +1,130 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Color-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Subroutines that manipulate text and colors beyond what `RenkuBASIC` can easily do.**
+DOCU 
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_color`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU
+REM ===============================================
+DOCU ## Bold()
+REM ===============================================
+DOCU 
+DOCU Toggle Bold mode ON and OFF
+DOCU 
+DOCU **Usage**: `Bold(mode)`
+DOCU 
+DOCU + `mode`: 1 for ON, 0 (or omitted) for OFF
+DOCU 
+DOCU **WARNING**:  Bold text is not enabled by default in RenkuOS Terminal's settings.
+DOCU 
+EXPORT SUB Bold(mode)
+	if mode = 0 then
+		system("tput sgr0")
+	else
+		system("tput bold")
+	endif
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ClearToBlack()
+REM ===============================================
+DOCU 
+DOCU Clear the screen to black - note that subsequent writes will be in the 
+DOCU default colours for that terminal unless you take care to use 
+DOCU specific PRINT COLOR instructions.
+DOCU 
+DOCU **Usage**: `ClearToBlack()`
+DOCU 
+REM You can change the clearing colour by using the following numbers instead of 0
+REM - red 1
+REM - green 2
+REM - yellow 3
+REM - blue 4
+REM - magenta 5
+REM - cyan 6
+EXPORT SUB ClearToBlack()
+	system("tput setab 0 ; tput clear")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## ClearToWhite()
+REM ===============================================
+DOCU 
+DOCU Clear the screen to white - note that subsequent writes will be in the 
+DOCU default colours for that terminal unless you take care to use 
+DOCU specific PRINT COLOR instructions.
+DOCU 
+DOCU **Usage**: `ClearToWhite()`
+DOCU 
+REM You can change the clearing colour by using the following numbers instead of 0
+REM - red 1
+REM - green 2
+REM - yellow 3
+REM - blue 4
+REM - magenta 5
+REM - cyan 6
+REM 
+EXPORT SUB ClearToWhite()
+	system("tput setab 7 ; tput clear")
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Inverse()
+REM ===============================================
+DOCU 
+DOCU Toggle Inverse mode ON and OFF  
+DOCU (same effect as `PRINT REVERSE`, but calling it `reverse` would be asking for trouble)
+DOCU 
+DOCU **Usage**: `Inverse(mode)`
+DOCU 
+DOCU + `mode`: 1 for ON, 0 (or omitted) for OFF
+DOCU 
+EXPORT SUB Inverse(mode)
+	if mode = 0 then
+		system("tput sgr0")
+	else
+		system("tput rev")
+	endif
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## Underline()
+REM ===============================================
+DOCU 
+DOCU Toggle Underline mode ON and OFF
+DOCU 
+DOCU **Usage**: `Underline(mode)`
+DOCU 
+DOCU + `mode`: 1 for ON, 0 (or omitted) for OFF
+DOCU 
+EXPORT SUB Underline(mode)
+	if mode = 0 then
+		system("tput rmul")
+	else
+		system("tput smul")
+	endif
+END SUB
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+

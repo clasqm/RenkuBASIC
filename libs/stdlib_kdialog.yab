@@ -1,0 +1,273 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # KDialog-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Display a variety of graphical widgets and obtain information from the user.**
+DOCU 
+DOCU These subroutines require the utility *kdialog*. This is not part of the
+DOCU default RenkuOS installation and must be installed with the command
+DOCU `pkgman install kdialog` or `pkgman install kdialog_kf6`, depending on how your KDE
+DOCU apps are set up, 
+DOCU or set as a dependency in your app's `.PackageInfo.`
+DOCU These subroutines will NOT check for the availability of *kdialog*.
+DOCU 
+DOCU KDE dialogs appear on ALL workspaces. If you don't like this behaviour,
+DOCU explore some of the other libraries instead.
+DOCU 
+DOCU
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_kdialog`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM =========================================================
+DOCU ## KdlgErrorBox()
+REM =========================================================
+DOCU 
+DOCU The basic kdialog  message box with an STOP icon
+DOCU 
+DOCU **Usage**: `KdlgErrorBox(Title$, Text$)`
+DOCU - Title$ Will be printed in the widget's tab. Can be an empty string.
+DOCU Text$ Will be printed in the body of the widget
+DOCU 
+DOCU Returns nothing
+DOCU 
+DOCU **Example**: `KdlgErrorBox("Test1", "This is a test of the kdialog\nerror function in RenkuBASIC.")`
+DOCU 
+DOCU ![](imgs/kdialog_errorbox.png)
+DOCU 
+Export SUB KdlgErrorBox(Title$, Text$)
+	local dothis$
+	dothis$ = "kdialog "
+	if Title$ <> "" dothis$ = dothis$ + "--title " + chr$(34) + Title$ + chr$(34)  + " "
+	dothis$ = dothis$ + "--error " + chr$(34) + Text$ + chr$(34) + " 2> /dev/null"
+	system(dothis$)
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgImgBox()
+REM =========================================================
+DOCU 
+DOCU Display an image file in a widget
+DOCU 
+DOCU **Usage**: `KdlgImgBox (Title$, Picture$)`
+DOCU 
+DOCU - Title$  Will be printed in the widget's tab. Can be an empty string.
+DOCU - Picture$  Will be printed in the body of the widget. ' You will have to
+DOCU give the full pathname. Extensions are also required. Tested on PNG and
+DOCU JPG. Keep in mind that this is KDE image translation,
+DOCU not native RenkuOS. Don't go wild with weird image formats.
+DOCU 
+DOCU Resize your images before displaying them! This is a brain-dead routine that will simply
+DOCU show your image pixel-for-pixel. 
+DOCU 
+DOCU Returns nothing
+DOCU 
+DOCU **Example**: KdlgImgBox ("This is a test", "/boot/home/Desktop/Documents/Images/CAM_1528.png")
+DOCU 
+DOCU ![](imgs/kdialog_imgbox.png)
+DOCU 
+EXPORT SUB KdlgImgBox (Title$, Picture$)
+	local dothis$
+	dothis$ = "kdialog "
+	if Title$ <> "" dothis$ = dothis$ + "--title " + chr$(34) + Title$ + chr$(34)  + " "
+	dothis$ = dothis$ + "--imgbox " + chr$(34) + Picture$ + chr$(34) + " 2> /dev/null"
+	system(dothis$)
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgMsgBox()
+REM =========================================================
+DOCU 
+DOCU The basic kdialog  message box with an INFO icon
+DOCU 
+DOCU Usage: `KdlgMsgBox(Title$, Text$)`
+DOCU - Title$ Will be printed in the widget's tab. Can be an empty string.
+DOCU Text$ Will be printed in the body of the widget
+DOCU 
+DOCU Returns nothing
+DOCU 
+DOCU **Example**: `KdlgMsgBox("Test1", "This is a test of the kdialog\nmsgbox function in RenkuBASIC.")`
+DOCU 
+Export SUB KdlgMsgBox(Title$, Text$)
+	local dothis$
+	dothis$ = "kdialog "
+	if Title$ <> "" dothis$ = dothis$ + "--title " + chr$(34) + Title$ + chr$(34)  + " "
+	dothis$ = dothis$ + "--msgbox " + chr$(34) + Text$ + chr$(34) + " 2> /dev/null"
+	system(dothis$)
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgNotify()
+REM =========================================================
+DOCU 
+DOCU Creates a transient message box in the UPPER LEFT of the screen
+DOCU for a limited period or until clicked.
+DOCU 
+DOCU **Usage**: `KdlgNotify (Text$, duration)`
+DOCU 
+DOCU - `Text$` -  Will be printed in the body of the widget
+DOCU - `duration` - seconds for the widget to persist, 0 to keep onscreen until clicked.
+DOCU 
+DOCU **Example 1**: `KdlgNotify("This is a test", 5)`  
+DOCU **Example 2**: `KdlgNotify("This is a test", 0)`
+DOCU 
+EXPORT SUB KdlgNotify(Text$, duration)
+	system("kdialog " + "--passivepopup " + chr$(34) + Text$ + chr$(34) + " " + duration$)
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgSorrryBox()
+REM =========================================================
+DOCU 
+DOCU The basic kdialog  message box with an WARNING icon
+DOCU 
+DOCU Usage: `KdlgSorrryBox(Title$, Text$)`
+DOCU - Title$ Will be printed in the widget's tab. Can be an empty string.
+DOCU Text$ Will be printed in the body of the widget
+DOCU 
+DOCU Returns nothing
+DOCU 
+DOCU **Example**: `KdlgSorrryBox("Test1", "This is a test of the kdialog\nsorrry function in RenkuBASIC.")`
+DOCU 
+Export SUB KdlgSorrryBox(Title$, Text$)
+	local dothis$
+	dothis$ = "kdialog "
+	if Title$ <> "" dothis$ = dothis$ + "--title " + chr$(34) + Title$ + chr$(34)  + " "
+	dothis$ = dothis$ + "--sorry " + chr$(34) + Text$ + chr$(34) + " 2> /dev/null"
+	system(dothis$)
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgTextBox()
+REM =========================================================
+DOCU 
+DOCU Display a text file in a widget
+DOCU 
+DOCU **Usage**: `KdlgTextBox (Title$, Textfile$)`
+DOCU 
+DOCU - **Title$** - Will be printed in the widget's tab. Can be an empty string.
+DOCU - **Textfile$** - file that Will be printed in the widget
+DOCU 
+DOCU **Example**: `KdlgTextBox ("Programming Inception", "bsnj_kdialog.yab"))`
+DOCU 
+DOCU ![](imgs/kdialog_textbox.png)
+DOCU 
+EXPORT SUB KdlgTextBox (Title$, Textfile$)
+	local dothis$
+	dothis$ = "kdialog "
+	if Title$ <> "" dothis$ = dothis$ + "--title " + chr$(34) + Title$ + chr$(34)  + " "
+	dothis$ = dothis$ + "--textbox " + chr$(34) + Textfile$ + chr$(34) + " 2> /dev/null"
+	system(dothis$)
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgWarningYesNo()
+REM =========================================================
+DOCU 
+DOCU Display a widget with a question and Yes and No buttons. The same as KdlgYesNo(), but with a different icon
+DOCU 
+DOCU **Usage:** `KdlgWarningYesNo(text$, title$, yes$, no$)`
+DOCU 
+DOCU - `text$`: The actual question printed on the widget. Mandatory
+DOCU - `title$`: The text that will be printed in the title tab (default: Kdialog)
+DOCU - `yes$`: The text on the Yes Button (default: Yes)
+DOCU - `no$`: The text on the No Button (default: No)
+DOCU 
+DOCU **Returns:** 1 for yes, 0 for no
+DOCU 
+EXPORT SUB KdlgWarningYesNo(text$, title$, yes$, no$)
+	local dothis$, result
+	if text$ = "" return 0
+	dothis$ = "kdialog"
+	if title$ <> "" dothis$ = dothis$ + " --title " + chr$(34) + title$ + chr$(34)
+	if yes$ <> "" dothis$ = dothis$ + " --yes-label " + chr$(34) + yes$ + chr$(34)
+	if no$ <> "" dothis$ = dothis$ + " --no-label " + chr$(34) + no$ + chr$(34)
+	dothis$ = dothis$ + " --warningyesno " + chr$(34) + text$ + chr$(34)
+	result = system(dothis$)
+	if result = 0 then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+REM =========================================================
+
+REM =========================================================
+DOCU ## KdlgYesNo()
+REM =========================================================
+DOCU 
+DOCU Display a widget with a question and Yes and No buttons
+DOCU 
+DOCU **Usage:** `KdlgYesNo(text$, title$, yes$, no$)`
+DOCU 
+DOCU - `text$`: The actual question printed on the widget. Mandatory
+DOCU - `title$`: The text that will be printed in the title tab (default: Kdialog)
+DOCU - `yes$`: The text on the Yes Button (default: Yes)
+DOCU - `no$`: The text on the No Button (default: No)
+DOCU 
+DOCU **Returns:** 1 for yes, 0 for no
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_kdialog: clear screen
+DOCU if KdlgYesNo("Do you speak English?", "", "", "") then
+DOCU     Print "All right!"
+DOCU else
+DOCU     Print "Oh well, let's try the next one on the list."
+DOCU endif
+DOCU ```
+DOCU 
+DOCU ![](imgs/kdialog_yesno.png)
+DOCU 
+DOCU But how would someone who doesn't speak English repond to that? Let's make
+DOCU it a bit more user-friendly (and fun!): 
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_kdialog: clear screen
+DOCU if KdlgYesNo("Do you speak English?", "Language check", "Of Course!!", "?????") then
+DOCU     Print "All right!"
+DOCU else
+DOCU     Print "Oh well, let's try the next one on the list."
+DOCU endif
+DOCU ```
+DOCU 
+DOCU ![](imgs/kdialog_yesno1.png)
+DOCU 
+EXPORT SUB KdlgYesNo(text$, title$, yes$, no$)
+	local dothis$, result
+	if text$ = "" return 0
+	dothis$ = "kdialog"
+	if title$ <> "" dothis$ = dothis$ + " --title " + chr$(34) + title$ + chr$(34)
+	if yes$ <> "" dothis$ = dothis$ + " --yes-label " + chr$(34) + yes$ + chr$(34)
+	if no$ <> "" dothis$ = dothis$ + " --no-label " + chr$(34) + no$ + chr$(34)
+	dothis$ = dothis$ + " --yesno " + chr$(34) + text$ + chr$(34)
+	result = system(dothis$)
+	if result = 0 then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+REM =========================================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 

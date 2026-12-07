@@ -1,0 +1,322 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Dialog-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Display a variety of text-based widgets and obtain information from the user.**
+DOCU 
+DOCU These subroutines require the utility *dialog*. This is not part of the
+DOCU default RenkuOS installation and must be installed with the command
+DOCU `pkgman install dialog`
+DOCU or set as a dependency in your app's `.PackageInfo.`
+DOCU The subroutines will NOT check for the availability of `dialog`.
+DOCU 
+DOCU Unfortunately the RenkuOS version of dialog has a bug that creates a black line
+DOCU just after the widget is drawn, and sometimes an extra white line too. 
+DOCU The only way around this is to make the entire
+DOCU widget fullscreen, which doesn't work for all of them. If you can live with that,
+DOCU `dialog` is the fastest set of widgets to use (except for the ones in 
+DOCU `bsnji_native`, nudge budge wink wink).
+DOCU 
+DOCU If you want to change the colors of `dialog widgets`, you will have to
+DOCU write your own `dialogrc` file.
+DOCU 
+DOCU Dialog widgets are mouse-aware!
+DOCU 
+DOCU Subroutines in `RenkuBASIC` are case-sensitive, but this library will accept
+DOCU NAMEOFSUBROUTINE, nameofsubroutine, or NameOfSubroutine. The latter
+DOCU form, know as CamelCase, is the original and will be the fastest,
+DOCU the other two generally just point to it. This situation will only endure for this
+DOCU introductory period - by the time we reach `RenkuBASIC` 1.0, library optimization
+DOCU will be prioritized and only the CamelCase form will survive.
+DOCU 
+DOCU To use this library put the following commands early in your code:  
+DOCU `import stdlib_core`  
+DOCU `import stdlib_dialog`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+
+REM =============================================
+DOCU ## DialogClear()
+REM =============================================
+DOCU Clears the screen to the `dialog` default colors.
+DOCU 
+DOCU Already included in many of these routines, but it won't hurt to do it twice.
+DOCU 
+EXPORT SUB DialogClear()
+	system("dialog --clear")
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogEditBox$()
+REM =============================================
+DOCU Open a full-Terminal text viewing/editing interface
+DOCU 
+DOCU Returns a string with the edited text (user pressed OK) or 
+DOCU an empty string (user pressed cancel).
+DOCU 
+DOCU *Usage*: `a$ = DialogEditBox$(FileToEdit$, Title$, editable)`
+DOCU 
+DOCU - `FileToEdit$` must already exist or it will give an error.
+DOCU - `Title$` can be an empty string 
+DOCU - editable : 1 for yes, 0 for no
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU a$ =  DialogEditBox$("testdialog.bas", "testing 1 2 3", 0)
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_editbox.png)
+DOCU 
+EXPORT SUB DialogEditBox$(FileToEdit$, Title$, editable)
+	local tempval$
+	tempval$ = "dialog --no-shadow --stdout --scrollbar --no-lines"
+	if Title$ <> "" then 
+		tempval$ = tempval$ + " --title " + chr$(34) + Title$ + chr$(34) 
+	endif 
+	if editable = 0 then
+		tempval$ = tempval$ + 	" --textbox "  + chr$(34) + FileToEdit$ + chr$(34)
+	else
+		tempval$ = tempval$ + 	" --editbox "  + chr$(34) + FileToEdit$ + chr$(34)
+	endif
+	tempval$ = tempval$ + " " + stdlib_core.StripLF$(system$("tput lines")) + " " + stdlib_core.StripLF$(system$("tput cols"))
+ 	tempval$ = system$(tempval$)
+	return tempval$
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogInfoBox()
+REM =============================================
+DOCU 
+DOCU Display a message and exit immediately.
+DOCU 
+DOCU **Usage**: `DialogInfoBox(text$)`
+DOCU 
+DOCU **Returns**: nothing
+DOCU 
+EXPORT SUB DialogInfoBox(text$)
+	system("dialog --infobox " + chr$(34) + text$ + chr$(34) + " 0 0")
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogInputBox$()
+REM =============================================
+DOCU 
+DOCU Display a box with a message and a 1-line area in which to write a response.
+DOCU 
+DOCU **Usage**: `a$ = DialogInputBox$(text$, ok$, cancel$)`
+DOCU 
+DOCU - `text$`: text to be written in the widget
+DOCU - `ok$`: text for the OK button (Default OK)
+DOCU - `cancel$`: text for the Cancel button (Default Cancel
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU print DialogInputBox$("Write a line of text here.")
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_inputbox.png)
+DOCU 
+EXPORT SUB DialogInputBox$(text$, ok$, cancel$)
+	local dothis$, stdlib_dialog_reserved$
+	stdlib_dialog_reserved$ = stdlib_core.FindTempDir$() + "/stdlib_dialog_reserved"
+	if text$ = "" text$ = " "
+	dothis$ = "dialog "
+	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34) 
+	if cancel$ <> "" dothis$ = dothis$ + " --cancel-label " + chr$(34) + cancel$ + chr$(34) 
+	dothis$ = dothis$ + " --inputbox " + chr$(34) + text$ + chr$(34) + " 0 0  2>" + stdlib_dialog_reserved$
+	dothis$ = stdlib_core.StripLF$(dothis$)
+	system(dothis$)
+	return stdlib_core.CatTextfile$(stdlib_dialog_reserved$)
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogMsgBox()
+REM =============================================
+DOCU 
+DOCU Put up a messagebox
+DOCU 
+DOCU **Usage**: `DialogMsgBox(text$, ok$)`
+DOCU
+DOCU - `text$`: The question
+DOCU - `ok$`: Label for OK Button (default" "Yes")
+DOCU  
+DOCU **Example** 
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU DialogMsgBox("Help, I am being kept prisoner in a dialog factory!", "So what?")
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_msgbox.png)
+DOCU 
+EXPORT SUB DialogMsgBox(text$, ok$)
+	local dothis$
+	if text$ = "" text$ = " "
+	dothis$ ="dialog --clear && dialog"
+	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34)
+	dothis$ = dothis$ + " --msgbox " + chr$(34) + text$ + chr$(34) + " 0 0" 
+	system(dothis$)
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogPasswordBox$()
+REM =============================================
+DOCU 
+DOCU Display a box with a message and a 1-line area in which to write an obfuscated  response.
+DOCU 
+DOCU **Usage**: `a$ = DialogPasswordBox$(text$, ok$, cancel$)`
+DOCU 
+DOCU - `text$`: text to be written in the widget
+DOCU - `ok$`: text for the OK button (Default OK)
+DOCU - `cancel$`: text for the Cancel button (Default Cancel
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU print DialogPasswordBox$("Type your password (will not be displayed):")
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_passwordbox.png)
+DOCU 
+EXPORT SUB DialogPasswordBox$(text$, ok$, cancel$)
+	local dothis$, stdlib_dialog_reserved$
+	stdlib_dialog_reserved$ = stdlib_core.FindTempDir$() + "/stdlib_dialog_reserved"
+	if text$ = "" text$ = " "
+	dothis$ = "dialog "
+	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34) 
+	if cancel$ <> "" dothis$ = dothis$ + " --cancel-label " + chr$(34) + cancel$ + chr$(34) 
+	dothis$ = dothis$ + " --passwordbox " + chr$(34) + text$ + chr$(34) + " 0 0  2>" + stdlib_dialog_reserved$
+	dothis$ = stdlib_core.StripLF$(dothis$)
+	system(dothis$)
+	return stdlib_core.CatTextfile$(stdlib_dialog_reserved$)
+END SUB
+EXPORT SUB DIALOGPASSWORDBOX$(text$, ok$, cancel$)
+	return DialogPassword$(text$, ok$, cancel$)
+END SUB
+EXPORT SUB dialogpasswordbox$(text$, ok$, cancel$)
+	return DialogPassword$(text$, ok$, cancel$)
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogTailBox()
+REM =============================================
+DOCU 
+DOCU Display the last ten lines of a file and reflect changes to that file
+DOCU 
+DOCU This routine displays the last ten lines of a text file in a box and
+DOCU if lines get appended to the END of that file, it will display the 
+DOCU changes. Essentially the `dialog` equivalent of the command `tail -s`.
+DOCU 
+DOCU Can be useful if your program maintains a log file or generates other
+DOCU kinds of internal progress information.
+DOCU 
+DOCU RenkuBASIC does not have an equivalent routine for `dialog  --tailboxbg" but
+DOCU constructing one from this code should not be too hard.
+DOCU 
+DOCU **Usage**: `DialogTailBox(filename$)
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU DialogTailBox("/boot/home/Desktop/readme.md")
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_tailbox.png)
+DOCU 
+EXPORT SUB DialogTailBox(filename$)
+	system("dialog --tailbox " + chr$(34) + filename$ + chr$(34) + " 0 0")
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogTextBox()
+REM =============================================
+DOCU 
+DOCU Display a box with the contents of a text file
+DOCU 
+DOCU **Usage**: `DialogTextBox(filename$)`
+DOCU 
+DOCU **Example**
+DOCU 
+DOCU ```
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU DialogTextBox("/boot/home/Nextcloud/RenkuBASIC/data/RenkuBASIC/libs/stdlib_native.yab")
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_textbox.png)
+DOCU 
+EXPORT SUB DialogTextBox(filename$)
+	system("dialog --no-shadow --textbox " + chr$(34) + filename$ + chr$(34) + " 0 0")
+END SUB
+REM =============================================
+
+REM =============================================
+DOCU ## DialogYesNo()
+REM =============================================
+DOCU 
+DOCU Displays a dialog with text (normally a question) and the options
+DOCU to reply yes or no.
+DOCU 
+DOCU **Usage**: `a = DialogYesNo(text$, yes$, no$)`
+DOCU 
+DOCU - `text$`: The question
+DOCU - `yes$`: Label for Yes Button (default" "Yes")
+DOCU - `no$`: Label for No Button (default" "No")
+DOCU 
+DOCU The first CAPITAL letter of the yes$ and no$ variables will become the
+DOCU hotkeys or those buttons, so make sure they are different.
+DOCU 
+DOCU **Returns**: 1 for Yes, 0 for No
+DOCU 
+DOCU **Example**:
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_dialog: clear screen
+DOCU print DialogYesNo("Will you help me escape from captivity in the dialog factory?", "Don't think so", "Yeah, OK")
+DOCU 
+DOCU ```
+DOCU 
+DOCU ![](imgs/dialog_yesno.png)
+DOCU 
+EXPORT SUB DialogYesNo(text$, yes$, no$)
+	local dothis$
+	if text$ = "" text$ = " "
+	dothis$ = "dialog --clear && dialog "
+	if yes$ <>"" dothis$ = dothis$ + "--yes-label " + chr$(34) + yes$ + chr$(34) + " "
+	if no$ <>"" dothis$ = dothis$ + "--no-label " + chr$(34) + no$ + chr$(34) + " "
+	dothis$ = dothis$ + "--yesno " + chr$(34) + text$ + chr$(34) + " 0 0"
+	If system(dothis$) then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+REM =============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 

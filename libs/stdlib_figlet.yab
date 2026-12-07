@@ -1,0 +1,518 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # Figlet-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Display text messages in fancy fonts.**
+DOCU 
+DOCU These subroutines require the utility *figlet*. This is not part of the
+DOCU default RenkuOS installation and must be installed with the command
+DOCU `pkgman install figlet`
+DOCU or set as a dependency in your app's `.PackageInfo.`
+DOCU These routines will NOT check for the availability of *figlet*.
+DOCU 
+DOCU There are hundreds of figlet fonts available on the web. I have no
+DOCU intention of making subroutines for all of them. This library will
+DOCU only handle the fonts packaged with the RenkuOS distribution of figlet.
+DOCU 
+DOCU All the subroutines in this library use the same parameters:  
+DOCU `FigletFontName(align, width, text$)`
+DOCU 
+DOCU - align: 0 - left, 1 - centred, 2 - right
+DOCU - Width	- Width of the Terminal, 0 defaults to 80. Use `peek("screenwidth")`
+DOCU or `system$("tput cols")` if you are unsure.
+DOCU - text$	The text to print
+DOCU 
+DOCU To use this library put the following command early in your code:  
+DOCU `import stdlib_figlet`
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+REM ===============================================
+DOCU ## FigletBanner()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU ######                                     
+DOCU #     #   ##   #    # #    # ###### #####  
+DOCU #     #  #  #  ##   # ##   # #      #    # 
+DOCU ######  #    # # #  # # #  # #####  #    # 
+DOCU #     # ###### #  # # #  # # #      #####  
+DOCU #     # #    # #   ## #   ## #      #   #  
+DOCU ######  #    # #    # #    # ###### #    # 
+DOCU ```
+DOCU 
+EXPORT SUB FigletBanner(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f banner " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletBig()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  ____  _       
+DOCU |  _ \(_)      
+DOCU | |_) |_  __ _ 
+DOCU |  _ <| |/ _` |
+DOCU | |_) | | (_| |
+DOCU |____/|_|\__, |
+DOCU           __/ |
+DOCU          |___/ 
+DOCU ```
+DOCU 
+EXPORT SUB FigletBig(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f big " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletBlock()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU _|_|_|    _|                      _|        
+DOCU _|    _|  _|    _|_|      _|_|_|  _|  _|    
+DOCU _|_|_|    _|  _|    _|  _|        _|_|      
+DOCU _|    _|  _|  _|    _|  _|        _|  _|    
+DOCU _|_|_|    _|    _|_|      _|_|_|  _|    _|  
+DOCU ```
+DOCU 
+EXPORT SUB FigletBlock(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f block " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletBubble()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU   _   _   _   _   _   _  
+DOCU  / \ / \ / \ / \ / \ / \ 
+DOCU ( B | u | b | b | l | e )
+DOCU  \_/ \_/ \_/ \_/ \_/ \_/ 
+DOCU ```
+DOCU 
+EXPORT SUB FigletBubble(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f bubble " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletDigital()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU +-+-+-+-+-+-+-+
+DOCU |d|i|g|i|t|a|l|
+DOCU +-+-+-+-+-+-+-+
+DOCU ```
+DOCU 
+EXPORT SUB FigletDigital(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f digital " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletIvrit()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                                                           _   _            ___ 
+DOCU                                                          | |_(_)_ ____   _|_ _|
+DOCU                                                          | __| | '__\ \ / /| | 
+DOCU                                                          | |_| | |   \ V / | | 
+DOCU                                                           \__|_|_|    \_/ |___|
+DOCU ```
+DOCU 
+EXPORT SUB FigletIvrit(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f ivrit " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletLean()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU     _/                               
+DOCU    _/    _/_/      _/_/_/  _/_/_/    
+DOCU   _/  _/_/_/_/  _/    _/  _/    _/   
+DOCU  _/  _/        _/    _/  _/    _/    
+DOCU _/    _/_/_/    _/_/_/  _/    _/     
+DOCU ```
+DOCU 
+EXPORT SUB FigletLean(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f lean " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletMini()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU ._ _ o._ o 
+DOCU | | ||| || 
+DOCU ```
+DOCU 
+EXPORT SUB FigletMini(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f mini " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletScript()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                o          
+DOCU  ,   __   ,_        _ _|_ 
+DOCU / \_/    /  |  |  |/ \_|  
+DOCU  \/ \___/   |_/|_/|__/ |_/
+DOCU                  /|       
+DOCU                  \|       
+DOCU ```
+DOCU 
+EXPORT SUB FigletScript(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f script " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletShadow()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU       |               |                
+DOCU   __| __ \   _` |  _` |  _ \\ \  \   / 
+DOCU \__ \ | | | (   | (   | (   |\ \  \ /  
+DOCU ____/_| |_|\__,_|\__,_|\___/  \_/\_/   
+DOCU ```
+DOCU 
+EXPORT SUB FigletShadow(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f shadow " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletSlant()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU          __            __ 
+DOCU    _____/ /___ _____  / /_
+DOCU   / ___/ / __ `/ __ \/ __/
+DOCU  (__  ) / /_/ / / / / /_  
+DOCU /____/_/\__,_/_/ /_/\__/  
+DOCU ```
+DOCU 
+EXPORT SUB FigletSlant(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f slant " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletSmall()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                _ _ 
+DOCU  ____ __  __ _| | |
+DOCU (_-< '  \/ _` | | |
+DOCU /__/_|_|_\__,_|_|_|
+DOCU ```
+DOCU 
+EXPORT SUB FigletSmall(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f small " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletSmallScript()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU  ,           _,  |\ |\  ,   _   ,_  o    _|_ 
+DOCU / \_/|/|/|  / |  |/ |/ / \_/   /  | | |/\_|  
+DOCU  \/  | | |_/\/|_/|_/|_/ \/ \__/   |/|/|_/ |_/
+DOCU                                      (|      
+DOCU ```
+DOCU 
+EXPORT SUB FigletSmallScript(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f smscript " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletSmallShadow()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                  | |     |              |              
+DOCU (_-<  ` \   _` | | |(_-<   \   _` |  _` |  _ \\ \  \ / 
+DOCU ___/_|_|_|\__,_|_|_|___/_| _|\__,_|\__,_|\___/ \_/\_/  
+DOCU ```
+DOCU 
+EXPORT SUB FigletSmallShadow(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f smshadow " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletSmallSlant()
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU                  ____    __          __ 
+DOCU   ___ __ _  ___ _/ / /__ / /__ ____  / /_
+DOCU  (_-</  ' \/ _ `/ / (_-</ / _ `/ _ \/ __/
+DOCU /___/_/_/_/\_,_/_/_/___/_/\_,_/_//_/\__/ 
+DOCU ```
+DOCU 
+EXPORT SUB FigletSmallSlant(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f smslant " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+
+REM ===============================================
+DOCU ## FigletStandard
+REM ===============================================
+DOCU 
+DOCU ```
+DOCU      _                  _               _ 
+DOCU  ___| |_ __ _ _ __   __| | __ _ _ __ __| |
+DOCU / __| __/ _` | '_ \ / _` |/ _` | '__/ _` |
+DOCU \__ \ || (_| | | | | (_| | (_| | | | (_| |
+DOCU |___/\__\__,_|_| |_|\__,_|\__,_|_|  \__,_|
+DOCU ```
+DOCU 
+EXPORT SUB FigletStandard(align, Width, Text$)
+	local Executable$
+	Executable$ = "figlet"
+	Executable$ = Executable$ + " -C utf8 -f standard " 
+	if align = 1 then
+		Executable$ = Executable$ + "-c " 
+	elseif align = 2 then
+		Executable$ = Executable$ + "-r "
+	else
+		Executable$ = Executable$ + "-l "
+	endif
+	if  Width < 1 Width = 80
+	Executable$ = Executable$ + "-w" + str$(width)
+	Executable$ = Executable$ + " " + chr$(34) + Text$ + chr$(34)
+	System(Executable$)
+END SUB
+REM ===============================================
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+
+

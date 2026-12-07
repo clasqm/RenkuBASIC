@@ -1,0 +1,76 @@
+REM lines marked with DOCU are used to generate markdown documentation
+REM ===============================================
+DOCU # RenkuOS-related subroutines
+REM ===============================================
+DOCU 
+DOCU **Use miscellaneous utilities from the Haiports repo.**
+DOCU 
+DOCU These subroutines utilise utiities that are not bundled with a
+DOCU default RenkuOS installation, but can be installed from the 
+DOCU repositories. You will have to ensure that your user
+DOCU has them, e.g. by setting it as a dependency in your app's `.PackageInfo`.
+DOCU 
+DOCU Please note that this varies between RenkuOS releases and routines may be moved between
+DOCU `stdlib_renkuos` and `stdlib_repo` to match this movement.
+DOCU 
+DOCU These will tend to be one-trick ponies - a utility with a wider 
+DOCU range of uses will most likely end up with a library of its own.
+DOCU 
+DOCU To use this library put the following commands early in your code:
+DOCU 
+DOCU `import stdlib_core`  
+DOCU `import stdlib_repo`
+DOCU 
+DOCU ----------------------------------------------
+DOCU 
+DOCU **Table of Contents**
+DOCU 
+DOCU {{TOC}}
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU 
+REM ===============================================
+DOCU ## Weather$()
+REM ===============================================
+DOCU 
+DOCU Get the weather at any location
+DOCU 
+DOCU Weather uses the utility `ansiweather`, which can be installed with the
+DOCU command `pkgman install ansiweather` or set as a dependency in your app's `.PackageInfo`.
+DOCU 
+DOCU You can find the original source code [here](https://github.com/fcambus/ansiweather).
+DOCU 
+DOCU **Usage**: `a$ = Weather$(location$, measure)`
+DOCU 
+DOCU - **location$**: City and country code, separated by a comma (e.g, "Pretoria,ZA"). Default is  `Rzeszów, PL`.
+DOCU - **measure**: 0 for metric (default), 1 for imperial.
+DOCU 
+DOCU **Example**: 
+DOCU 
+DOCU ```
+DOCU #!  renkubasic
+DOCU import stdlib_core: import stdlib_repo: clear screen
+DOCU print Weather$("London,UK", 1)
+DOCU print Weather$("Auckland,NZ", 0)
+DOCU print Weather$("Osaka, JP")
+DOCU ```
+DOCU 
+DOCU ![](imgs/repo_weather.png)
+DOCU 
+EXPORT SUB Weather$(location$, measure)
+	local tempval$
+	tempval$ = "ansiweather -a 0 -s 0"
+	if measure <> 0 tempval$ = tempval$ + " -u imperial"
+	if location$ <> "" tempval$ = tempval$ + " -l " + chr$(34) + location$ + chr$(34)
+	return system$(tempval$)
+END SUB
+REM ===============================================
+
+DOCU 
+DOCU ---------------------------------------------------------------
+DOCU 
+DOCU [Return to Index](index.html)
+DOCU 
