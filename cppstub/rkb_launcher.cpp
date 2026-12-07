@@ -11,11 +11,16 @@
 	so it has no entry of its own in the Deskbar and its windows are not listed
 	there. This launcher is a normal, foreground BApplication: it starts
 
-		renkubasic -- <program>
+		renkubasic <program>.yab
 
 	and lives for exactly as long as that program does. While it lives it is the
 	Deskbar entry - and the "Recent applications" entry - for the RenkuBASIC
 	application the user started.
+
+	One stub is built per program and is named after it: with AllInOne.yab next
+	to it, the stub is called AllInOne, and starting AllInOne starts AllInOne.yab.
+	The program is worked out from the stub's own file name, so no resource and
+	no compile-time setting is involved (see cppstub/Makefile).
 
 	When the program exits, the launcher quits. When the launcher is quit (from
 	its Deskbar entry, for instance), the program is asked to quit and is killed
@@ -134,6 +139,51 @@ FindInterpreter(BString& interpreter)
 	return false;
 }
 
+/* Work out which program this launcher belongs to. The stub is named after
+   the program, so AllInOne starts AllInOne.yab. The program is looked for
+   next to the launcher, which is where the unpackaged layout puts it, and
+   otherwise in the current directory. */
+static void
+DefaultProgram(BString& program)
+{
+	BString name;
+	BString directory;
+
+	app_info info;
+	if (be_app != NULL && be_app->GetAppInfo(&info) == B_OK) {
+		name = info.ref.name;
+
+		BEntry entry(&info.ref);
+		BEntry parent;
+		if (entry.GetParent(&parent) == B_OK) {
+			BPath parentPath(&parent);
+			if (parentPath.InitCheck() == B_OK)
+				directory = parentPath.Path();
+		}
+	}
+
+	if (name.IsEmpty()) {
+		program.Truncate(0);
+		return;
+	}
+
+	BString file(name);
+	file << ".yab";
+
+	if (!directory.IsEmpty()) {
+		BString beside(directory);
+		beside << "/" << file;
+
+		struct stat status;
+		if (stat(beside.String(), &status) == 0) {
+			program = beside;
+			return;
+		}
+	}
+
+	program = file;
+}
+
 /* ------------- the launcher application ---------------- */
 
 class LauncherApp : public BApplication {
@@ -190,12 +240,23 @@ LauncherApp::ReadyToRun()
 	if (fAttempted)
 		return;
 
-	// Nothing to run. Explain why, so that this does not look like a
-	// program that starts and then silently disappears.
+	// No program on the command line, which is the normal case when the
+	// stub is double-clicked: start the program the stub is named after.
+	BString program;
+	DefaultProgram(program);
+	if (!program.IsEmpty())
+		StartPayload(program.String());
+
+	if (fAttempted)
+		return;
+
+	// The stub could not be named. Explain why, so that this does not look
+	// like a program that starts and then silently disappears.
 	(new BAlert("RenkuBASIC",
-		"Usage: rkb_launcher <program.yab>\n\n"
-		"rkb_launcher starts a RenkuBASIC program and gives it a Deskbar "
-		"entry. You can also drop a RenkuBASIC program onto it.",
+		"Could not work out which RenkuBASIC program to start.\n\n"
+		"This launcher looks for a program file named after itself, for "
+		"example AllInOne.yab next to AllInOne. Start it with the program "
+		"as its argument, or drop the program onto it.",
 		"Quit"))->Go();
 
 	PostMessage(B_QUIT_REQUESTED);
@@ -249,7 +310,7 @@ LauncherApp::StartPayload(const char* program)
 	BString interpreter;
 	if (!FindInterpreter(interpreter)) {
 		BString text("Could not find the RenkuBASIC interpreter.\n\n");
-		text << "Looked for \"" << kInterpreter << "\" next to rkb_launcher, "
+		text << "Looked for \"" << kInterpreter << "\" next to the launcher, "
 			"on PATH and in the standard bin directories. Set RENKUBASIC_DIR "
 			"to the directory that holds it.";
 		(new BAlert("RenkuBASIC", text.String(), "Quit"))->Go();
@@ -268,12 +329,15 @@ LauncherApp::StartPayload(const char* program)
 		return;
 	}
 
-	// "--" ends option processing in the interpreter, so that a path
-	// containing spaces stays one argument. Note that the interpreter
-	// chops its first argument on whitespace otherwise.
+	// The interpreter chops its first argument on whitespace and treats
+	// "--" as "everything after this belongs to the program", not as the
+	// program file. So neither the bare path (it would be split) nor "--"
+	// (it would start in direct mode) can be passed as it stands: an empty
+	// first argument is skipped by that chopping, which leaves the path as
+	// the interpreter's first real argument, spaces and all.
 	char* arguments[4];
 	arguments[0] = const_cast<char*>(kInterpreter);
-	arguments[1] = const_cast<char*>("--");
+	arguments[1] = const_cast<char*>("");
 	arguments[2] = const_cast<char*>(programPath.Path());
 	arguments[3] = NULL;
 

@@ -1,16 +1,21 @@
 # RenkuBASIC --- a BASIC programming language for RenkuOS
 #
-# cppstub/Makefile --- builds rkb_launcher, the Deskbar-aware launcher for
-# RenkuBASIC programs. It is deliberately independent of the RenkuBASIC
-# CMake build.
+# cppstub/Makefile --- builds a launcher stub for one RenkuBASIC program.
+# It is deliberately independent of the RenkuBASIC CMake build.
 #
-#   make             build ./rkb_launcher
-#   make resources   embed the application signature (needs rc and xres)
-#   make clean       remove build products
+#   make AllInOne.yab   build ./AllInOne, which starts AllInOne.yab
+#   make clean          remove build products
 #
-# At run time the launcher needs renkubasic. It looks for it next to itself,
-# then on PATH, then in the standard bin directories; set RENKUBASIC_DIR to
-# point at the directory that holds it.
+# One stub is built per program, and the stub is named after the program: the
+# launcher AllInOne starts AllInOne.yab, which it looks for next to itself and
+# otherwise in the current directory. Put the stub in the same directory as
+# renkubasic, or on PATH, or set RENKUBASIC_DIR to the directory that holds
+# renkubasic.
+#
+# The stub is a plain ELF executable (application/x-vnd.Be-elfexecutable). It
+# carries no application resources, so RenkuOS gives it the default launch
+# flags, B_MULTIPLE_LAUNCH, and the Deskbar names it after the file: the entry
+# reads "AllInOne", not the interpreter's name.
 
 CXX      ?= g++
 CXXFLAGS ?= -O2 -Wall -Wextra
@@ -18,28 +23,43 @@ CXXFLAGS ?= -O2 -Wall -Wextra
 LDFLAGS  ?=
 LDLIBS   ?= -lbe
 
-TARGET   = rkb_launcher
-OBJECTS  = rkb_launcher.o
-RDEF     = rkb_launcher.rdef
-RSRC     = rkb_launcher.rsrc
+# The program to build a stub for comes from the command line: `make X.yab`
+# builds the stub X. `make clean` is the one goal that does not name a program.
+PROGRAM := $(filter-out clean,$(MAKECMDGOALS))
+BINARY  := $(basename $(PROGRAM))
 
-.PHONY: all resources clean
+OBJECT  = rkb_launcher.o
 
-all: $(TARGET)
+.PHONY: all $(PROGRAM) clean
 
-$(TARGET): $(OBJECTS)
-	$(CXX) -o $@ $(OBJECTS) $(LDFLAGS) $(LDLIBS)
+ifeq ($(PROGRAM),)
+all:
+	@echo "Usage: make <program>.yab"
+	@echo ""
+	@echo "For example:"
+	@echo "    make AllInOne.yab"
+	@echo ""
+	@echo "builds ./AllInOne, which starts renkubasic with AllInOne.yab."
+	@exit 1
+else
 
-rkb_launcher.o: rkb_launcher.cpp
+all: $(PROGRAM)
+
+# The goal is the program file, but the stub is what gets linked. The goal is
+# phony, so the stub is relinked only when its own sources change, whether or
+# not the program file is newer than the stub.
+$(PROGRAM): $(BINARY)
+	@if [ ! -f "$@" ]; then \
+		echo "note: $@ is not in this directory; the stub looks for it next to itself"; \
+	fi
+
+$(BINARY): $(OBJECT)
+	$(CXX) -o $@ $(OBJECT) $(LDFLAGS) $(LDLIBS)
+
+endif
+
+$(OBJECT): rkb_launcher.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# The signature and the launch flags have to be in the executable's
-# resources for the MIME database, the Deskbar and "Recent applications" to
-# treat the launcher as an application rather than as a plain binary. rc
-# compiles the rdef into a resource file; xres attaches it to the executable.
-resources: $(TARGET)
-	rc -o $(RSRC) $(RDEF)
-	xres -o $(TARGET) $(RSRC)
-
 clean:
-	rm -f $(OBJECTS) $(RSRC) $(TARGET)
+	rm -f $(OBJECT) $(BINARY)

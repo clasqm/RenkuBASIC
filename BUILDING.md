@@ -51,20 +51,24 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
   .yab program-file extension).
 ### Phase 4 (launcher stub) - implemented
 
-- New directory `cppstub/` holding `rkb_launcher`, a C++ program using the
+- New directory `cppstub/` holding `rkb_launcher.cpp`, a C++ program using the
   RenkuOS/Haiku API. It is built by a plain Makefile, deliberately separately
-  from the CMake build: `cd cppstub && make` builds `rkb_launcher`,
-  `make resources` compiles `rkb_launcher.rdef` (signature
-  application/x-vnd.renkubasic-launcher, B_MULTIPLE_LAUNCH) with `rc` and
-  attaches it to the executable with `xres`, and `make clean` removes both.
-  The launcher runs without `make resources` - the default app flags are
-  B_MULTIPLE_LAUNCH - but then it carries no signature in its resources.
-- `rkb_launcher <program.yab>` looks for the interpreter (RENKUBASIC_DIR, then
-  the launcher's own directory, then PATH, then the standard bin directories),
-  starts it as `renkubasic -- <program>`, and waits. The command line arrives
-  as B_ARGV_RECEIVED, which is the only path that starts an interpreter; the
-  `--` keeps a path with spaces in one piece, because the interpreter splits
-  its first argument on whitespace.
+  from the CMake build, and one stub is built per RenkuBASIC program:
+  `cd cppstub && make AllInOne.yab` builds `./AllInOne`, and `make clean`
+  removes the stub and its object file. Running `make` with no program name
+  prints that usage and fails.
+- The stub is a plain ELF executable (application/x-vnd.Be-elfexecutable). It
+  carries no application resources, so RenkuOS gives it the default launch
+  flags, B_MULTIPLE_LAUNCH. The stub knows its program from its own file name:
+  the launcher `AllInOne` starts `AllInOne.yab`, looked for next to the
+  launcher and otherwise in the current directory. A program file given on the
+  command line, or dropped on the stub, still takes precedence.
+- The stub looks for the interpreter (RENKUBASIC_DIR, then the launcher's own
+  directory, then PATH, then the standard bin directories), starts it as
+  `renkubasic <program>.yab`, and waits. It passes an empty first argument
+  followed by the program path, because the interpreter chops its first
+  argument on whitespace and treats `--` as "the rest belongs to the program"
+  rather than as the program file.
 - The launcher is a normal foreground BApplication, so it is the Deskbar entry
   (and the Recent applications entry) for the program it runs. RenkuBASIC
   itself is a background application and has no Deskbar entry of its own: the
@@ -80,11 +84,12 @@ Phases 0-4 have been implemented; phases 5-8 are still open.
 - Dropping program files on the launcher or on its Deskbar entry works through
   B_REFS_RECEIVED. A further drop is ignored while a program runs, because one
   launcher runs one program; start another launcher for another program.
-- Known limitation: the Deskbar label is the launcher's executable name,
-  because BApplication names itself after its executable file, so it reads
-  "rkb_launcher". A packaged RenkuBASIC
-  application is expected to ship its own copy or symlink of the launcher under
-  the name it wants in the Deskbar.
+- The Deskbar label is the stub's executable name, so it reads "AllInOne"
+  for the program AllInOne.yab.
+- Known limitation: all stubs register the same application signature
+  (application/x-vnd.renkubasic-launcher), so the signature cannot tell them
+  apart; they are distinguished by the executable name and by their window
+  titles.
 
 - Not done: Phase 5 (user manual), Phase 6 (source cleanup), Phase 7
   (BUILDREPORT.md), Phase 8 (continuous development).
