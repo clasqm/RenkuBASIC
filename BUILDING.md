@@ -38,8 +38,12 @@ Phases 0-5 have been implemented; phases 6-8 are still open.
   mybind(), isbound(), find_interpreter(), the -bind command line option and the
   embedded-program magic that yab appended to bound executables.
 - peek("isbound") is kept for source compatibility and always returns 0.
-- RenkuBASIC registers as application/x-vnd.renkubasic and no longer reads
-  application/x-vnd.yab-app from the program file.
+- RenkuBASIC registers the interpreter as application/x-vnd.renkubasic and
+  defaults programs to application/x-vnd.renkubasic-app. The per-program
+  signature comment (`#mimetype "..."` or `// mimetype "..."` on one of the
+  first lines) still works, because `message send` between two running
+  programs depends on it; the reader lives in NkbMain.cpp.
+  application/x-vnd.yab-app is no longer used as the default.
 
 ### Phase 3 (branding) - implemented
 

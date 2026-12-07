@@ -165,11 +165,33 @@ r = message send "application/x-vnd.myapp", "hello"
 print "result: ", r
 ```
 
-A program's signature is `application/x-vnd.renkubasic` unless its first or
-second line sets one with a comment:
+A program's signature is `application/x-vnd.renkubasic-app` unless one of its
+first lines sets one with a comment. Both comment styles work, and the word
+`mimetype` is found whatever its case:
+
+```basic
+#mimetype "application/x-vnd.Pong.yab"
+```
 
 ```basic
 // mimetype "application/x-vnd.myapp"
+```
+
+Two applications cannot share a signature, so only one program at a time can
+run with the default. Give every program a signature of its own as soon as it
+has to run next to another one: the classic Ping and Pong pair does this by
+giving `Pong.yab` the signature `application/x-vnd.Pong.yab` and sending to it
+from `Ping.yab`.
+
+```basic
+#mimetype "application/x-vnd.Pong.yab"
+window open 400, 100 to 600, 300, "Pong", "Pong"
+while (not quitting)
+	m$ = message$
+	if (instr(m$, "_Scripting")) print "got ", m$
+	if (instr(m$, "Quit")) quitting = true
+wend
+window close "Pong"
 ```
 
 ## Mouse

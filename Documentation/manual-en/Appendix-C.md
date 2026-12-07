@@ -34,9 +34,11 @@ it: run the `.yab` file directly, or through a launcher stub.
 
 ## Related removals without a keyword
 
-- RenkuBASIC registers itself as `application/x-vnd.renkubasic` and no longer
-  reads `application/x-vnd.yab-app` attributes from program files. A program
-  dropped on the interpreter is simply run.
+- RenkuBASIC registers the interpreter as `application/x-vnd.renkubasic`, so a
+  program without a `#mimetype` line now runs as
+  `application/x-vnd.renkubasic-app` instead of `application/x-vnd.yab-app`.
+  Programs that name their own signature are unaffected. A program dropped on
+  the interpreter is simply run.
 - The `YabSendString` scripting property and the `Yab*` class names of the
   shared library are kept, so existing RenkuOS scripts that drive a running
   RenkuBASIC program keep working.
