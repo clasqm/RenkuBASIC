@@ -261,11 +261,15 @@ passed, which lets one subroutine serve several call forms:
 print part$("123456789", 4)
 print part$("123456789", 3, 7)
 
-sub part$(a$, from, to)
-	if (numparams = 2) return mid$(a$, from)
-	return mid$(a$, from, to - from + 1)
+sub part$(a$, startpos, endpos)
+	if (numparams = 2) return mid$(a$, startpos)
+	return mid$(a$, startpos, endpos - startpos + 1)
 end sub
 ```
+
+`from` and `to` are reserved words (see
+[chapter 16](16-Miscellaneous.md#reserved-words)), which is why the parameters
+above are called `startpos` and `endpos`.
 
 A subroutine and an array may not share a name, because `name(...)` is
 ambiguous between a call and an element.

@@ -70,21 +70,23 @@ print "This is " + name$
 ). The second line assigns a string to the variable `name$`; the `$` marks a
 string variable, and a variable without it holds a number.
 
-You may also see RenkuBASIC complaining about application signatures.
+Every RenkuBASIC program is a RenkuOS application, so it has a MIME signature:
+`application/x-vnd.renkubasic-app`, unless the program names its own in a
+comment near the top of the file.
 
-`Signature in rsrc doesn't match constructor arg.
-(application/x-vnd.renkubasic-app, application/x-vnd.renkubasic)`
-
-This is a non-fatal error, in other words, it will not  stop your program from
-running. but if it annoys you, you can get rid of it by putting a special line
-in the first few lines of the program.
-
-```
-#mimetype "application/x-vnd.renkubasic"
+```basic
+#mimetype "application/x-vnd.Pong.yab"
 print "Hello, world!"
 name$ = "RenkuBASIC"
 print "This is " + name$
 ```
+
+Other programs use the signature to send this one a message (see `message send`
+in [chapter 10](10-Windows.md#message-send)). Two applications cannot share a
+signature, so a program that has to run beside another one needs a signature of
+its own. The interpreter carries no signature resource, so it never warns about
+a mismatch.
+
 ## Direct mode
 
 Started without a file name, RenkuBASIC reads a program from the keyboard and
@@ -103,7 +105,7 @@ editor for anything you want to keep.
 
 |Option            |Meaning                                                                           |
 |---|---|
-|`\-help`         |short help, including the two help options below (`\-help-usage`, `\-help-license`)|
+|`\-help`         |short help; `\-help-usage` and `\-help-license` print the usage and the licence|
 |`\-version`      |print the version and exit                                                        |
 |`\-execute COMMANDS`|run the commands given as one string, e.g. `renkubasic -execute "print 2+2"`      |
 |`\-check`        |compile only and report possible compatibility problems                           |
@@ -113,8 +115,9 @@ editor for anything you want to keep.
 |`\-enter`        |wait for Return after the program has finished                                    |
 |`\--`            |everything after this belongs to the program, not to the interpreter              |
 
-Options may be abbreviated as long as the abbreviation is unambiguous, so `\-e`
-means `\-execute`.
+Options may be shortened. A short form selects the first option in the
+interpreter's own list that it fits, so `\-e` means `\-enter`, not `\-execute`;
+write `\-ex` or `\-execute` for the latter.
 
 ## Program structure
 
@@ -155,13 +158,18 @@ figure out how else to use the restore command.**
 
 ### Comments
 
-Five forms of comment exist:
+Four forms of comment exist:
 
-- `rem` at the start of a statement comments out the rest of the line.
-- So do # and '
-- `//` does the same, and is the only one to use in the middle of a line.
-- `doc` or `docu` marks a line as embedded documentation instead of a comment
-  (see `doc` in [chapter 8](08-System_interactions.md)).
+- `rem` (followed by a space) comments out the rest of the line, wherever it
+  appears;
+- `//` does the same;
+- `#` does too, but only as the very first character of a line - anywhere else a
+  `#` is a file number;
+- `'` works like `#` and is also only a comment at the very first character of a
+  line.
+
+`doc` (also `docu` or `documentation`) marks a line as embedded documentation
+instead of a comment (see `doc` in [chapter 8](08-System_interactions.md)).
 
 ```basic
 rem This whole line is a comment

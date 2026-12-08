@@ -28,9 +28,11 @@ A program path given on the command line, or a file dropped on the launcher,
 takes precedence over the name rule. One launcher runs one program: a further
 drop is ignored while a program is running.
 
-The stub launcher can now be opened with the FileTypes Tracker Add-on and given
-a unique appsig and icon. Keep in mind that it can be created anywhere, but in
-order to work it needs to reside in the same directory as your yab file.
+The stub carries no resources of its own, so it is a plain ELF executable: the
+FileTypes Tracker Add-on can give it an icon, but its application signature is
+the one compiled into `rkb_launcher.cpp` (see Limitations below). It can be
+built anywhere; it finds its program next to itself or in the current
+directory.
 
 ![filetypes addon](../manual-images/d.0.png)
 
@@ -75,9 +77,9 @@ interpreter is installed somewhere unusual, set `RENKUBASIC_DIR`.
 
 ## Limitations
 
-All stubs share the application signature `application/x-vnd.renkubasic-launcher`
-, so the signature alone cannot tell two launchers apart; they are
-distinguished by their executable names and window titles. Giving each launcher
-its own signature would mean editing the stub's resource file before building
-it, which this version does not do.
+All stubs are built from the same source and use the same application signature,
+`application/x-vnd.renkubasic-launcher`, so the signature alone cannot tell two
+launchers apart; they are distinguished by their executable names. Giving each
+launcher its own signature would mean editing `kApplicationSignature` in
+`rkb_launcher.cpp` and rebuilding, which this version does not do.
 

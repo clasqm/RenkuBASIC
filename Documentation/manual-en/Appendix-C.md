@@ -1,8 +1,9 @@
 # Appendix C. Commands removed from RenkuBASIC
 
-These yab commands and options no longer exist in RenkuBASIC. Programs that use
-them must be changed; the interpreter stops with a syntax error at the first
-one it meets.
+These yab commands and options no longer exist in RenkuBASIC. A program that
+uses one of them must be changed: `bind` stops with a syntax error and `-bind`
+is an unknown option. `peek("isbound")` is the one exception - it is still
+accepted so that old programs run unchanged, and always returns 0.
 
 ## bind
 
@@ -34,11 +35,10 @@ it: run the `.yab` file directly, or through a launcher stub.
 
 ## Related removals without a keyword
 
-- RenkuBASIC registers the interpreter as `application/x-vnd.renkubasic`, so a
-  program without a `#mimetype` line now runs as
-  `application/x-vnd.renkubasic-app` instead of `application/x-vnd.yab-app`.
-  Programs that name their own signature are unaffected. A program dropped on
-  the interpreter is simply run.
+- The interpreter has no signature resource of its own, so a program without a
+  `#mimetype` line is registered as `application/x-vnd.renkubasic-app` instead
+  of yab's `application/x-vnd.yab-app`. Programs that name their own signature
+  are unaffected. A program dropped on the interpreter is simply run.
 - The `YabSendString` scripting property and the `Yab*` class names of the
   shared library are kept, so existing RenkuOS scripts that drive a running
   RenkuBASIC program keep working.

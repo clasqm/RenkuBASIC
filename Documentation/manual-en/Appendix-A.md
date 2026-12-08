@@ -108,7 +108,6 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `draw rect` - [11](11-Views.md)
 - `draw roundrect` - [11](11-Views.md)
 - `draw set` - [11](11-Views.md)
-- `draw svg` - [11](11-Views.md)
 - `draw text` - [11](11-Views.md)
 - `draw triangle` - [11](11-Views.md)
 - `dropbox` - [13](13-List-widgets.md)
@@ -126,7 +125,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `end` / `end sub` / `endif` / `end switch` - [04](04-Loops_and-conditions.md)
 - `eof()` - [06](06-File_handling.md)
 - `eor()` / `xor()` - [02](02-Numbers.md)
-- `error` - [04](04-Loops_and-conditions.md)
+- `error` - [08](08-System_interactions.md)
 - `euler` - [02](02-Numbers.md)
 - `execute()` / `execute$()` - [16](16-Miscellaneous.md)
 - `exit` - [04](04-Loops_and-conditions.md)
@@ -149,7 +148,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
   `splitview get`, `stackview get`, `tabview get`, `textcontrol get$`,
   `textedit get`, `treebox get$`, `view get`, `window get`
 - `getscreen$()` - [07](07-Console_printing.md)
-- `glob()` - [06](06-File_handling.md)
+- `glob()` - [03](03-Strings.md)
 - `gosub` - [04](04-Loops_and-conditions.md)
 - `goto` - [04](04-Loops_and-conditions.md)
 
@@ -173,14 +172,14 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## K
 
 - `keyboard` - [07](07-Console_printing.md)
-- `keyboard message$()` - [08](08-System_interactions.md)
+- `keyboard message$()` - [10](10-Windows.md)
 
 ## L
 
 - `label` - [04](04-Loops_and-conditions.md)
 - `language_available$()` - [08](08-System_interactions.md)
 - `launch` - [08](08-System_interactions.md)
-- `layout` - [10](10-Windows.md)
+- `layout` - [11](11-Views.md)
 - `left$()` - [03](03-Strings.md)
 - `len()` - [03](03-Strings.md)
 - `line input` - [07](07-Console_printing.md)
@@ -206,18 +205,17 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `menu` - [14](14-Menus.md)
 - `menu set` - [14](14-Menus.md)
 - `message` - [10](10-Windows.md)
-- `message$()` - [08](08-System_interactions.md)
+- `message$` - [10](10-Windows.md)
 - `message send` - [08](08-System_interactions.md)
 - `mid$()` - [03](03-Strings.md)
 - `min()` - [02](02-Numbers.md)
 - `mod()` - [02](02-Numbers.md)
 - `mouse` - [10](10-Windows.md)
-- `mouse message$()` - [08](08-System_interactions.md)
+- `mouse message$()` - [10](10-Windows.md)
 - `mouse set` - [10](10-Windows.md)
 
 ## N
 
-- `new` - [08](08-System_interactions.md)
 - `next` - [04](04-Loops_and-conditions.md)
 - `not` - [02](02-Numbers.md)
 - `numparams` - [04](04-Loops_and-conditions.md)
@@ -238,7 +236,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `pi` - [02](02-Numbers.md)
 - `play` - see `sound play`, `mediasound play`
 - `poke` - [08](08-System_interactions.md)
-- `polygon` / `polygon2` - see `draw polygon`
+- `polygon` - see `draw polygon`
 - `popupmenu` - [14](14-Menus.md)
 - `print` - [07](07-Console_printing.md)
 - `printer` - [15](15-Media_handling.md)
@@ -268,16 +266,15 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 - `save` - see `bitmap save`
 - `scale` - see `view scale`
-- `screen` - [08](08-System_interactions.md)
 - `screenshot` - [15](15-Media_handling.md)
-- `scrollbar` - [12](12-Widgets.md)
-- `scrollbar get` / `scrollbar set` - [12](12-Widgets.md)
+- `scrollbar` - [11](11-Views.md)
+- `scrollbar get` / `scrollbar set` - [11](11-Views.md)
 - `seek()` - [06](06-File_handling.md)
 - `select` - see `listbox select`, `dropbox select`, `columnbox select`,
   `treebox select`
 - `send` - see `message send`
 - `set` - see `attribute set`, `option set`, `menu set`, `submenu set`,
-  `subsubmenu set`, `mouse set`, `button set`, `checkbox set`,
+  `subsubmenu set`, `mouse set`, `checkbox set`,
   `radiobutton set`, `scrollbar set`, `slider set`, `spincontrol set`,
   `splitview set`, `stackview set`, `tabview set`, `text set`,
   `textcontrol set`, `textedit set`, `window set`, `loudness set`
@@ -293,7 +290,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `sound play` / `sound stop` / `sound wait` - [15](15-Media_handling.md)
 - `spincontrol` - [12](12-Widgets.md)
 - `spincontrol get` / `spincontrol set` - [12](12-Widgets.md)
-- `split()` / `split$()` - [03](03-Strings.md)
+- `split()` - [03](03-Strings.md)
 - `splitview` - [11](11-Views.md)
 - `splitview get` / `splitview set` - [11](11-Views.md)
 - `sqr()` / `sqrt()` - [02](02-Numbers.md)
@@ -301,7 +298,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `stackview get` / `stackview set` - [11](11-Views.md)
 - `static` - [04](04-Loops_and-conditions.md)
 - `statusbar` - [12](12-Widgets.md)
-- `statusbar set` / `statusbar set2` - [12](12-Widgets.md)
+- `statusbar set` - [12](12-Widgets.md)
 - `step` - [04](04-Loops_and-conditions.md)
 - `stop` - see `sound stop`, `mediasound stop`
 - `str$()` - [03](03-Strings.md)
@@ -318,8 +315,8 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `tabview add` / `tabview get` / `tabview set` - [11](11-Views.md)
 - `tan()` - [02](02-Numbers.md)
 - `tell()` - [06](06-File_handling.md)
-- `text` - [11](11-Views.md)
-- `text set` - [11](11-Views.md)
+- `text` - [12](12-Widgets.md)
+- `text set` - [12](12-Widgets.md)
 - `textcontrol` - [12](12-Widgets.md)
 - `textcontrol clear` / `textcontrol get$` / `textcontrol set` - [12](12-Widgets.md)
 - `textedit` - [12](12-Widgets.md)

@@ -161,8 +161,9 @@ errors.
 r = message send "application/x-vnd.myapp", "hello"
 print "result: ", r
 ```
-A program's signature is `application/x-vnd.renkubasic-app` unless one of its
-first lines sets one with a comment. Both comment styles work, and the word `
+A program's signature is `application/x-vnd.renkubasic-app` unless a comment
+near the top of the file (the first kilobyte) sets one. The comment must start
+with `#` as the first character of the line, or with `//`, and the word `
 mimetype` is found whatever its case:
 
 ```basic
@@ -254,7 +255,11 @@ shortcut "Main", "B", "About"
 option set "Main", "Focus", true
 if (instr(message$, "About")) alert "About this program", "Ok", "info"
 ```
-Alt-X, Alt-C, Alt-V, Alt-A, Alt-W and Alt-Q are reserved by the system and
-cannot be overridden. Prefer menu items with shortcuts where possible, because
-the user can see them.
+Alt-X, Alt-C, Alt-V and Alt-A are the system's own cut, copy, paste and select
+all shortcuts, and Alt-W and Alt-Q close the window and quit the program. Do not
+give these combinations another meaning: `shortcut` is for keys the system does
+not already use. For the standard operations, use menu items with the
+conventional shortcuts (see
+[chapter 14](14-Menus.md#shortcuts-and-localization)), because the user can see
+them.
 

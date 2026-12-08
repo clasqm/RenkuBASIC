@@ -40,12 +40,13 @@ only literal strings are.
 ```basic
 a = 1 : b = 2 : print a + b
 ```
-Three comment styles exist: `rem` and `//` anywhere on a line, and `\#` only at
-the very beginning of a line. A `\#` elsewhere is a file number or a syntax
-error.
+Four comment styles exist: `rem` and `//` anywhere on a line, and `\#` and `'`
+only as the very first character of a line. A `\#` elsewhere is a file number or
+a syntax error, and a `'` elsewhere makes the line a syntax error.
 
 ```basic
 # a whole-line comment
+' and a second one
 rem another one
 print "code" // and a trailing comment
 ```

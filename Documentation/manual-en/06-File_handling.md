@@ -32,12 +32,13 @@ close #2
 | with `b`, e.g. `"rb"` | binary mode instead of text mode |
 
 `open` can also be used as a function. It then returns the file number, or 0
-if the file could not be opened, so it works in a condition. `peek("error")`
-tells you what went wrong:
+if the file could not be opened, so it works in a condition. `peek$("error")`
+tells you what went wrong, and the codes are listed in
+[chapter 8](08-System_interactions.md#open-and-seek-errors):
 
 ```basic
 f = open("missing.txt", "r")
-if (f = 0) print "could not open: ", peek("error")
+if (f = 0) print "could not open: ", peek$("error")
 ```
 
 If you leave the number out, `open()` picks one and returns it:
