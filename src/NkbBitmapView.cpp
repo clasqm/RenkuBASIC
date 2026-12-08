@@ -17,6 +17,9 @@ YabBitmapView::YabBitmapView(BRect frame, const char *name, uint32 resizingMode,
 	bmp->Lock();
 	myView->SetHighColor(255,255,255,255);
 	myView->FillRect(myView->Bounds());
+	// Put the drawing colour back to the BView default. Canvas drawing uses
+	// B_SOLID_HIGH, so a high colour left at white would draw white on white.
+	myView->SetHighColor(0,0,0,255);
 	myView->Sync();
 	bmp->Unlock();
 	SetDrawingMode(B_OP_COPY);

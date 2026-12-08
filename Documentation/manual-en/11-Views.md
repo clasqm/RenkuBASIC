@@ -87,8 +87,9 @@ A boxview is removed with `view remove`.
 
 `canvas x1, y1 to x2, y2, id$, parent$` is a view that draws into a bitmap, so
 it never flickers and needs no `draw flush`. It has a fixed size, cannot be
-resized, and starts white. `draw flush` cannot clear a canvas: the drawing
-goes straight into the bitmap, so there is no queue to clear.
+resized, and starts white, with black as the default drawing colour. `draw
+flush` cannot clear a canvas: the drawing goes straight into the bitmap, so
+there is no queue to clear.
 
 ```basic
 window open 100, 100 to 300, 300, "Main", "Main"
