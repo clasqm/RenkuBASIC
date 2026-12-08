@@ -78,10 +78,14 @@ Phases 0-5 have been implemented; phases 6-8 are still open.
   itself is a background application and has no Deskbar entry of its own: the
   CMake build now applies `NKB.rdef` to `renkubasic` with `rc` and `xres`
   after linking, and that file carries app_flags 5 (B_MULTIPLE_LAUNCH 0x1 |
-  B_BACKGROUND_APP 0x4). The step is optional and never fatal: with
-  -DRENKUBASIC_APPLY_RDEF=OFF it is skipped, if `rc` or `xres` is missing CMake
-  says so at configure time, and if `rc` rejects the rdef or `xres` cannot
-  write it the build still succeeds and the step only prints a warning.
+  B_BACKGROUND_APP 0x4). It deliberately has no app_signature resource: the
+  interpreter's signature comes from the program (Phase 2), so a fixed one in
+  the binary would only make BApplication print "Signature in rsrc doesn't
+  match constructor arg." on every start. The step is optional and never
+  fatal: with -DRENKUBASIC_APPLY_RDEF=OFF it is skipped; if `rc` or `xres` is
+  missing, CMake says so at configure time; and if `rc` rejects the rdef or
+  `xres` cannot write it, the build still succeeds and the step only prints a
+  warning.
 - Either side takes the other down. When the interpreter exits, the launcher
   quits; when the launcher is quit, the interpreter is sent B_QUIT_REQUESTED
   and is killed after a 1.5 second grace period.

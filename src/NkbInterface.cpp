@@ -9078,21 +9078,25 @@ int YabInterface::ThreadGet(const char* option, const char* appname)
 //Correction of Subpixel by Stephan Aßmus on BeGeistert 2018
 void YabInterface::Bitmap(double w, double h, const char* id)
 {
-	char *t;
 	BBitmap *b = new BBitmap(BRect(0,0,w-1,h-1), B_RGBA32, true);
 	BView *bview = new BView(BRect(0,0,w-1,h-1), id, B_FOLLOW_NONE, 0);
 
 	//bview->SetDrawingMode(B_OP_ALPHA);
 		//bview->SetViewColor(255,255,255,255);
 	b->AddChild(bview);
-	
-	memset(b->Bits(), 0, b->BitsLength());
-//	t = (char*)b->Bits();
-//	for(int i=0; i<w*h*4; i = i + 4)
-//	{
-//		t[i] = t[i+1] = t[i+2] = 255;
-//		t[i+3] = 0;
-//	}
+
+	// A new bitmap is transparent white, as the documentation says: every
+	// pixel is white with its alpha byte cleared. B_RGBA32 stores the bytes
+	// as blue, green, red, alpha.
+	unsigned char* bits = (unsigned char*)b->Bits();
+	int32 pixels = b->BitsLength() / 4;
+	for (int32 i = 0; i < pixels; i++)
+	{
+		bits[i * 4] = 255;
+		bits[i * 4 + 1] = 255;
+		bits[i * 4 + 2] = 255;
+		bits[i * 4 + 3] = 0;
+	}
 	yabbitmaps->AddItem(b);
 }
 

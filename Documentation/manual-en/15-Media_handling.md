@@ -7,7 +7,8 @@ show it in a view with `draw bitmap`.
 
 ### bitmap
 
-`bitmap width, height, id$` creates a bitmap of that size, filled with white.
+`bitmap width, height, id$` creates a bitmap of that size, filled with
+transparent white.
 
 ```basic
 bitmap 100, 100, "Tile"

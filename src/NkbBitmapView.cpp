@@ -12,8 +12,15 @@ YabBitmapView::YabBitmapView(BRect frame, const char *name, uint32 resizingMode,
 	bmp = new BBitmap(BRect(0,0, frame.Width(), frame.Height()), B_RGBA32, true);
 	BView *myView = new BView(BRect(0,0, frame.Width(), frame.Height()), "canvas", B_FOLLOW_NONE, 0);
 	bmp->AddChild(myView);
+	// A canvas starts white. The bitmap is never painted by the app server,
+	// so fill it through its offscreen view once, before anything is drawn.
+	bmp->Lock();
+	myView->SetHighColor(255,255,255,255);
+	myView->FillRect(myView->Bounds());
+	myView->Sync();
+	bmp->Unlock();
 	SetDrawingMode(B_OP_COPY);
-	SetViewColor(0,0,0,255);
+	SetViewColor(255,255,255,255);
 	mouseMovedInfo = 1;
 	mouseStateInfo = -1;
 	prevMouseStateInfo = 0;

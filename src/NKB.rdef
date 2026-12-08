@@ -21,7 +21,10 @@ resource vector_icon {
 };
 
 
-resource app_signature "application/x-vnd.renkubasic";
+/* No app_signature resource on purpose: the interpreter takes its signature
+ * from the program it runs (see src/NkbMain.cpp), so a fixed signature in
+ * the binary would only make BApplication print "Signature in rsrc doesn't
+ * match constructor arg." on every start. */
 
 resource app_version {
 	major  = 1,
