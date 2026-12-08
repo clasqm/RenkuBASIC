@@ -17,22 +17,22 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `arraysize()` - [05](05-Arrays.md)
 - `asc()` - [03](03-Strings.md)
 - `asin()` - [02](02-Numbers.md)
-- `at` - [02](02-Numbers.md), [07](07-Console_printing.md)
+- `at` - [07](07-Console_printing.md)
 - `atan()` - [02](02-Numbers.md)
-- `attribute clear` - [06](06-File_handling.md)
-- `attribute get` / `attribute get$` - [06](06-File_handling.md)
-- `attribute set` - [06](06-File_handling.md)
+- `attribute clear` - [08](08-System_interactions.md)
+- `attribute get` / `attribute get$` - [08](08-System_interactions.md)
+- `attribute set` - [08](08-System_interactions.md)
 - `availablelanguage$()` - [08](08-System_interactions.md)
 
 ## B
 
-- `bdir_size$()` - [06](06-File_handling.md)
+- `bdir_size$()` - [08](08-System_interactions.md)
 - `beep` / `bell` - [15](15-Media_handling.md)
-- `bfile_copy$()` - [06](06-File_handling.md)
-- `bfile_delete$()` - [06](06-File_handling.md)
-- `bfile_dir_exists$()` - [06](06-File_handling.md)
-- `bfile_link$()` - [06](06-File_handling.md)
-- `bfile_size$()` - [06](06-File_handling.md)
+- `bfile_copy$()` - [08](08-System_interactions.md)
+- `bfile_delete$()` - [08](08-System_interactions.md)
+- `bfile_dir_exists$()` - [08](08-System_interactions.md)
+- `bfile_link$()` - [08](08-System_interactions.md)
+- `bfile_size$()` - [08](08-System_interactions.md)
 - `bin$()` - [02](02-Numbers.md)
 - `bitmap` - [15](15-Media_handling.md)
 - `bitmap color` - [15](15-Media_handling.md)
@@ -63,7 +63,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `clear screen` - [07](07-Console_printing.md)
 - `clipboard copy` / `clipboard paste$` - [08](08-System_interactions.md)
 - `close` - [06](06-File_handling.md)
-- `color` / `colour` - [07](07-Console_printing.md), [11](11-Views.md)
+- `color` / `colour` - [07](07-Console_printing.md)
 - `colorcontrol` - [12](12-Widgets.md)
 - `colorcontrol get` / `colorcontrol set` - [12](12-Widgets.md)
 - `columnbox` - [13](13-List-widgets.md)
@@ -128,13 +128,13 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `error` - [08](08-System_interactions.md)
 - `euler` - [02](02-Numbers.md)
 - `execute()` / `execute$()` - [16](16-Miscellaneous.md)
-- `exit` - [04](04-Loops_and-conditions.md)
+- `exit` - [08](08-System_interactions.md)
 - `exp()` - [02](02-Numbers.md)
 - `export` - [04](04-Loops_and-conditions.md)
 
 ## F
 
-- `false` - [01](01-Introduction.md)
+- `false` - [04](04-Loops_and-conditions.md)
 - `fi` - [04](04-Loops_and-conditions.md)
 - `filepanel` - [09](09-Alerts_and_filepanels.md)
 - `floor()` - [02](02-Numbers.md)
@@ -171,7 +171,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 ## K
 
-- `keyboard` - [07](07-Console_printing.md)
+- `keyboard` - [10](10-Windows.md)
 - `keyboard message$()` - [10](10-Windows.md)
 
 ## L
@@ -191,7 +191,8 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `listbox remove` - [13](13-List-widgets.md)
 - `listbox select` - [13](13-List-widgets.md)
 - `listbox sort` - [13](13-List-widgets.md)
-- `local` / `localize` / `localize stop` - [08](08-System_interactions.md)
+- `local` - [04](04-Loops_and-conditions.md)
+- `localize` / `localize stop` - [08](08-System_interactions.md)
 - `log()` - [02](02-Numbers.md)
 - `loop` - [04](04-Loops_and-conditions.md)
 - `loudness set` - [15](15-Media_handling.md)
@@ -206,7 +207,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `menu set` - [14](14-Menus.md)
 - `message` - [10](10-Windows.md)
 - `message$` - [10](10-Windows.md)
-- `message send` - [08](08-System_interactions.md)
+- `message send` - [10](10-Windows.md)
 - `mid$()` - [03](03-Strings.md)
 - `min()` - [02](02-Numbers.md)
 - `mod()` - [02](02-Numbers.md)
@@ -223,7 +224,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## O
 
 - `on gosub` / `on goto` - [04](04-Loops_and-conditions.md)
-- `on interrupt` - [08](08-System_interactions.md)
+- `on interrupt` - [04](04-Loops_and-conditions.md)
 - `open` - [06](06-File_handling.md)
 - `option color` / `option set` - [12](12-Widgets.md)
 - `or` - [02](02-Numbers.md)
@@ -231,7 +232,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## P
 
 - `pause` - [08](08-System_interactions.md)
-- `pcworkspaces` - [08](08-System_interactions.md)
+- `pcworkspaces` - [10](10-Windows.md)
 - `peek()` / `peek$()` - [08](08-System_interactions.md)
 - `pi` - [02](02-Numbers.md)
 - `play` - see `sound play`, `mediasound play`
@@ -341,7 +342,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `treebox select` - [13](13-List-widgets.md)
 - `treebox sort` - [13](13-List-widgets.md)
 - `trim$()` - [03](03-Strings.md)
-- `true` - [01](01-Introduction.md)
+- `true` - [04](04-Loops_and-conditions.md)
 
 ## U
 

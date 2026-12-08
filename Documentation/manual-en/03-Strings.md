@@ -213,7 +213,7 @@ both ends of a string.
 a$ = "  Hello  "
 print "[" + trim$(a$) + "]", "[" + ltrim$(a$) + "]", "[" + rtrim$(a$) + "]"
 ```
-### \### chomp$()
+### chomp$()
 
 `chomp$(s$)` removes one trailing newline, if there is one. This is useful for
 the output of `system$()`, which ends in a newline (see 
