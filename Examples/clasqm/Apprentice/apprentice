@@ -1,0 +1,11 @@
+#!/bin/sh
+exitmsg="ExitusProgrammus"
+headermsg="Graphics wizard's apprentice"
+opts="AddBorderToImage AddRaisedBorderToImage AutoOrientImage CharcoalSketchImage DespeckleImage EnhanceImage FlipImage FlopImage NegateImage NormalizeImage PolaroidImage RotateImage30 RotateImage45 RotateImage90 TrimImage"
+response=$(hdialog --modal  --radio "$headermsg" $opts $exitmsg)
+if  [ $response != $exitmsg ] ; then
+	$($response)
+	apprentice
+else 
+	exit 0
+fi

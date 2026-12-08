@@ -1,0 +1,162 @@
+#!/bin/env renkubasic
+rem (c) Michel Clasquin-Johnson, 2026, WTFPL
+
+//Global Variables
+Xstart=100
+Ystart = 100
+ButtonDepth = 26
+ButtonWidth = 113
+DIM Buttonlabels$(9)
+dothis$ = ""
+executable$ = "yab "
+boundname$=""
+// set DEBUG = 1 to print out all messages on the console
+DEBUG = 0
+
+OpenWindow()
+DrawButtons()
+
+// Main Message Loop
+dim msg$(1)
+while(not leavingLoop)
+	nCommands = token(message$, msg$(), "|")
+	for everyCommand = 1 to nCommands
+		if(DEBUG and msg$(everyCommand)<>"") print msg$(everyCommand)
+		switch(msg$(everyCommand))
+			case "_QuitRequested"
+			case "MainWindow:_QuitRequested"
+				leavingLoop = true
+				break
+			case "button1" //select file
+				thefile$=filepanel "load-file", "Load a .yab or .bas file", "/boot/home"
+				tooltip "button1", thefile$ + " has been selected"
+				ButtonONOff(1)
+				break
+			case "button2" //Pe
+				system("/boot/system/apps/Pe/lpe '" + thefile$ + "' &")
+				break
+			case "button3" //Koder
+				system("/boot/system/apps/Koder '" + thefile$ + "' &")
+				break
+			case "button4" //Genio
+				system("/boot/system/apps/Genio '" + thefile$ + "' &")
+				break
+			case "button5" //Geany
+				system("/boot/system/apps/Geany '" + thefile$ + "' &")
+				break
+			case "button6" //run
+				system(executable$ + "'" + thefile$ + "' &" )
+				break
+			case "button7" //run in terminal
+				system("Terminal " + executable$ + "'" + thefile$ + "' &" )
+				break
+			case "button8" //bind
+				GetBoundName()
+				if FileExists(boundname$) system("rm -f '" + boundname$ + "'")
+				system(executable$ + "-bind '" + boundname$ + "' '" + thefile$ + "' &" )
+				system("chmod +x '" + boundname$ + "'")
+				break
+			default
+				break
+		end switch
+	next everyCommand
+wend
+CloseWindow()
+exit 0
+
+sub GetBoundName()
+	local boundary
+	boundname$ = thefile$
+	boundname$ = system$("basename -s \".yab\" '" +  boundname$ + "'")
+	if instr(boundname$, ".") boundname$ = system$("basename -s \".YAB\" '" +  boundname$ + "'")
+	if instr(boundname$, ".") boundname$ = system$("basename -s \".bas\" '" +  boundname$ + "'")
+	if instr(boundname$, ".") boundname$ = system$("basename -s \".BAS\" '" +  boundname$ + "'")
+	if instr(boundname$, ".") then
+		while(instr(boundname$, "."))
+			boundary = instr(boundname$, ".") - 1
+			boundname$ = left$(boundname$, boundary)
+		wend
+	endif
+	boundname$ = trim$(boundname$)
+	boundname$ = "/boot/home/Desktop/" + boundname$
+end sub
+
+sub DrawButtons()
+	local buttonx, buttony
+	buttonx = 0: buttony= 0
+	for f = 1 to 8
+		read Buttonlabel$
+		Buttonlabels$(f) = Buttonlabel$
+		BUTTON buttonx,buttony TO buttonx + ButtonWidth,buttony + ButtonDepth, "button"+str$(f), Buttonlabel$, "MainWindow"
+		buttony = buttony + ButtonDepth
+	next f
+	ButtonONOff(0)
+end sub
+
+sub ButtonONOff(toggle)
+	for f = 2 to 8
+		option set "button" + str$(f), "enabled", toggle
+	next f
+	if FileExists("/boot/system/apps/Pe/Pe") = 0 then
+		option set "button2", "enabled", 0
+		tooltip "button3", "Install Pe to enable"
+	endif
+	if FileExists("/boot/system/apps/Koder") = 0 then
+		option set "button3", "enabled", 0
+		tooltip "button3", "Install Koder to enable"
+	endif
+	if FileExists("/boot/system/apps/Genio") = 0 then
+		option set "button4", "enabled", 0
+		tooltip "button4", "Install Genio to enable"
+	endif
+	if FileExists("/boot/system/apps/Geany") = 0 then
+		option set "button5", "enabled", 0
+		tooltip "button5", "Install Geany to enable"
+	endif
+end sub
+
+// Setup the main window here
+sub OpenWindow()
+	window open Xstart,Ystart to Xstart + ButtonWidth,Ystart + 8 * ButtonDepth, "MainWindow", " Yab Mini-IDE  "
+	Window set "MainWindow", "Look", "Floating"
+	window set "MainWindow", "flags", "Not-resizable"
+	window set "MainWindow", "flags", "Not-zoomable"
+	window set "MainWindow", "flags", "accept-first-click"
+	layout "none", "MainWindow"
+	return
+end sub
+
+// Close down the main window
+sub CloseWindow()
+	window close "MainWindow"
+	return
+end sub
+
+REM ===============================================
+REM ## FileExists()
+REM ===============================================
+REM
+REM Test for existence of a file.
+ REM **Usage**: FileExists(File$)
+REM Returns: 1 for yes, 0 for no
+  SUB FileExists(File$)
+	local TestExistence$
+	TestExistence$ = "if [ -e " + File$ + " ] ; then echo exists; else echo huh; fi"
+	TestExistence$ = system$(TestExistence$ )
+	If instr(TestExistence$,"exists") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+
+label defaultconfig
+data "Select a file"
+data "Open in Pe"
+data "Open in Koder"
+data "Open in Genio"
+data "Open in Geany"
+data "Run graphically"
+data "Run in Terminal"
+data "Bind to Desktop"
+

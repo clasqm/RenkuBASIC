@@ -1,0 +1,18 @@
+Hello HAIKU USER !!!
+
+unzip yabworksbin64 when you want in your hdd
+
+open a terminal under haiku64
+
+cd yabworksbin64
+
+cd bin
+
+launch an app from bin dir ie square with ...
+
+ie
+./square
+
+./<name of the app>
+
+Enjoy

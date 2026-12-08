@@ -1,0 +1,8 @@
+summary	"A little tool to sort you menu entries. "
+description	"You can plan your complete menu and then activate during 
+the activate button. If you deactivate the menu, you get back the 
+original Haiku menu. On this way you lost no data."
+packager         "Lelldorin"
+vendor             "BeSly Software Solutions"
+licenses   "Artistic"
+copyrights "1915-2021 Lelldorin"

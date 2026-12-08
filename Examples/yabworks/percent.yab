@@ -1,0 +1,21 @@
+#! renkubasic
+
+doc Application to calculate percent
+doc
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 29/ 04 / 2021
+doc License => cardware
+
+PRINT "CALCULUS OF % "
+PRINT "WRITE TOTAL AMOUNT ... "
+INPUT TOTAL
+
+PRINT "WRITE PERCENT ... "
+INPUT PERC
+
+PART = PERC / 100 * TOTAL
+
+PRINT "PERCENT ", PERC, " / 100  ON A TOTAL OF ", TOTAL , " = ", PART
+
+ 

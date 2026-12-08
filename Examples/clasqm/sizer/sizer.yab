@@ -1,0 +1,159 @@
+#! /bin/yab
+
+Hmax=peek("Desktopwidth")
+Vmax=peek("DesktopHeight")
+offset = 75
+x1 = 50:x2 = 500
+y1 = 50:y2 = 400
+h1 = int(Hmax / 2) - 50: h2 = h1 + 100
+oldh1 = h1
+v1 = int(Vmax / 2) - 50: v2 = v1 + 100
+oldv1=v1
+k$ = "": oldk$=""
+changes = 0
+helptext$=""
+
+Window open	h1, v1 to h2, v2, "Sizerwindow", ""
+window set "Sizerwindow", "Look", "No-Border"
+window set "Sizerwindow", "Feel", "Floating-All"
+draw set "BGColor", 255,50,50, "Sizerwindow"
+
+Window open x1,y1 to x2, y2, "Mainwindow", "Sizer"
+window set "Mainwindow", "Flags", "not-zoomable"
+window set "Mainwindow", "Flags", "not-minimizable"
+window set "Mainwindow", "Flags", "not-resizable"
+window set "Mainwindow", "Flags", "accept-first-click"
+view 1,1 to x2-x1, y2 - x1, "Mainview", "Mainwindow"
+option set "Mainview", "Focus", 1
+view 0,0 to offset, offset, "Resultsview", "Mainview"
+draw set "BGColor", 0,0,0, "Resultsview"
+draw set "HighColor", 255,255,255, "Resultsview"
+
+SLIDER offset + 15,5 TO (view get "Mainview", "Width") -10 ,10, "Hslider", "H Pos", 1, Hmax, "triangle, horizontal","Mainview"
+slider label "Hslider", "1", str$(Hmax)
+slider set "Hslider", "Both", 50
+slider set "Hslider", h1
+
+SLIDER 5, offset + 10 TO 10,(view get "Mainview", "height") -10 , "Vslider", "V Pos", 1, Vmax, "triangle, vertical","Mainview"
+slider label "Vslider", "1", str$(Vmax)
+slider set "Vslider", "Both", 25
+slider set "Vslider", v1
+
+SLIDER offset + 15,65 TO (view get "Mainview", "Width") -10 ,95, "Xslider", "H Dim", 54, int(Hmax/2), "triangle, horizontal","Mainview"
+slider label "Xslider", "54", str$(int(Hmax/2))
+slider set "Xslider", "Both", 25
+slider set "Xslider", h2-h1
+
+SLIDER offset-30, offset + 10 TO offset - 30 ,(view get "Mainview", "height") -10 , "Yslider", "V Dim", 13, int(Vmax/2), "triangle, vertical","Mainview"
+slider label "Yslider", "13", str$(int(Vmax/2))
+slider set "Yslider", "Both", 15
+slider set "Yslider", v2-v1
+
+Textedit offset * 1.2, offset * 1.8 to (view get "Mainview", "width") -10, (view get "Mainview", "height") -10,  "Help", 1, "Mainview"
+textedit set "Help", "editable", false
+while(helptext$ <> "end_of_data")
+	read helptext$
+	if helptext$ <> "end_of_data" textedit add "Help", helptext$
+wend
+DrawResults()
+
+/////////////Main Loop////////////////
+while (LeavingLoop = 0)
+	changes = 0
+	msg$ = message$
+//	if msg$ <> "" print msg$
+	if msg$ ="Mainwindow:_QuitRequested|" LeavingLoop = 1
+	h1 = slider get "Hslider"
+	v1 = slider get "Vslider"
+	if h1 <> oldh1 OR v1 <> oldv1 then
+		changes = 1
+		Window set "Sizerwindow", "MoveTo", h1, v1
+		oldh1 = h1: oldv1 = v1
+	endif
+	if slider get "Xslider" <> window get "Sizerwindow", "width" then
+		changes = 1
+		window set "Sizerwindow", "ResizeTo", (window get "Sizerwindow", "x-origin") + slider get "Xslider", (window get "Sizerwindow", "y-origin") + slider get "Yslider"
+	elseif slider get "Yslider" <> window get "Sizerwindow", "Height" then
+		changes = 1
+		window set "Sizerwindow", "ResizeTo", (window get "Sizerwindow", "x-origin") + slider get "Xslider", (window get "Sizerwindow", "y-origin") + slider get "Yslider"
+	endif
+	wait 0.05
+	k$ = keyboard message$("Mainview")
+	while (k$ <> oldk$)
+	switch k$
+		case "up"
+			slider set "Vslider", (slider get "Vslider") - 1
+			break
+		case "down"
+			slider set "Vslider", (slider get "Vslider") + 1
+			break
+		case "left"
+			slider set "Hslider", (slider get "Hslider") - 1
+			break
+		case "right"
+			slider set "Hslider", (slider get "Hslider") + 1
+			break
+		case "pageup"
+			slider set "Yslider", (slider get "Yslider") - 1
+			break
+		case "pagedown"
+			slider set "Yslider", (slider get "Yslider") + 1
+			break
+		case "home"
+			slider set "Xslider", (slider get "Xslider") - 1
+			break
+		case "end"
+			slider set "Xslider", (slider get "Xslider") + 1
+			break
+		case "R"
+		case "r"
+			slider set "Hslider", int(Hmax / 2)
+			slider set "Vslider", int(Vmax / 2)
+			slider set "Xslider", 100
+			slider set "Yslider", 100
+			changes = 1
+			break
+		case "Q"
+		case "q"
+			LeavingLoop = 1
+			break
+		default
+			changes = 0
+	end switch
+		oldk$= k$
+	wend
+	if changes = 1 DrawResults()
+wend
+window close "Mainwindow" 
+window close "Sizerwindow"
+exit
+
+sub DrawResults()
+	local x, y, xw, yh
+	wait 0.05 //need these waitstates so that window can redraw before we try to read it again.
+	draw flush "Resultsview"
+	x = window get "Sizerwindow", "position-x"
+	y = window get "Sizerwindow", "position-y"
+	xw = window get "Sizerwindow", "width"
+	yh = window get "Sizerwindow", "height"
+	draw text 10,12, str$(xw) + " x " + str$(yh), "Resultsview"
+	draw text 10,29, "x: " + str$(x), "Resultsview"
+	draw text 10,46, "y: " + str$(y), "Resultsview"
+	window set "Mainwindow", "Title", "Sizer: " + str$(xw) + " x " + str$(yh)
+	changes = 0
+end sub
+
+REM help
+data "Sizer 0.1\n"
+data "======\n"
+data "A little app to show the dimensions of a screen element\n"
+data "(c) Michel Clasquin-Johnson 2024, WTFPL\n"
+data "\n"
+data "Usage:\n"
+data "   Move and resize the red rectangle until it precisely covers the screen element you are investigating. Use the sliders for large movments. Resizing is always on the right and bottom edges.\n"
+data "   For pixel-precise positioning, use the cursor keys. For precise resizing, use PageUp, PageDown, Home and End (laptop users: try fn + cursor keys). You can then read off the values in the black square and in the title bar.\n"
+data "   The smallest screen element that can be measured by this app is 54 x 13. Seems like a weird number, I know, but that is as small as yab can shrink a window. The maximum size is a quarter of your screen.\n"
+data "   Finally, pressing the R key will reset the app to its original state (for example, if you've moved the red rectangle off the screen), and you can press Q to quit.\n"
+data "   Programmed while I was supposed to be relaxing on vacation. Don't tell my family.\n"
+data "end_of_data"
+

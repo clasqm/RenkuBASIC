@@ -1,0 +1,20 @@
+#! renkubasic
+doc Application to calculate volume
+doc of a cylinder
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 04 / 05 / 2021
+doc License => cardware
+
+PIGR = 3.14159
+
+PRINT "CALCULATION  OF THE VOLUME OF A CYLINDER ... "
+PRINT "INSERT THE RADIUS OF THE BASE "
+INPUT RADIUS
+
+PRINT "INSERT THE HEIGHT "
+INPUT HEIGHT
+
+VOLUME = PIGR * RADIUS * RADIUS * HEIGHT
+
+PRINT "VOLUME = ", VOLUME

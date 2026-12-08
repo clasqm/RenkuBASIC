@@ -1,0 +1,609 @@
+#!/boot/system/bin/yab
+REM Requires yab v 1.7
+REM Start of Creating 2017-07-29"
+REM Build Date: 
+REM Copyright by Christian Albrecht, BeSly Software Solutions
+REM Developer: Christian Albrecht
+
+Version$="0.8.2"
+BuildDate$="2018-06-23"
+Developer$="Christian Albrecht (Lelldorin)"
+
+ProgramName$="Mass Picture Converter"
+ProgramID$="MPC"
+
+//Program directory
+//if (peek("isbound")) then
+//	ProgramFolder$ = peek$("directory")
+//else
+//	ProgramFolder$ = system$("pwd")
+//	ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+//fi
+
+//if(IfExists("/boot/home/config/settings/.besly")) then
+//else
+//	Output$=System$("mkdir /boot/home/config/settings/.besly")
+//endif
+
+//Global Variables
+screenWidth = peek("desktopwidth")
+screenHeight = peek("desktopheight")
+
+ScreenSizeWidth=800
+ScreenSizeHeight=600
+
+ColumnBox$="CB_List"
+
+WINDOW OPEN screenWidth/2-400,screenHeight/2-250 TO screenWidth/2+400,screenHeight/2+250, ProgramID$, ProgramName$
+	WINDOW SET ProgramID$, "Flags", "Not-Zoomable, Not-Minimizable, Not-H-Resizable, Not-V-Resizable, Not-Resizable"
+		VIEW DROPZONE ProgramID$
+		DRAW SET "BGColor",205,205,205, ProgramID$
+			
+	//Menu
+	VIEW 0,0 TO 600,20, "VI_Menu", ProgramID$	
+	MENU "App", "About", "A", "VI_Menu"
+	MENU "App", "--", "", "VI_Menu"
+	MENU "App", "Quit", "Q", "VI_Menu"
+	MENU "List", "Clear", "C", "VI_Menu"	
+		MENU SET  "List", "Clear", "Disable","VI_Menu"
+	MENU "List", "Remove", "X", "VI_Menu"	
+		MENU SET  "List", "Remove", "Disable","VI_Menu"
+	MENU "Functions", "Deselect", "D", "VI_Menu"	
+		MENU SET  "Functions", "Deselect", "Disable","VI_Menu"
+		
+	VIEW 601,0 TO 800,20, "VI_Info", ProgramID$	
+	
+	VIEW 0,21 TO 500,500, "VI_List", ProgramID$
+		COLUMNBOX 5,5 TO 500,470, ColumnBox$, 3, "", "VI_List"
+			COLUMNBOX COLUMN ColumnBox$, "Name", 1, 300, 300, 300, "align-left"
+			COLUMNBOX COLUMN ColumnBox$, "Path", 2, 500, 500, 500, "align-left"
+	
+	VIEW 500,21 TO 800,500, "VI_Operators", ProgramID$	
+		BUTTON 10,5 TO 290,35, "BT_AutoGamma", "Auto gamma", "VI_Operators"
+			option set "BT_AutoGamma", "enabled", false		
+		BUTTON 10,45 TO 290,75, "BT_AutoLevel", "Auto level", "VI_Operators"
+			option set "BT_AutoLevel", "enabled", false	
+		
+		BUTTON 10,85 TO 290,115, "BT_Flip", "Flip horizontal", "VI_Operators"
+			option set "BT_Flip", "enabled", false	
+		BUTTON 10,125 TO 290,155, "BT_Flop", "Flip vertical", "VI_Operators"
+			option set "BT_Flop", "enabled", false
+		BUTTON 10,165 TO 290,195, "BT_Grayscale", "Grayscale", "VI_Operators"
+			option set "BT_Grayscale", "enabled", false	
+		
+		BUTTON 10,205 TO 150,235, "BT_Format", "Image format", "VI_Operators"
+			option set "BT_Format", "enabled", false	
+			DROPBOX 160,205 TO 290,235, "DB_Format", "", "VI_Operators"
+					option set "DB_Format", "enabled", false	
+					DROPBOX ADD "DB_Format", "bmp"
+					DROPBOX ADD "DB_Format", "gif"
+					DROPBOX ADD "DB_Format", "jpg"
+					DROPBOX ADD "DB_Format", "pdf"
+					DROPBOX ADD "DB_Format", "png"
+					DROPBOX ADD "DB_Format", "tif"
+			
+		BUTTON 10,245 TO 290,275, "BT_Magnify", "Magnify", "VI_Operators"
+			option set "BT_Magnify", "enabled", false	
+			
+		BUTTON 10,285 TO 150,315, "BT_Resize", "Resize", "VI_Operators"
+			option set "BT_Resize", "enabled", false	
+			DROPBOX 160,285 TO 290,315, "DB_Resize", "", "VI_Operators"
+					option set "DB_Resize", "enabled", false	
+					DROPBOX ADD "DB_Resize", "320 x 256"
+					DROPBOX ADD "DB_Resize", "640 x 480"
+					DROPBOX ADD "DB_Resize", "800 x 600"
+					DROPBOX ADD "DB_Resize", "1024 x 768"
+					DROPBOX ADD "DB_Resize", "1152 x 864"
+					DROPBOX ADD "DB_Resize", "1280 x 800"
+					DROPBOX ADD "DB_Resize", "1280 x 960"
+					DROPBOX ADD "DB_Resize", "1280 x 1024"
+					DROPBOX ADD "DB_Resize", "1600 x 1200"
+					DROPBOX ADD "DB_Resize", "1920 x 1200"
+					DROPBOX ADD "DB_Resize", "2048 x 1536"
+			
+		BUTTON 10,325 TO 150,355, "BT_Rotate", "Rotate", "VI_Operators"
+			option set "BT_Rotate", "enabled", false	
+			SLIDER 160,325 TO 290,355, "SL_Rotate", "", 0, 360, "VI_Operators"
+				SLIDER LABEL "SL_Rotate", "0", "360"
+					option set "SL_Rotate", "enabled", false
+	
+		BUTTON 10,365 TO 290,395, "BT_Negate", "Negate", "VI_Operators"
+			option set "BT_Negate", "enabled", false
+		
+		BUTTON 10,405 TO 290,435, "BT_Normalize", "Normalize", "VI_Operators"
+			option set "BT_Normalize", "enabled", false
+			
+		BUTTON 10,445 TO 290,475, "BT_Animate", "Gif Animation", "VI_Operators"
+			option set "BT_Animate", "enabled", false
+	
+		TOOLTIP "VI_Operators", "Drop a image or folder here to add to the list"
+	
+	
+//Main Loop
+dim part$(1)
+inloop = true
+while(inloop)
+	//General Messages
+	msg$ = message$
+
+	if (split(msg$, part$(), ":|") > 2) then
+		PartOne$=part$(1)
+		PartTwo$ = part$(2)
+		PartThree$ = part$(3)
+	fi
+	if (split(msg$, part$(), ":|") > 3) then
+		PartFour$ = part$(4)
+	fi
+	if (split(msg$, part$(), ":|") > 4) then
+		PartFife$ = part$(5)
+	fi
+	if (msg$ <> "") print msg$
+	
+	switch msg$
+	
+	//cases
+	//Quit
+	case "VI_Menu:App:Quit|"
+	case ProgramID$+":_QuitRequested|"
+		WINDOW CLOSE ProgramID$
+		break
+		
+	case "VI_Menu:App:About|"
+		ALERT "Mass Picture Converter\n\nVersion: "+Version$+" - "+BuildDate$+"\nDeveloper: "+Developer$+"\n\nA little program to convert a list of images. To do this the program use ImagaMagick.\n\nFunction:\n\n- Drop a image or a folder on the dropzone.\n- Choose a convert option.\n- Select the output folder.\n\nYour original images does not destroyed.", "Ok", "info"
+		break
+		
+	case "VI_Menu:List:Clear|"
+		COLUMNBOX CLEAR ColumnBox$
+		disableall()
+		break
+	
+	case "VI_Menu:List:Remove|"
+		COLUMNBOX REMOVE ColumnBox$, CBLineSelect
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		if(CB_entires=0)then
+			MENU SET  "List", "Clear", "Disable","VI_Menu"
+			MENU SET  "List", "Remove", "Disable","VI_Menu"
+			disableall()
+		endif
+		break
+		
+	case "CB_List:_Select:"+PartThree$+"|"
+		CBLineSelect=val(PartThree$)
+		MENU SET  "List", "Remove", "Enable","VI_Menu"
+		break		
+		
+	case "CB_List:_Invoke:"+PartThree$+"|"
+		OpenImagePath$ = COLUMNBOX GET$ ColumnBox$, 2, val(PartThree$)
+		OpenImageFile$ = COLUMNBOX GET$ ColumnBox$, 1, val(PartThree$)
+		LAUNCH( OpenImagePath$+"/"+OpenImageFile$)
+		break
+	
+	//Droped file
+	case  ProgramID$+":_Dropped:"+PartThree$+"|"
+		Info$="Loading image..."
+		Info()
+		FilePathFile$=PartThree$
+		FilePath$=""
+		if(IfSymbolicLink("\""+FilePathFile$+"\""))then
+			ALERT "Symbolic links are not supported!", "understand", "stop"
+		else
+			if(IfDirectory("\""+FilePathFile$+"\"")) then
+				dim FilePath$(1)
+					n = split(FilePathFile$, FilePath$(), "/")
+					for i = 1 to n
+						if(i=1)then
+							FilePath$=FilePath$
+						else
+							FilePath$=FilePath$+"/"+FilePath$(i)
+						endif
+					next i
+					ReadoutFolder()
+					AddToColumnbox()
+			else	
+				AddToColumnbox()
+			endif
+			CB_entires= COLUMNBOX COUNT ColumnBox$		
+			if(CB_entires=0)then
+			else
+				enable()
+			endif
+		endif	
+		Info$="Ready"
+		Info()	
+		enable()
+		MENU SET  "List", "Clear", "Enable","VI_Menu"
+		break
+		
+	//Go operators
+	
+	case "BT_Animate|"			//Gif animation
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			ItemString$=trim$(ItemString$)+" "+ItemPath$+"/"+Item$
+		next operate
+		Output$=System$("convert -loop 0 "+ItemString$+" "+OutputFolder$+"/Animation.gif")
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+	
+	case "BT_AutoGamma|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -auto-gamma "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+		
+	case "BT_AutoLevel|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -auto-level "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+	
+	case "BT_Flip|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -flip "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+		
+	case "BT_Flop|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -flop "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break	
+		
+	 case "DB_Format:"+PartTwo$+"|"
+	 	disablespecial()
+		Format$=PartTwo$
+		option set "BT_Format", "enabled", true
+		break
+		
+	case "BT_Format|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			filelengh=len(Item$)
+			suffix4$=right$(Item$,4)
+			suffix5$=right$(Item$,5)
+
+			if(left$(suffix4$,1)=".")then
+				ItemOut$=left$(Item$,filelengh-4)
+			elseif(left$(suffix5$,1)=".")then
+				ItemOut$=left$(Item$,filelengh-5)
+			else
+				ItemOut$=Item$
+			endif			
+			Output$=System$("convert "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+ItemOut$+"."+Format$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break	
+	
+	case "BT_Grayscale|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -colorspace gray  "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break	
+	
+	case "BT_Magnify|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -magnify  "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break	
+	
+	case "BT_Resize|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -resize "+Resize$+" "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate	
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+	
+	case "DB_Resize:"+PartTwo$+"|"
+		disablespecial()
+		Resize$=PartTwo$
+		option set "BT_Resize", "enabled", true
+		break
+		
+	
+	case "BT_Rotate|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -rotate "+Rotate$+" "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate	
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+		
+	//Slider Rotate
+	case "SL_Rotate:"+PartTwo$+"|"
+		disablespecial()
+		SLIDER LABEL "SL_Rotate", PartTwo$, "360"
+		Rotate$=PartTwo$
+		option set "BT_Rotate", "enabled", true	
+		break
+	
+	case "BT_Negate|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -negate "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+		
+	case "BT_Normalize|"
+		disableall()
+		CB_entires= COLUMNBOX COUNT ColumnBox$
+		OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home"
+		Info$="Working in progress..."
+		Info()
+		for operate = 1 to CB_entires
+			Item$ = COLUMNBOX GET$ ColumnBox$, 1, operate
+			ItemPath$ = COLUMNBOX GET$ ColumnBox$, 2, operate
+			Output$=System$("convert -normalize "+ItemPath$+"/"+Item$+" "+"\""+OutputFolder$+"/"+Item$+"\"")
+		next operate
+		LAUNCH OutputFolder$
+		Info$="Ready"
+		Info()
+		enable()
+		break
+		
+	case "VI_Menu:Functions:Deselect|"
+		MENU SET  "Fuctions", "Deselect", "Disable","VI_Menu"
+		enable()
+		break
+		
+	
+		
+	
+	default:
+
+	end switch
+
+	if(window count<1) inloop = false
+
+	sleep 0.1
+wend
+
+
+//Check if a file or folder already exisits
+sub IfExists(filename$)
+     return not system("test -e "+filename$)
+end sub
+
+sub IfDirectory(filename$)
+	return not system("test -d "+filename$)
+end sub
+
+sub IfFile(filename$)
+	return not system("test -f "+filename$)
+end sub
+
+sub IfSymbolicLink(filename$)
+	return not system("test -L "+filename$)
+end sub
+
+sub ReadoutFolder()	
+	local ai
+	local ax
+	ax=0
+	ai=0
+	ReadFiles$=system$("ls -G -1 "+FilePath$)
+	dim SplitDir$(1)
+		ax = split(ReadFiles$, SplitDir$(), "\n")
+		for ai = 1 to ax
+			if(IfDirectory("\""+SplitDir$(ai)+"\"")) then
+			elseif(IfSymbolicLink("\""+SplitDir$(ai)+"\""))then	
+			elseif(trim$(SplitDir$(ai))="")
+			else
+				FilePathFile$=SplitDir$(ai)		
+				AddToColumnbox()
+			endif
+		next ai		
+end sub
+
+sub AddToColumnbox()
+	local n
+	local i
+	i=0
+	dim FilePath$(1)
+		n = split(FilePathFile$, FilePath$(), "/")
+		for i = 1 to n-1
+			if(i=1)then
+				FilePath$=FilePath$
+			else
+				FilePath$=FilePath$+"/"+FilePath$(i)
+			endif
+		next i
+		FileTypeInfo$=(System$("catattr -d BEOS:TYPE "+FilePath$+"/"+FilePath$(n)))
+		FileTypeInfo$=trim$(FileTypeInfo$)
+		if(IfDirectory(FilePathFile$)) then
+		elseif(IfSymbolicLink(FilePath$+"/"+FilePath$(n)))then	
+		else
+			if(left$(FileTypeInfo$, 5)="image")then
+				CB_entires= COLUMNBOX COUNT ColumnBox$	
+				COLUMNBOX ADD ColumnBox$, 1, CB_entires+1, 20, FilePath$(n)
+				COLUMNBOX ADD ColumnBox$, 2, CB_entires+1, 20, FilePath$
+			endif
+		endif
+end sub
+
+sub enable()
+	option set "BT_AutoGamma", "enabled", true
+	option set "BT_AutoLevel", "enabled", true
+	option set "BT_Animate", "enabled", true
+	option set "BT_Flip", "enabled", true
+	option set "BT_Flop", "enabled", true
+	option set "DB_Format", "enabled", true
+	option set "BT_Grayscale", "enabled", true
+	option set "BT_Magnify", "enabled", true
+	option set "DB_Resize", "enabled", true
+	option set "SL_Rotate", "enabled", true
+	option set "BT_Negate", "enabled", true
+	option set "BT_Normalize", "enabled", true
+	option set "BT_Format", "enabled", false
+	option set "BT_Resize", "enabled", false
+	option set "BT_Rotate", "enabled", false
+end sub
+
+sub disableall()
+	option set "BT_AutoGamma", "enabled", false
+	option set "BT_AutoLevel", "enabled", false
+	option set "BT_Animate", "enabled", false
+	option set "BT_Flip", "enabled", false
+	option set "BT_Flop", "enabled", false
+	option set "BT_Format", "enabled", false
+	option set "DB_Format", "enabled", false
+	option set "BT_Grayscale", "enabled", false
+	option set "BT_Magnify", "enabled", false
+	option set "BT_Resize", "enabled", false
+	option set "DB_Resize", "enabled", false
+	option set "BT_Rotate", "enabled", false
+	option set "SL_Rotate", "enabled", false
+	option set "BT_Negate", "enabled", false
+	option set "BT_Normalize", "enabled", false
+end sub
+
+sub disablespecial()
+	option set "BT_AutoGamma", "enabled", false
+	option set "BT_AutoLevel", "enabled", false
+	option set "BT_Flip", "enabled", false
+	option set "BT_Flop", "enabled", false
+	option set "BT_Format", "enabled", false
+	if(PartOne$="DB_Format")then
+		MENU SET  "Functions", "Deselect", "Enable","VI_Menu"
+	else
+		option set "DB_Format", "enabled", false
+	endif
+	option set "BT_Grayscale", "enabled", false
+	option set "BT_Magnify", "enabled", false
+	option set "BT_Resize", "enabled", false
+	if(PartOne$="DB_Resize")then
+		MENU SET  "Functions", "Deselect", "Enable","VI_Menu"
+	else
+		option set "DB_Resize", "enabled", false
+	endif
+	option set "BT_Rotate", "enabled", false
+	if(PartOne$="SL_Rotate")then
+		MENU SET  "Functions", "Deselect", "Enable","VI_Menu"
+	else
+		option set "SL_Rotate", "enabled", false
+	endif
+	option set "BT_Negate", "enabled", false
+	option set "BT_Normalize", "enabled", false
+end sub
+
+sub Info()
+	DRAW FLUSH "VI_Info"
+	if(Info$="Ready")then
+		DRAW SET "BGColor", 166, 250, 1, "VI_Info"
+	else
+		DRAW SET "BGColor", 249, 149, 149, "VI_Info"
+	endif	
+	DRAW TEXT 7,15, Info$, "VI_Info"
+end sub

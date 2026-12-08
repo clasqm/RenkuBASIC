@@ -1,0 +1,25 @@
+#! renkubasic
+
+doc Application to calculate a parabola
+doc
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 28/ 04 / 2021
+doc License => cardware
+
+PRINT "CALCOLUS OF A PARABOLA "
+PRINT " Y = A * X ^ 2 "
+PRINT
+
+PRINT " WRITE A = "
+INPUT A
+
+PRINT "WRITE X = "
+INPUT X
+
+Y = A * X * X
+
+PRINT " Y = ", Y
+
+
+

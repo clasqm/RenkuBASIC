@@ -1,0 +1,746 @@
+#!/boot/system/bin/yab
+REM Requires yab v 1.7
+REM Start of Creating 2020-08-07
+REM Copyright by Christian Albrecht, BeSly Software Solutions
+REM Developer: Christian Albrecht
+
+//Program directory
+if (peek("isbound")) then
+	ProgramFolder$ = peek$("directory")
+else
+	ProgramFolder$ = system$("pwd")
+	ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+fi
+
+if(IfExists("/boot/home/config/settings/.besly")) then
+else
+	Output$=System$("mkdir /boot/home/.besly")
+endif
+
+if(IfExists("/boot/home/.besly/ghostscriptGUI")) then
+else
+	Output$=System$("mkdir /boot/home/.besly/ghostscriptGUI")
+endif
+
+if(IfExists("/boot/home/.besly/ghostscriptGUI/temp")) then
+else
+	Output$=System$("mkdir /boot/home/.besly/ghostscriptGUI/temp")
+endif
+
+if(IfExists("/boot/home/config/settings/.besly/GSGui")) then
+	if(IfExists("/boot/home/config/settings/.besly/GSGui/settings.cfg")) then
+	else
+		writefile = open("/boot/home/config/settings/.besly/GSGui/settings.cfg", "a")
+			Output$=System$("addattr -t string ExportFolder /boot/home /boot/home/config/settings/.besly/GSGui/settings.cfg")
+		close(writefile)
+	endif	
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly/GSGui")
+	writefile = open("/boot/home/config/settings/.besly/GSGui/settings.cfg", "a")
+		Output$=System$("addattr -t string ExportFolder /boot/home /boot/home/config/settings/.besly/GSGui/settings.cfg")
+	close(writefile)
+endif
+
+OutputFolder$ ="/boot/home/Desktop"
+
+Version$="0.5"
+BuildDate$="2020-09-04"
+Developer$="Christian Albrecht (Lelldorin)"
+
+screenWidth = peek("desktopwidth")
+screenHeight = peek("desktopheight")
+
+ProgramName$="GhostScript GUI"
+ProgramID$="GSGUI"
+
+WINDOW OPEN screenWidth/2-300,screenHeight/2-350 to screenWidth/2+300,screenHeight/2+350, ProgramID$, ProgramName$
+	WindowWidth = WINDOW GET ProgramID$, "Width"
+	WindowHeight = WINDOW GET ProgramID$, "Height"
+	WINDOW SET ProgramID$, "Flags", "Not-Zoomable, Not-Minimizable, Not-H-Resizable, Not-V-Resizable, Not-Resizable"
+	//LAYOUT "Top, Left, Right, Bottom", ProgramID$
+	
+	MENU "App", "About", "a", ProgramID$
+	MENU "App", "--", "", ProgramID$
+	MENU "App", "Settings", "", ProgramID$
+	MENU "App", "--", "", ProgramID$
+	MENU "App", "Quit", "q", ProgramID$
+	MENU "Help", "Documentation", "", ProgramID$
+	
+	STACKVIEW 0,0 TO 600,700, "SV:Main", 3, ProgramID$
+	 	//STACK MAIN 1
+		BOXVIEW 5,30 TO 210,330, "BV:Files", "Original files", 2, "SV:Main1"
+		VIEW 2,2 TO 196,275, "VI:Files", "BV:Files"
+			//DRAW SET "BGColor", 152,152,152, "VI:Files"
+			VIEW DROPZONE "VI:Files"
+			VIEW 1,1 TO 193,97, "VI:Dropzone", "VI:Files"
+					VIEW DROPZONE "VI:Dropzone"
+					draw set "highcolor", 255,255,255, "VI:Dropzone"
+					draw set "lowcolor", 0,0,0, "VI:Dropzone"
+					//pattern$="000085042085042085042085"
+					pattern$="00033101010101010101010101"
+						draw set 0, pattern$
+						draw rect 0,0 to 205,95, "VI:Dropzone"
+						draw set 0, "lowsolid"
+					TOOLTIP "VI:Dropzone", "drop "+Chr$(34)+"file"+Chr$(34)+" or "+Chr$(34)+"folder"+Chr$(34)+" here."
+			VIEW 1,98 TO 193,273, "VI:Files2", "VI:Files"
+			COLUMNBOX 0,0 TO 192,175, "CB:Files", 3, "", "VI:Files2"
+				COLUMNBOX COLUMN "CB:Files", "", 1, 40, 40, 40, "align-center"
+				COLUMNBOX COLUMN "CB:Files", "Filename", 2, 140, 340, 140, "align-left"
+				COLUMNBOX COLUMN "CB:Files", "Path",3, 140, 140, 140, "align-center"
+				COLUMNBOX COLUMN "CB:Files", "",4, 140, 140, 140, "align-center"
+		
+		BOXVIEW 5,340 TO 210,685, "BV:Temp", "Temp files", 2, "SV:Main1"	
+			VIEW 2,2 TO 196,655, "VI:Temp", "BV:Temp"
+				COLUMNBOX 0,0 TO 194,318, "CB:Temp", 3, "", "VI:Temp"
+					COLUMNBOX COLUMN "CB:Temp", "", 1, 40, 40, 40, "align-center"
+					COLUMNBOX COLUMN "CB:Temp", "Filename", 2, 140, 340, 140, "align-left"
+					COLUMNBOX COLUMN "CB:Temp", "Path",3, 140, 140, 140, "align-center"
+					COLUMNBOX COLUMN "CB:Temp", "",4, 140, 140, 140, "align-center"
+												
+		BOXVIEW 220,30 TO 595,255, "BV:Menu", "Menu", 2, "SV:Main1"
+			VIEW 2,2 TO 366,155, "VI:Menu", "BV:Menu"
+				BUTTON 1,0 TO 364,20, "BT:Merge", "Merge PDF", "VI:Menu"
+					option set "BT:Merge", "enabled", false
+				BUTTON 1,21 TO 364,41, "BT:Split", "Split PDF", "VI:Menu"
+					option set "BT:Split", "enabled", false
+					TOOLTIP "BT:Split", "You need to select a orginal file first."
+				BUTTON 1,42 TO 364,62, "BT:Convert", "Convert PDF", "VI:Menu"
+					option set "BT:Convert", "enabled", false
+					TOOLTIP "BT:Convert", "You need to select a orginal file first."
+			//	BUTTON 1,63 TO 364,83, "BT:PS2PDF", "Convert PS to PDF", "VI:Menu"
+			//		option set "BT:PS2PDF", "enabled", false
+			//		TOOLTIP "BT:PS2PDF", "You need to select a orginal file first."
+			//	BUTTON 1,84 TO 364,104, "BT:PDF2PS", "Convert PDF to PS", "VI:Menu"
+			//		option set "BT:PDF2PS", "enabled", false
+			//		TOOLTIP "BT:PDF2PS", "You need to select a orginal file first."
+		
+		BOXVIEW 220,260 TO 595,618, "BV:Options", "Options", 2, "SV:Main1"	
+			STACKVIEW 2,2 TO 366,382, "SV:Options", 10, "BV:Options"
+			
+			//Merge (Stack2)
+			TEXTCONTROL 5,5 TO 324,25, "TC:FilenameMerge", "Filename: ", "Filename", "SV:Options2"
+				DRAW TEXT 335,25, ".pdf", "SV:Options2"
+			DROPBOX 5,45 TO 324,65, "DB:DPI", "Downsample: ", "SV:Options2"
+				DROPBOX ADD "DB:DPI", "Without specification"
+				DROPBOX ADD "DB:DPI", "--"
+				DROPBOX ADD "DB:DPI", "100"
+				DROPBOX ADD "DB:DPI", "200"
+				DROPBOX ADD "DB:DPI", "300"				
+				DPI$="Without specification"
+				DRAW TEXT 335,65, "DPI", "SV:Options2"
+			
+			//Split (Stack3)
+			TEXTCONTROL 5,5 TO 324,25, "TC:FilenameSplit", "Filename: ", "Filename", "SV:Options3"
+				DRAW TEXT 335,25, ".pdf", "SV:Options3"
+			//Slider First Page 5,45
+			VIEW 5,45 TO 360,100, "VI:StartPage", "SV:Options3"			
+			VIEW 5,105 TO 360,150, "VI:LastPage", "SV:Options3"
+			
+			TEXTCONTROL 5,5 TO 324,25, "TC:FilenameConvert", "Filename: ", "Filename", "SV:Options4"
+				DRAW TEXT 335,25, ".***", "SV:Options4"
+			DROPBOX 5,40 TO 324,60, "DB:Format", "Convert to: ", "SV:Options4"
+				DROPBOX ADD "DB:Format", "Image"
+				DROPBOX ADD "DB:Format", "Text"
+			
+			DROPBOX 5,75 TO 324,95, "DB:ImageFormat", "Image format: ", "SV:Options4"
+				DROPBOX ADD "DB:ImageFormat", "bmp"
+				DROPBOX ADD "DB:ImageFormat", "jpeg"
+				DROPBOX ADD "DB:ImageFormat", "png alpha"
+				DROPBOX ADD "DB:ImageFormat", "png gray"
+				option set "DB:ImageFormat", "enabled", false
+			
+			//Slider First Page
+			VIEW 5,105 TO 360,160, "VI:StartPageConvert", "SV:Options4"
+			VIEW 5,165 TO 360,220, "VI:LastPageConvert", "SV:Options4"
+	
+		BOXVIEW 220,628 TO 595,685, "BV:Go", "Proceed", 2, "SV:Main1" 	
+			STACKVIEW 2,2 TO 366,32, "SV:Go", 2, "BV:Go"
+				BUTTON 1,0 TO 364,30, "BT:Proceed", "Proceed", "SV:Go1"
+					option set "BT:Proceed", "enabled", false
+				STATUSBAR 1,-20 TO 364,25, "SB:Go", "", "", "SV:Go2"
+			
+		SplitPDF=0
+		//STACK MAIN 2
+		BOXVIEW 5,30 TO 595,685, "BV:Settings", "Settings", 2, "SV:Main2"
+			ExportFolder$=System$("catattr ExportFolder /boot/home/config/settings/.besly/GSGui/settings.cfg | cut -f3 -d:")
+			TEXTCONTROL 5,5 TO 475,25, "TC:ExportFolder", "Export folder: ", ExportFolder$, "BV:Settings"
+				BUTTON 480,5 TO 580,29, "BT:ExportFolder", "Select", "BV:Settings"
+				
+				BUTTON 4,600 TO 580,630, "BT:Close", "Close", "BV:Settings"
+			
+		//STACK MAIN 3
+		BOXVIEW 5,30 TO 595,685, "BV:About", "About", 2, "SV:Main3"	
+			
+			DRAW TEXT 10,30, "Ghostscript GUI", "BV:About"
+			DRAW TEXT 10,50, "Version: "+Version$, "BV:About"
+			DRAW TEXT 10,70, "Build date: "+BuildDate$, "BV:About"
+			DRAW TEXT 10,90, "Developer: "+Developer$, "BV:About"
+			DRAW TEXT 10,110, "Vendor: BeSly Software Solutions", "BV:About"
+			
+			DRAW TEXT 10,200, "This is a simple GUI for the command line tool "+Chr$(34)+"ghostscript"+Chr$(34),"BV:About"
+			BUTTON 4,600 TO 580,630, "BT:Close", "Close", "BV:About"
+		
+		
+		
+		STACKVIEW SET "SV:Options", 5
+			
+//Main Loop
+dim part$(1)
+inloop = true
+while(inloop)
+
+	msg$ = message$
+	if (split(msg$, part$(), ":|") > 2) then
+		PartOne$=part$(1)
+		PartTwo$ = part$(2)
+		PartThree$ = part$(3)
+	fi
+	if (split(msg$, part$(), ":|") > 3) then
+		PartFour$ = part$(4)
+	fi
+	if (msg$ <> "") print msg$
+	
+	switch msg$
+	
+	
+	case ProgramID$+":Help:Documentation|"
+		Launch "https://besly.de/index.php/en/misc-programs/ghostscript-gui"
+		break
+	
+	
+	//Settings
+	case ProgramID$+":App:Settings|"
+		STACKVIEW SET "SV:Main" , 2		
+		break
+	
+	case "BT:ExportFolder|"
+		ExportFolder$=System$("catattr ExportFolder /boot/home/config/settings/.besly/GSGui/settings.cfg | cut -f3 -d:")
+		SetExportFolder$ = FILEPANEL "Load-Directory", "Select export folder:", trim$(ExportFolder$), ""
+		TEXTCONTROL SET "TC:ExportFolder", SetExportFolder$ 
+		Output$=System$("addattr -t string ExportFolder "+SetExportFolder$+" /boot/home /boot/home/config/settings/.besly/GSGui/settings.cfg")
+		break
+		
+	case "BT:Close|"
+		STACKVIEW SET "SV:Main" , 1		
+		break
+	
+	//App
+	case  ProgramID$+":App:Quit|" 
+      	case  ProgramID$+":_QuitRequested|"
+		WINDOW CLOSE ProgramID$
+		break
+		
+	case  ProgramID$+":App:About|" 
+		STACKVIEW SET "SV:Main" , 3		
+		break
+		
+		
+	case "VI:Dropzone:_Dropped:"+PartFour$+"|"
+		option set "BT:Merge", "enabled", false
+		option set "BT:Split", "enabled", false
+		option set "BT:Convert", "enabled", false		
+		//option set "BT:PS2PDF", "enabled", false
+		//option set "BT:PDF2PS", "enabled", false
+		if(right$(PartFour$, 3) ="pdf")then
+			FileTypeEdit$="pdf"
+			dim GetFileName$(1)
+			files = split(PartFour$, GetFileName$(), "/")
+			i=0
+			path$=""
+			for i = 1 to files-1
+				path$=path$+GetFileName$(i)+"/"
+			next i
+			print "path:"+path$
+		
+			coutfiles = COLUMNBOX COUNT "CB:Files"
+
+			COLUMNBOX ADD "CB:Files", 1, coutfiles+1, 40, "__Path__="+PartFour$
+			COLUMNBOX ADD "CB:Files", 2, coutfiles+1, 40, trim$(GetFileName$(files))
+			COLUMNBOX ADD "CB:Files", 3, coutfiles+1, 40, trim$(path$)
+		elseif(right$(PartFour$, 2) ="ps")then
+			FileTypeEdit$="ps"
+			dim GetFileName$(1)
+			files = split(PartFour$, GetFileName$(), "/")
+			i=0
+			path$=""
+			for i = 1 to files-1
+				path$=path$+GetFileName$(i)+"/"
+			next i
+			print "path:"+path$
+		
+			coutfiles = COLUMNBOX COUNT "CB:Files"
+
+			COLUMNBOX ADD "CB:Files", 1, coutfiles+1, 40, "__Path__="+PartFour$
+			COLUMNBOX ADD "CB:Files", 2, coutfiles+1, 40, trim$(GetFileName$(files))
+			COLUMNBOX ADD "CB:Files", 3, coutfiles+1, 40, trim$(path$)
+		else
+			ALERT "Filetype not supported", "Ok", "warning"
+		endif
+		break	
+	
+	
+	case "BT:Merge|"
+		ClearTemp()
+		ProcessArea$="Merge"
+		option set "BT:Merge", "enabled", false
+		option set "BT:Split", "enabled", false
+		option set "BT:Convert", "enabled", false
+		STACKVIEW SET "SV:Options", 2
+		option set "BT:Proceed", "enabled", true
+		break
+		
+	case "DB:DPI:"+PartThree$+"|"
+		DPI$=PartThree$
+		break
+	
+		
+	//Split PDF
+	case "BT:Split|"
+		ClearTemp()
+		ProcessArea$="Split"
+		option set "BT:Merge", "enabled", false
+		option set "BT:Split", "enabled", false
+		option set "BT:Convert", "enabled", false
+		print SelectedPath$+SelectedItem$
+		pagecount$=system$("gs -dNODISPLAY  -dNOPAUSE -dBATCH "+"\""+SelectedPath$+SelectedItem$+"\""+"|grep Page|wc -l")
+		VIEW REMOVE "VI:StartPage"
+		VIEW 5,45 TO 360,100, "VI:StartPage", "SV:Options3"
+			SLIDER 0,0 TO 355,25, "SL:StartPage", "Start page: ", 1, val(pagecount$), "VI:StartPage"
+				SLIDER LABEL "SL:StartPage", "1", pagecount$
+		VIEW REMOVE "VI:LastPage"
+		VIEW 5,105 TO 360,160, "VI:LastPage", "SV:Options3"
+			SLIDER 0,0 TO 355,25, "SL:LastPage", "Last page: ", 1, val(pagecount$), "VI:LastPage"
+				SLIDER LABEL "SL:LastPage", "1", pagecount$
+					SLIDER SET "SL:LastPage", val(pagecount$)
+		FirstPageValue=1
+		LastPageValue=1
+		SplitPDF=1
+		STACKVIEW SET "SV:Options", 3
+		option set "BT:Proceed", "enabled", true
+		break
+		
+	case "CB:"+PartTwo$+":ON|"
+		if(PartTwo$="123")then
+			CHECKBOX SET "CB:123", 1
+			CHECKBOX SET "CB:135", 0
+			CHECKBOX SET "CB:246", 0
+		elseif(PartTwo$="135")then
+			CHECKBOX SET "CB:123", 0
+			CHECKBOX SET "CB:135", 1
+			CHECKBOX SET "CB:246", 0
+		elseif(PartTwo$="246")then
+			CHECKBOX SET "CB:123", 0
+			CHECKBOX SET "CB:135", 0
+			CHECKBOX SET "CB:246", 1
+		endif
+		Numbering$=PartTwo$
+		break
+	
+	case "CB:"+PartTwo$+":OFF|"
+		CHECKBOX SET "CB:123", 1
+		CHECKBOX SET "CB:135", 0
+		CHECKBOX SET "CB:246", 0
+		Numbering$="123"
+		break
+	
+	
+	//Convert
+	case "BT:Convert|"
+		ClearTemp()
+		option set "BT:Merge", "enabled", false
+		option set "BT:Split", "enabled", false
+		option set "BT:Convert", "enabled", false
+		print SelectedPath$+SelectedItem$
+		pagecount$=system$("gs -dNODISPLAY  -dNOPAUSE -dBATCH "+"\""+SelectedPath$+SelectedItem$+"\""+"|grep Page|wc -l")
+		VIEW REMOVE "VI:StartPageConvert"
+		VIEW 5,105 TO 360,160, "VI:StartPageConvert", "SV:Options4"
+			SLIDER 0,0 TO 355,25, "SL:StartPageConvert", "Start page: ", 1, val(pagecount$), "VI:StartPageConvert"
+				SLIDER LABEL "SL:StartPageConvert", "1", pagecount$
+		VIEW REMOVE "VI:LastPageConvert"
+		VIEW 5,165 TO 360,220, "VI:LastPageConvert", "SV:Options4"
+			SLIDER 0,0 TO 355,25, "SL:LastPageConvert", "Last page: ", 1, val(pagecount$), "VI:LastPageConvert"
+				SLIDER LABEL "SL:LastPageConvert", "1", pagecount$
+					SLIDER SET "SL:LastPageConvert", val(pagecount$)
+		FirstPageValue=1
+		LastPageValue=1
+		SplitPDFConv=1
+		ProcessArea$="Convert"
+		option set "BT:Merge", "enabled", false
+		option set "BT:Split", "enabled", false
+		option set "BT:Convert", "enabled", false
+		
+		STACKVIEW SET "SV:Options", 4
+		option set "BT:Proceed", "enabled", true
+		break
+	
+	case "DB:Format:"+PartThree$+"|"
+		OutputFormat$=PartThree$
+		if(OutputFormat$="Image")then
+			option set "DB:ImageFormat", "enabled", true
+		elseif(OutputFormat$="Text")then	
+		endif
+		break
+		
+	case "DB:ImageFormat:"+PartThree$+"|"
+		ImageFormat$=PartThree$
+		print OutputImageFormat$
+		break
+		
+	
+	//PDf 2 PS
+	case "BT:PDF2PS|"
+		ClearTemp()
+		option set "BT:PDF2PS", "enabled", false
+		DRAW FLUSH "SV:Options5"
+		DRAW TEXT 50,160, "No options available, just press on proceed to run!", "SV:Options5"
+		ProcessArea$="PDF2PS"
+		option set "BT:Proceed", "enabled", true
+		STACKVIEW SET "SV:Options", 5
+		break
+	
+	//PS 2 PDF
+	case "BT:PS2PDF|"
+		ClearTemp()
+		option set "BT:PS2PDF", "enabled", false
+		DRAW FLUSH "SV:Options6"
+		DRAW TEXT 50,160, "No options available, just press on proceed to run!", "SV:Options6"
+		ProcessArea$="PS2PDF"
+		option set "BT:Proceed", "enabled", true
+		STACKVIEW SET "SV:Options", 6
+		break
+			
+	
+	case "BT:Proceed|"	
+		STACKVIEW SET "SV:Go", 2
+		option set "BT:Merge", "enabled", false
+		option set "BT:Split", "enabled", false
+		option set "BT:Convert", "enabled", false
+		if(ProcessArea$="Merge")then
+			option set "TC:FilenameMerge", "enabled", false
+			option set "DB:DPI", "enabled", false
+			OutputFilename$=TEXTCONTROL GET$ "TC:FilenameMerge"
+			ClearTemp()
+			FilesList$=""
+			coutfiles = COLUMNBOX COUNT "CB:Files"
+			i=0
+			process=100/coutfiles
+			status=process
+			for i = 1 to coutfiles
+				STATUSBAR SET "SB:Go", "", "", status
+				status=status+process
+				GetItem$ = COLUMNBOX GET$ "CB:Files", 2, i
+				GetPath$ = COLUMNBOX GET$ "CB:Files", 3, i
+				FilesList$=FilesList$+" "+trim$(GetPath$)+trim$(GetItem$)		
+			next i
+			if(DPI$="Without specification")then
+				print "in without DPI"
+				output$=system$("gs -dNOPAUSE  -sDEVICE=pdfwrite -sOUTPUTFILE=\"/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+".pdf\" -dBATCH "+FilesList$)
+			else
+				output$=system$("gs -dNOPAUSE -dDownsampleColorImages=true -dColorImageResolution="+DPI$+" -dDownsampleGrayImages=true -dGrayImageResolution="+DPI$+" -dDownsampleMonoImages=true -dMonoImageResolution="+DPI$+" -sDEVICE=pdfwrite -sOUTPUTFILE=\"/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+".pdf\" -dBATCH "+FilesList$)
+			endif	
+			STATUSBAR SET "SB:Go", "", "", status
+			status=status+process
+			ReadOutTemp()
+			option set "BT:Merge", "enabled", true
+			option set "TC:FilenameMerge", "enabled", true
+			option set "DB:DPI", "enabled", true
+		elseif(ProcessArea$="Split")then
+			SplitPDF=0
+			option set "TC:FilenameSplit", "enabled", false
+			option set "SL:StartPage", "enabled", false
+			option set "SL:LastPage", "enabled", false
+			OutputFilename$=TEXTCONTROL GET$ "TC:FilenameSplit"
+			ClearTemp()
+			if(val(pagecount$)<10)then
+				output$=system$("gs -dNOPAUSE -dBATCH -sOutputFile=\"/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%d.pdf\" -sDEVICE=pdfwrite -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" "+SelectedPath$+SelectedItem$)
+			elseif(val(pagecount$)<100)then
+				output$=system$("gs -dNOPAUSE -dBATCH -sOutputFile=\"/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%02d.pdf\" -sDEVICE=pdfwrite -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" "+SelectedPath$+SelectedItem$)
+			elseif(val(pagecount$)<1000)then
+				output$=system$("gs -dNOPAUSE -dBATCH -sOutputFile=\"/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%03d.pdf\" -sDEVICE=pdfwrite -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" "+SelectedPath$+SelectedItem$)
+			elseif(val(pagecount$)<10000)then
+				output$=system$("gs -dNOPAUSE -dBATCH -sOutputFile=\"/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%04d.pdf\" -sDEVICE=pdfwrite -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" "+SelectedPath$+SelectedItem$)
+			endif
+			
+			
+			ReadOutTemp()
+			option set "BT:Merge", "enabled", true
+			option set "TC:FilenameSplit", "enabled", true
+			option set "SL:StartPage", "enabled", true
+			option set "SL:LastPage", "enabled", true
+		elseif(ProcessArea$="Convert")then
+			SplitPDFConv=0
+			ClearTemp()
+			OutputFilename$=TEXTCONTROL GET$ "TC:FilenameConvert"
+			//print OutputFormat$
+			//print OutputFolder$+"/"+OutputFilename$
+			if(OutputFormat$="Text")then
+				OutputFolder$ = FILEPANEL "Load-Directory", "Select output folder:", "/boot/home/Desktop", ""
+				output$=system$("gs -sDEVICE=txtwrite -sOutputFile="+OutputFolder$+"/"+OutputFilename$+".txt -dNOPAUSE -dBATCH "+SelectedPath$+SelectedItem$)
+				LAUNCH OutputFolder$
+			elseif(OutputFormat$="Image")then
+				print "in image"
+				if(OutputImageFormat$="bmp")then
+					if(val(pagecount$)<10)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=bmp16m -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%d.bmp "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<100)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=bmp16m -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%02d.bmp "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<1000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=bmp16m -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%03d.bmp "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<10000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=bmp16m -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%04d.bmp "+SelectedPath$+SelectedItem$)
+					endif	
+				elseif(OutputImageFormat$="png alpha")then
+					print "in alpha"
+					if(val(pagecount$)<10)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%d.png "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<100)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%02d.png "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<1000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%03d.png "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<10000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%04d.png "+SelectedPath$+SelectedItem$)
+					endif				
+				elseif(OutputImageFormat$="png gray")then
+					print "in gray"
+					if(val(pagecount$)<10)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pnggray -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%d.png "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<100)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pnggray -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%02d.png "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<1000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pnggray -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%03d.png "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<10000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pnggray -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%04d.png "+SelectedPath$+SelectedItem$)
+					endif	
+				elseif(OutputImageFormat$="jpeg")then
+					print "in gray"
+					if(val(pagecount$)<10)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -r144 -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%d.jpg "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<100)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -r144 -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%02d.jpg "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<1000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -r144 -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%03d.jpg "+SelectedPath$+SelectedItem$)
+					elseif(val(pagecount$)<10000)then
+						output$=system$("gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=jpeg -r144 -dFirstPage="+str$(FirstPage)+" -dLastPage="+str$(LastPage)+" -sOutputFile=/boot/home/.besly/ghostscriptGUI/temp/"+OutputFilename$+"%04d.jpg "+SelectedPath$+SelectedItem$)
+					endif
+				endif
+				ReadOutTemp()
+			else
+			endif
+		elseif(ProcessArea$="PDF2PS")then
+			preselectitem=len(SelectedItem$)
+			PreSelectedItem$=left$(SelectedItem$, preselectitem-4)
+			OutputFileGet$ = FILEPANEL "Save-File", "Select output folder:", "/boot/home/Desktop", PreSelectedItem$+".ps"
+			output$=system$("gs -dNOPAUSE -dBATCH -sDEVICE=ps2write -sOutputFile="+OutputFileGet$+" "+SelectedPath$+SelectedItem$)	
+			dim PathDeth$(1)
+				n = split(OutputFileGet$, PathDeth$(), "/")
+				i=0
+				OutputFolder$=""
+				for i = 1 to n-1
+					OutputFolder$=OutputFolder$+PathDeth$(i)+"/"
+				next i
+				
+				
+			LAUNCH OutputFolder$
+		elseif(ProcessArea$="PS2PDF")then
+			preselectitem=len(SelectedItem$)
+			PreSelectedItem$=left$(SelectedItem$, preselectitem-3)
+			OutputFileGet$ = FILEPANEL "Save-File", "Select output folder:", "/boot/home/Desktop", PreSelectedItem$+".pdf"
+			output$=system$("gs -dNOPAUSE -dBATCH -sOutputFile="+OutputFileGet$+"  -sDEVICE=pdfwrite "+SelectedPath$+SelectedItem$)
+			dim PathDeth$(1)
+				n = split(OutputFileGet$, PathDeth$(), "/")
+				i=0
+				OutputFolder$=""
+				for i = 1 to n-1
+					OutputFolder$=OutputFolder$+PathDeth$(i)+"/"
+				next i
+				
+				
+			LAUNCH OutputFolder$	
+		endif
+		STACKVIEW SET "SV:Go", 1
+		break
+	
+	//Select file
+	case "CB:Files:_Select:"+PartFour$+"|"
+		SelectedItem$ = COLUMNBOX GET$ "CB:Files", 2, val(PartFour$)
+		SelectedPath$ = COLUMNBOX GET$ "CB:Files", 3, val(PartFour$)
+		if(right$(SelectedItem$, 3) ="pdf")then
+			FileTypeEdit$="pdf"
+			option set "BT:Merge", "enabled", true
+			option set "BT:Split", "enabled", true
+			option set "BT:Convert", "enabled", true
+			//option set "BT:PS2PDF", "enabled", false
+			//option set "BT:PDF2PS", "enabled", true
+			wait 0.2
+			Selected$ = POPUPMENU 100,100, "Open|Remove|Remove All", "VI:Files2"
+		elseif(right$(SelectedItem$, 2) ="ps")then
+			FileTypeEdit$="ps"
+			option set "BT:Merge", "enabled", false
+			option set "BT:Split", "enabled", false
+			option set "BT:Convert", "enabled", false
+			//option set "BT:PS2PDF", "enabled", true
+			//option set "BT:PDF2PS", "enabled", false
+			wait 0.2
+			Selected$ = POPUPMENU 100,100, "Open|Remove|Remove All", "VI:Files2"
+		endif
+		if(Selected$="Open")then
+			GetReadyItem$ = COLUMNBOX GET$ "CB:Files", 2, val(PartFour$)
+			GetReadyPath$ = COLUMNBOX GET$ "CB:Files", 3, val(PartFour$)
+			Launch GetReadyPath$+"/"+GetReadyItem$
+		elseif(Selected$="Remove")then
+			COLUMNBOX REMOVE  "CB:Files", val(PartFour$)
+		elseif(Selected$="Remove All")then
+			COLUMNBOX CLEAR "CB:Files"
+		endif
+		break
+	
+	case "CB:Temp:_Select:"+PartFour$+"|"
+		Selected$ = POPUPMENU 100,100, "Open|Remove|Remove All|Open|Export|Export All", "VI:Temp"
+		GetItem$ = COLUMNBOX GET$ "CB:Temp", 2, val(PartFour$)
+		GetPath$ = COLUMNBOX GET$ "CB:Temp", 3, val(PartFour$)
+		if(Selected$="Open")then
+			GetReadyItem$ = COLUMNBOX GET$ "CB:Temp", 2, val(PartFour$)
+			GetReadyPath$ = COLUMNBOX GET$ "CB:Temp", 3, val(PartFour$)
+			if(GetReadyPath$+"/"+GetReadyItem$="")then
+			else
+				Launch GetReadyPath$+"/"+GetReadyItem$
+			endif
+		elseif(Selected$="Export")then
+			ExportFolder$=System$("catattr ExportFolder /boot/home/config/settings/.besly/GSGui/settings.cfg | cut -f3 -d:")
+			//print ExportFolder$
+			CopyFile$ = FILEPANEL "Save-File", "Export "+GetItem$, trim$(ExportFolder$), GetItem$
+			Output$=System$("cp "+GetPath$+"/"+GetItem$+" "+CopyFile$)
+		elseif(Selected$="Export All")then
+			ExportFolder$=System$("catattr ExportFolder /boot/home/config/settings/.besly/GSGui/settings.cfg | cut -f3 -d:")
+			print ExportFolder$
+			ExportDirectory$ = FILEPANEL "Load-Directory", "Export "+GetItem$, trim$(ExportFolder$)
+			print ExportDirectory$
+			ReadoutFiles$=system$("ls -G -1 /boot/home/.besly/ghostscriptGUI/temp")
+			dim SplitDir$(1)
+				countfiles=0
+				countfiles= split(ReadoutFiles$, SplitDir$(), "\n")
+				countfiles=countfiles-1
+				i=0
+				x=0
+				for i = 1 to countfiles
+					x=x+1
+					print x
+					print "split:"+SplitDir$(x)
+					Output$=System$("cp /boot/home/.besly/ghostscriptGUI/temp/"+SplitDir$(x)+" "+ExportDirectory$+"/"+SplitDir$(x))
+				next i
+			Launch ExportDirectory$				
+		elseif(Selected$="Remove")then
+			Output$=System$("rm -r /boot/home/.besly/ghostscriptGUI/temp/"+GetItem$)
+			COLUMNBOX CLEAR "CB:Temp"
+			ReadOutTemp()
+		elseif(Selected$="Remove All")then
+			ReadoutFiles$=system$("ls -G -1 /boot/home/.besly/ghostscriptGUI/temp")
+			dim SplitDir$(1)
+				countfiles=0
+				countfiles= split(ReadoutFiles$, SplitDir$(), "\n")
+				countfiles=countfiles-1
+				i=0
+				x=0
+				for i = 1 to countfiles
+					x=x+1
+					Output$=System$("rm -r /boot/home/.besly/ghostscriptGUI/temp/"+SplitDir$(x))
+				next i
+			COLUMNBOX CLEAR "CB:Temp"
+			
+		endif
+		break
+	
+	case "CB:Temp:_Invoke:"+PartFour$+"|"
+		GetItem$ = COLUMNBOX GET$ "CB:Temp", 2, val(PartFour$)
+		GetPath$ = COLUMNBOX GET$ "CB:Temp", 3, val(PartFour$)
+		SelectedTempItem$ = COLUMNBOX GET$ "CB:Temp", 2, val(PartFour$)
+		SelectedTempPath$ = COLUMNBOX GET$ "CB:Temp", 3, val(PartFour$)
+		Launch SelectedTempPath$+"/"+SelectedTempItem$
+		break
+	
+	
+		default:
+	
+	end switch
+	
+	
+	//Slider First and Last Page
+	if(SplitPDF=1)then
+		FirstPageValue = SLIDER GET "SL:StartPage"
+		LastPageValue = SLIDER GET "SL:LastPage"
+		if(LastPageValue<=FirstPageValue)then
+			SLIDER LABEL "SL:StartPage", str$(FirstPageValue), pagecount$
+				FirstPage=FirstPageValue		
+			SLIDER LABEL "SL:LastPage", "1", str$(FirstPageValue)
+				LastPage=LastPageValue
+				SLIDER SET  "SL:LastPage", FirstPageValue
+		else
+			SLIDER LABEL "SL:StartPage", str$(FirstPageValue), pagecount$
+				FirstPage=FirstPageValue
+			
+			SLIDER LABEL "SL:LastPage", "1", str$(LastPageValue)
+				LastPage=LastPageValue
+		endif
+	endif
+	
+	if(SplitPDFConv=1)then
+		FirstPageValue = SLIDER GET "SL:StartPageConvert"
+		LastPageValue = SLIDER GET "SL:LastPageConvert"
+		if(LastPageValue<=FirstPageValue)then
+			SLIDER LABEL "SL:StartPageConvert", str$(FirstPageValue), pagecount$
+				FirstPage=FirstPageValue		
+			SLIDER LABEL "SL:LastPageConvert", "1", str$(FirstPageValue)
+				LastPage=LastPageValue
+				SLIDER SET  "SL:LastPageConvert", FirstPageValue
+		else
+			SLIDER LABEL "SL:StartPageConvert", str$(FirstPageValue), pagecount$
+				FirstPage=FirstPageValue
+			
+			SLIDER LABEL "SL:LastPageConvert", "1", str$(LastPageValue)
+				LastPage=LastPageValue
+		endif
+	endif
+	
+	wait 0.05	
+	
+	
+	if(window count<1) inloop = false
+	sleep 0.05
+wend
+
+sub ReadOutTemp()
+	ReadoutFiles$=system$("ls -G -1 /boot/home/.besly/ghostscriptGUI/temp")
+	dim SplitDir$(1)
+		countfiles= split(ReadoutFiles$, SplitDir$(), "\n")
+		countfiles=countfiles-1
+		i=0
+		x=-1
+		for i = 1 to countfiles
+			x=x+1
+			COLUMNBOX ADD "CB:Temp", 1, x+1, 40, "__Path__=/boot/home/.besly/ghostscriptGUI/temp/"+SplitDir$(i)
+			COLUMNBOX ADD "CB:Temp", 2, x+1, 40, SplitDir$(i)
+			COLUMNBOX ADD "CB:Temp", 3, x+1, 40, "/boot/home/.besly/ghostscriptGUI/temp"
+		next i
+end sub
+
+sub ClearTemp()
+	ReadoutFiles$=system$("ls -G -1 /boot/home/.besly/ghostscriptGUI/temp")
+	countfiles=0
+	dim SplitDir$(1)
+		countfiles= split(ReadoutFiles$, SplitDir$(), "\n")
+		countfiles=countfiles-1
+		if(countfiles>0)then
+			i=0
+			for i = 1 to countfiles
+				Output$=System$("rm -r /boot/home/.besly/ghostscriptGUI/temp/"+SplitDir$(i))
+			next i
+		else
+		endif
+	COLUMNBOX CLEAR "CB:Temp"
+end sub
+
+
+//Check if a file or folder already exisits
+sub IfExists(filename$)
+     return not system("test -e "+filename$)
+end sub

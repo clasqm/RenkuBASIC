@@ -1,0 +1,578 @@
+Programmname$="LBackup"
+Version$="1.2"
+Versionsdatum$="19.01.2021"
+Entwickler$="Christian Albrecht"
+Nickname$="Lelldorin"
+
+Url_Label$="BeSly Projects"
+Url_Text$="http://www.besly.de"
+
+Hpt_Fenster$="besly_backup"
+
+B_Breite = peek("desktopwidth")
+B_Hoehe = peek("desktopheight")
+
+IF(B_Hoehe>500)then
+	F_Hoehe1=((B_Hoehe/2)-300)
+	F_Hoehe2=((B_Hoehe/2)+300)
+	W_Hoehe=600
+	screenfactor=510
+elseif(B_Hoehe<500)then
+	F_Hoehe1=((B_Hoehe/2)-200)
+	F_Hoehe2=((B_Hoehe/2)+200)
+	W_Hoehe=400
+	screenfactor=310
+endif
+
+F_Breite1=((B_Breite/2)-215)
+F_Breite2=((B_Breite/2)+215)
+
+range=10
+zaehlwert=0
+range=100
+
+CheckProgramFolders()
+
+dim part$(1)
+
+inloop = true
+
+while(inloop)
+
+	msg$ = message$
+
+	if (split(msg$, part$(), ":|") > 2) then
+		PartOne$=part$(1)
+		PartTwo$=part$(2)
+		PartThree$=part$(3)
+	fi
+
+	if (split(msg$, part$(), ":|") > 3) then
+		PartFour$ = part$(4)
+	fi
+
+	if (msg$ <> "") print msg$
+
+	switch msg$
+
+		case Hpt_Fenster$+":_QuitRequested|"
+			window close Hpt_Fenster$
+		break
+
+		case Hpt_Fenster$+":Program:Quit|"
+			window close Hpt_Fenster$
+		break
+
+		case Hpt_Fenster$+":Program:About|"
+			ALERT Programmname$+" - "+Version$+" / "+Versionsdatum$+"\n\nLittle backup program for Haiku OS.\n\nBeSly Software Solutions\n\nby Lelldorin 2012/2014\n\nhttp://www.besly.de", "Ok", "info"
+		break
+
+		case PartOne$+":ON|"
+			zaehlwert_all=zaehlwert_all+1
+			dim SplitCb$(1)
+				eintaege = split(PartOne$, SplitCb$(), "_")
+				nr=val(SplitCb$(2))	
+				TEXTCONTROL SET "cbstatus_"+str$(nr), "on"
+			break
+
+		case PartOne$+":OFF|"
+			zaehlwert_all=zaehlwert_all-1
+			dim SplitCb$(1)
+				eintaege = split(PartOne$, SplitCb$(), "_")
+				nr=val(SplitCb$(2))
+				TEXTCONTROL SET "cbstatus_"+str$(nr), "off"
+			break
+
+		case Hpt_Fenster$+":Settings:Edit:"+PartFour$+"|"
+			ALERT "You need to restarting LBackup past you change or create a new config-file !!!", "Ok", "none"
+			Output$=system$("open /boot/home/.besly/lbackup/info/"+"\""+PartFour$+"\"")
+			ALERT "Restarting LBackup !!!", "Ok", "none"
+			window close Hpt_Fenster$
+			wait 1
+			CheckProgramFolders()
+		break
+
+		case Hpt_Fenster$+":Settings:Set default:"+PartFour$+"|"
+			backupinfo$=PartFour$
+			Output$=system$("rm -r /boot/home/.besly/lbackup/data/config")
+			Output$=system$("rm -r /boot/home/.besly/lbackup/data/temp")
+			anlegen = open("/boot/home/.besly/lbackup/data/config", "a")
+				print #anlegen backupinfo$
+			close(anlegen)
+			ALERT "Restarting LBackup !!!", "Ok", "none"
+			window close Hpt_Fenster$
+			wait 1
+			CheckProgramFolders()
+		break
+
+		case "selectall|"
+			bereich$="select"
+			SelectAll()
+		break
+
+		case "deselectall|"
+			bereich$="deselect"
+			SelectAll()
+		break
+
+		case "backup|"
+			zipping$="zip File"
+			window open (B_Breite/2)-200, (B_Hoehe/2)-60 to (B_Breite/2)+200, (B_Hoehe/2)+60, "statusbar", "statusbar"
+				WINDOW SET "statusbar", "Look", "Modal"
+				WINDOW SET "statusbar", "Flags", "Not-Zoomable, Not-H-Resizable, Not-V-Resizable, Not-Resizable"
+				VIEW 0, 0 to 400, 120, "bar", "statusbar"
+					STATUSBAR 10, 20 to 380, 50, "statusanzeige", zipping$+": ", "", "bar"
+					STATUSBAR SET "statusanzeige", 222,184,135
+			Check_Entrys()
+			ZipFiles()
+			BUTTON 40,80 TO 190,100, "export", "Export Files", "bar"
+			BUTTON 210,80 TO 360,100, "iso", "Create ISO image", "bar"
+		break
+
+		case "export|"
+			dim Dat$(1)
+				datum = split(date$, Dat$(), "-")
+				Month$ = Dat$(2)
+				Day$ = Dat$(3)
+				Year$ = Dat$(4)
+				BackupFolder$ = FILEPANEL "Load-Directory", "Select Folder to save Backup Files", ""
+				VIEW REMOVE "bar"
+				VIEW 0, 0 to 400, 120, "zip", "statusbar"
+					STATUSBAR 10, 20 to 380, 50, "statusanzeige", "Export file: ", "", "zip"
+						STATUSBAR SET "statusanzeige", 222,184,135
+				AnzahlZips$=system$("ls -G -1 /boot/home/.besly/lbackup/temp/backup")
+				x=0
+				dim SplitDirZips$(1)
+					anzahlzips = split(AnzahlZips$, SplitDirZips$(), "\n")
+					zaehlwert_teil=100/anzahlzips
+					zaehlwert=0
+      				for cpzips = 1 to anzahlzips
+						x=x+1
+						zaehlwert=zaehlwert+zaehlwert_teil
+						Output$=System$("cp -ua /boot/home/.besly/lbackup/temp/backup/"+SplitDirZips$(x)+" "+"\""+BackupFolder$+"\""+"/LBackup_"+Day$+"-"+Month$+"-"+Year$+"/"+SplitDirZips$(x))
+						STATUSBAR SET "statusanzeige", "Export file: "+SplitDirZips$(x), str$(x)+" / "+str$(anzahlzips), zaehlwert
+						wait 1
+					next cpzips
+			BUTTON 145,80 TO 255,100, "ready", "Ready", "zip"
+		break
+			
+		case "ready|"
+			Output$=system$("rm -r /boot/home/.besly/lbackup/temp/backup")
+			Output$=system$("mkdir /boot/home/.besly/lbackup/temp/backup")
+			window close "statusbar"
+			break
+
+		case "close_about|"
+			window close "View_About"
+		break
+
+		case "iso|"
+		
+			dim Dat$(1)
+			datum = split(date$, Dat$(), "-")
+				Month$ = Dat$(2)
+				Day$ = Dat$(3)
+				Year$ = Dat$(4)
+			VIEW REMOVE "bar"
+			VIEW 0, 0 to 400, 120, "iso", "statusbar"
+			ablauf=0
+			STATUSBAR 10, 20 to 390, 50, "statusanzeige", "create ISO image", "", "iso"
+				STATUSBAR SET "statusanzeige", 222,184,135
+			Output$=system$("mkisofs -V Backup_"+Dat$(4)+"-"+Dat$(2)+"-"+Dat$(3)+" -J -Rr -o /boot/home/.besly/lbackup/temp/Backup.iso /boot/home/.besly/lbackup/temp/backup&")
+			Size=0
+			for CS = 1 to 8
+				if(CS=7)then
+					CS=1
+				fi
+				wait 0.1
+				CheckSize$=system$("ls -sh /boot/home/.besly/lbackup/temp/Backup.iso")
+				CheckSize=val(CheckSize$)
+				if(Size=CheckSize)then
+					STATUSBAR SET "statusanzeige", "create ISO image", str$(Size)+" MB", 100
+					break
+				else
+					ablauf=ablauf+10
+					if(ablauf=120)then
+						STATUSBAR SET "statusanzeige", "create ISO image", str$(Size)+" MB", 100
+						ablauf=0
+					fi
+					Size=CheckSize
+					STATUSBAR SET "statusanzeige", "create ISO image", str$(Size)+" MB", ablauf
+				fi
+			next CS
+			
+			ISOFile$ = FILEPANEL "Save-File", "Select Folder to save ISO Image", "/boot/home/", "LBackup_"+Day$+"-"+Month$+"-"+Year$+".iso"
+			Output$=system$("cp /boot/home/.besly/lbackup/temp/Backup.iso "+ISOFile$)
+			Output$=system$("rm /boot/home/.besly/lbackup/temp/Backup.iso")
+			Output$=system$("rm -r /boot/home/.besly/lbackup/temp/backup")
+			Output$=system$("mkdir /boot/home/.besly/lbackup/temp/backup")
+			BUTTON 145,80 TO 255,100, "ready", "Ready", "iso"
+		break
+		
+		//Help
+		case Hpt_Fenster$+":Help:Online Documentation:"+PartFour$+"|"
+			if(PartFour$="English")then
+				LAUNCH "http://www.besly.de/menu/search/archiv/sys/lbackup_eng.html"
+			elseif(PartFour$="German")then
+				LAUNCH "http://www.besly.de/menu/search/archiv/sys/lbackup.html"
+			endif			
+			break
+			
+		case Hpt_Fenster$+":Help:Project Website|"
+			LAUNCH "http://www.besly.de"
+			break
+
+		default:
+
+	end switch
+
+	if(window count<1) inloop = false
+
+	sleep 0.1
+
+wend
+
+sub CheckProgramFolders()
+	if (peek("isbound")) then
+		WorkDir$ = peek$("directory")
+	else
+		WorkDir$ = system$("pwd")
+		WorkDir$ = left$(WorkDir$, len(WorkDir$)-1)
+	fi
+	
+	filename$="/boot/home/.besly"
+	if(IfExists(filename$)) then
+	else
+		Output$=system$("mkdir /boot/home/.besly")
+	fi
+	
+	filename$="/boot/home/.besly/lbackup"
+	if(IfExists(filename$)) then
+	else
+		Output$=system$("mkdir /boot/home/.besly/lbackup")
+	fi
+	
+	filename$="/boot/home/.besly/lbackup/data"
+	if(IfExists(filename$)) then
+	else
+		Output$=system$("mkdir /boot/home/.besly/lbackup/data")
+	fi
+	
+	
+	filename$="/boot/home/.besly/lbackup/data/temp"
+	if(IfExists(filename$)) then
+		Output$=system$("rm /boot/home/.besly/lbackup/data/temp")
+	else
+	fi
+	
+	filename$="/boot/home/.besly/lbackup/data/config"
+	if(IfExists(filename$)) then
+	else
+		anlegen_config = open("/boot/home/.besly/lbackup/data/config", "a")
+		print #anlegen_config "Default"
+		close(anlegen_config)
+	fi
+
+	filename$="/boot/home/.besly/lbackup/temp"
+	if(IfExists(filename$)) then
+		Output$=system$("rm -r /boot/home/.besly/lbackup/temp")
+		Output$=system$("mkdir /boot/home/.besly/lbackup/temp")
+	else
+		Output$=system$("mkdir /boot/home/.besly/lbackup/temp")
+	fi
+
+	filename$="/boot/home/.besly/lbackup/temp/backup"
+	if(IfExists(filename$)) then
+		Output$=system$("rm -r /boot/home/.besly/lbackup/temp/backup")
+		Output$=system$("mkdir /boot/home/.besly/lbackup/temp/backup")
+	else
+		Output$=system$("mkdir /boot/home/.besly/lbackup/temp/backup")
+	fi
+
+	filename$="/boot/home/.besly/lbackup/info"
+	if(IfExists(filename$)) then
+		filename$="/boot/home/.besly/lbackup/info/Default"
+		if(IfExists(filename$)) then
+		else
+			anlegen = open("/boot/home/.besly/lbackup/info/Default", "w")
+				print #anlegen "title|Haiku Apps Settings|20"
+				print #anlegen "Bootman|/boot/home/config/settings/bootman"
+				print #anlegen "Debugger|/boot/home/config/settings/Debugger"
+				print #anlegen "DriveSetup|/boot/home/config/settings/DriveSetup"
+				print #anlegen "Expander|/boot/home/config/settings/expander"
+				print #anlegen "HaikuDepot|/boot/home/config/settings/HaikuDepot"
+				print #anlegen "Icon-O-Matic|/boot/home/config/settings/Icon-O-Matic"
+				print #anlegen "LaunchBox|/boot/home/config/settings/LaunchBox"
+				print #anlegen "Mail|/boot/home/config/settings/Mail"
+				print #anlegen "MediaPlayer|/boot/home/config/settings/MediaPlayer"
+				print #anlegen "MediaPlayer Current Playlist|/boot/home/config/settings/MediaPlayer Current Playlist"
+				print #anlegen "MidiPlayer|/boot/home/config/settings/MidiPlayerSettings"
+				print #anlegen "Poorman|/boot/home/config/settings/PoorMan settings"
+				print #anlegen "PowerStatus|/boot/home/config/settings/PowerStatus settings"
+				print #anlegen "Screenshot|/boot/home/config/settings/Screenshot_settings"
+				print #anlegen "ShowImage|/boot/home/config/settings/ShowImage_settings"
+				print #anlegen "Terminal|/boot/home/config/settings/Terminal"
+				print #anlegen "Tracker|/boot/home/config/settings/Tracker"
+				print #anlegen "Vision|/boot/home/config/settings/Vision"
+				print #anlegen "WebPositive|/boot/home/config/settings/WebPositive"
+				print #anlegen "WonderBrush|/boot/home/config/settings/WonderBrush"
+				print #anlegen "title|Haiku Personal Data|3"
+				print #anlegen "Bash History|/boot/home/config/settings/bash_history"
+				print #anlegen "E Mails|/boot/home/mail"
+				print #anlegen "People Data|/boot/home/people"
+				print #anlegen "title|Haiku System Settings|12"
+				print #anlegen "Audio Mixer|/boot/home/config/settings/System Audio Mixer"
+				print #anlegen "Background Settings|/boot/home/config/settings/Backgrounds_settings"
+				print #anlegen "boot|/boot/home/config/settings/boot"
+				print #anlegen "Deskbar Settings|/boot/home/config/settings/deskbar"
+				print #anlegen "Keymap|/boot/home/config/settings/Key_map"
+				print #anlegen "Local Settings|/boot/home/config/settings/Locale settings"
+				print #anlegen "Media|/boot/home/config/settings/Media"
+				print #anlegen "mime Database|/boot/home/config/settings/mime_db"
+				print #anlegen "Network Time Settings|/boot/home/config/settings/networktime settings"
+				print #anlegen "Printers|/boot/home/config/settings/printers"
+				print #anlegen "Screen Data|/boot/home/config/settings/Screen_data"
+				print #anlegen "system|/boot/home/config/settings/system"
+			close(anlegen)
+		fi
+	else
+		Output$=system$("mkdir /boot/home/.besly/lbackup/info")
+		anlegen = open("/boot/home/.besly/lbackup/info/Default", "w")
+			print #anlegen "title|Haiku Apps Settings|20"
+				print #anlegen "Bootman|/boot/home/config/settings/bootman"
+				print #anlegen "Debugger|/boot/home/config/settings/Debugger"
+				print #anlegen "DriveSetup|/boot/home/config/settings/DriveSetup"
+				print #anlegen "Expander|/boot/home/config/settings/expander"
+				print #anlegen "HaikuDepot|/boot/home/config/settings/HaikuDepot"
+				print #anlegen "Icon-O-Matic|/boot/home/config/settings/Icon-O-Matic"
+				print #anlegen "LaunchBox|/boot/home/config/settings/LaunchBox"
+				print #anlegen "Mail|/boot/home/config/settings/Mail"
+				print #anlegen "MediaPlayer|/boot/home/config/settings/MediaPlayer"
+				print #anlegen "MediaPlayer Current Playlist|/boot/home/config/settings/MediaPlayer Current Playlist"
+				print #anlegen "MidiPlayer|/boot/home/config/settings/MidiPlayerSettings"
+				print #anlegen "Poorman|/boot/home/config/settings/PoorMan settings"
+				print #anlegen "PowerStatus|/boot/home/config/settings/PowerStatus settings"
+				print #anlegen "Screenshot|/boot/home/config/settings/Screenshot_settings"
+				print #anlegen "ShowImage|/boot/home/config/settings/ShowImage_settings"
+				print #anlegen "Terminal|/boot/home/config/settings/Terminal"
+				print #anlegen "Tracker|/boot/home/config/settings/Tracker"
+				print #anlegen "Vision|/boot/home/config/settings/Vision"
+				print #anlegen "WebPositive|/boot/home/config/settings/WebPositive"
+				print #anlegen "WonderBrush|/boot/home/config/settings/WonderBrush"
+				print #anlegen "title|Haiku Personal Data|3"
+				print #anlegen "Bash History|/boot/home/config/settings/bash_history"
+				print #anlegen "E Mails|/boot/home/mail"
+				print #anlegen "People Data|/boot/home/people"
+				print #anlegen "title|Haiku System Settings|12"
+				print #anlegen "Audio Mixer|/boot/home/config/settings/System Audio Mixer"
+				print #anlegen "Background Settings|/boot/home/config/settings/Backgrounds_settings"
+				print #anlegen "boot|/boot/home/config/settings/boot"
+				print #anlegen "Deskbar Settings|/boot/home/config/settings/deskbar"
+				print #anlegen "Keymap|/boot/home/config/settings/Key_map"
+				print #anlegen "Local Settings|/boot/home/config/settings/Locale settings"
+				print #anlegen "Media|/boot/home/config/settings/Media"
+				print #anlegen "mime Database|/boot/home/config/settings/mime_db"
+				print #anlegen "Network Time Settings|/boot/home/config/settings/networktime settings"
+				print #anlegen "Printers|/boot/home/config/settings/printers"
+				print #anlegen "Screen Data|/boot/home/config/settings/Screen_data"
+				print #anlegen "system|/boot/home/config/settings/system"		
+		close(anlegen)
+	fi
+
+	Prg_Fenster()
+end sub
+
+sub Prg_Fenster()
+	window open F_Breite1,F_Hoehe1 to F_Breite2,F_Hoehe2, Hpt_Fenster$, Programmname$
+		window set Hpt_Fenster$, "flags", "not-zoomable, not-h-resizable, not-v-resizable"
+		window set Hpt_Fenster$, "MinimumTo", F_minBreite,F_minHoehe
+		window set Hpt_Fenster$, "MaximumTo", F_maxBreite,F_maxHoehe
+		menu "Program", "About", "", Hpt_Fenster$
+		menu "Program", "--", "", Hpt_Fenster$
+		menu "Program", "Preferences", "", Hpt_Fenster$
+		menu "Program", "--", "", Hpt_Fenster$
+		menu "Program", "Quit", "", Hpt_Fenster$
+			
+		ReadSettings()
+		submenu "Help", "Online Documentation", "English","", Hpt_Fenster$
+		submenu "Help", "Online Documentation", "German","", Hpt_Fenster$
+		menu "Help", "--","", Hpt_Fenster$
+		menu "Help", "Project Website","", Hpt_Fenster$
+		
+		ReadConfig()
+		view 5,22 to 410,W_Hoehe-50, "Auswahlmaske", Hpt_Fenster$
+			SCROLLBAR "GeneratorBar", 1, "Auswahlmaske"
+		
+			BUTTON 15,W_Hoehe-50+15 TO 115,W_Hoehe-50+35, "backup", "Backup!", Hpt_Fenster$
+			BUTTON 200,W_Hoehe-50+15 TO 300,W_Hoehe-50+35, "selectall", "Select All", Hpt_Fenster$
+			BUTTON 310,W_Hoehe-50+15 TO 410,W_Hoehe-50+35, "deselectall", "Deselect All", Hpt_Fenster$
+			Info_Auswerten()
+end sub
+
+sub SelectAll()
+	tempload$="/boot/home/.besly/lbackup/data/temp"
+	auslesen_temp=open(tempload$, "r")
+	xtemp=0
+	while (not EOF(auslesen_temp))
+		xtemp=xtemp+1
+		dim temp$(xtemp)
+		line input #auslesen_temp btemp$
+		temp$(xtemp)=btemp$
+		Eintrag_Status$ = TEXTCONTROL GET$ "cbstatus_"+temp$(xtemp)
+		if(bereich$="select")then
+			if(Eintrag_Status$="off")then
+				CHECKBOX SET "cbfile_"+temp$(xtemp), 1
+				TEXTCONTROL SET "cbstatus_"+temp$(xtemp), "on"
+			else
+			fi
+			elseif(bereich$="deselect")then
+			if(Eintrag_Status$="on")then
+				CHECKBOX SET "cbfile_"+temp$(xtemp), 0
+				TEXTCONTROL SET "cbstatus_"+temp$(xtemp), "off"
+			else
+			fi
+		else
+		fi
+	wend
+	close(auslesen_temp)
+end sub
+
+sub ReadSettings()
+	DirConfig$="/boot/home/.besly/lbackup/info"
+	InhaltConfig$=system$("ls -G -1 "+DirConfig$)
+	y=0
+	z=0
+	dim SplitDirConfig$(1)
+	y = split(InhaltConfig$, SplitDirConfig$(), "\n")
+	for z = 1 to y-1
+		submenu "Settings", "Edit", SplitDirConfig$(z), "", Hpt_Fenster$
+		submenu "Settings", "Set default", SplitDirConfig$(z), "", Hpt_Fenster$
+	next z
+end sub
+
+sub ReadConfig()
+	configload$="/boot/home/.besly/lbackup/data/config"
+	auslesen_config=open(configload$, "r")
+	xconfig=0
+	while (not EOF(auslesen_config))
+		xconfig=xconfig+1
+		dim dconfig$(xconfig)
+		line input #auslesen_config bconfig$
+		dconfig$(xconfig)=bconfig$
+	wend
+	backupinfo$=dconfig$(1)
+	submenu set "Settings", "Set default", backupinfo$, "Disable", Hpt_Fenster$
+	close(auslesen_config)
+end sub
+
+sub Info_Auswerten()
+	Check_Info()
+	y=0
+	hoehe=10
+	hoehe2=5
+	title=0
+	for i = 1 to x
+		y=y+1
+		dim entry$(y)
+		entries_check = split(config$(y), entry$(), "|")
+		if(entry$(1)="title")then
+			BOXVIEW 5,hoehe TO 400,(hoehe+val(entry$(3))*24+20), "Fenster_Title"+str$(title), entry$(2), 2, "Auswahlmaske"
+			hoehe=hoehe+(val(entry$(3))*24)+24
+			title=title+1
+			hoehe2=5
+		else
+			zaehlwert=zaehlwert+1
+			CHECKBOX 5,hoehe2, "cbfile_"+str$(y), entry$(1), 0, "Fenster_Title"+str$(title-1)
+			TEXTCONTROL 600,hoehe2 TO 650,hoehe2+15, "cbstatus_"+str$(y), "", "off", "Fenster_Title"+str$(title-1)
+			TEXTCONTROL 700,hoehe2 TO 750,hoehe2+15, "cbname_"+str$(y), "", entry$(1), "Fenster_Title"+str$(title-1)
+			TEXTCONTROL 800,hoehe2 TO 850,hoehe2+15, "cbpath_"+str$(y), "", entry$(2), "Fenster_Title"+str$(title-1)
+			hoehe2=hoehe2+24
+			anlegen_temp = open("/boot/home/.besly/lbackup/data/temp", "a")
+			print #anlegen_temp y
+			close(anlegen_temp)
+		fi
+		SCROLLBAR SET "GeneratorBar", "Vertical Range", 0, hoehe-screenfactor
+		SCROLLBAR SET "GeneratorBar", "Vertical Steps", 5, 20
+	next i
+end sub
+
+sub Check_Info()
+	config_load$="/boot/home/.besly/lbackup/info/"+backupinfo$
+	print 	config_load$
+	auslesen_config=open(config_load$, "r")
+	x=0
+	while (not EOF(auslesen_config))
+		x=x+1
+		dim config$(x)
+		line input #auslesen_config b$
+		config$(x)=b$
+	wend
+	close(auslesen_config)
+end sub
+
+sub Check_Entrys()
+	tempload$="/boot/home/.besly/lbackup/data/temp"
+	auslesen_temp=open(tempload$, "r")
+	onare=0
+	xonare=0
+	zaehlwert=0
+	while (not EOF(auslesen_temp))
+		xonare=xonare+1
+		dim onare$(xonare)
+		line input #auslesen_temp bonare$
+		onare$(xonare)=bonare$
+		Eintrag_Status$ = TEXTCONTROL GET$ "cbstatus_"+onare$(xonare)
+		if(Eintrag_Status$="on")then
+			zaehlwert=zaehlwert+1
+		fi
+	wend
+	zaehlwert_teil=100/zaehlwert
+	close(auslesen_temp)
+end sub
+
+sub ZipFiles()
+	tempload$="/boot/home/.besly/lbackup/data/temp"
+	anzahl_eintraege=open(tempload$, "r")
+	anzahlp=0
+	AnzahlPakete=0
+	while (not EOF(anzahl_eintraege))
+		anzahlp=anzahlp+1
+		dim anzahlpakete$(anzahlp)
+		line input #anzahl_eintraege banzahlp$
+		anzahlpakete$(anzahlp)=banzahlp$
+		Eintrag_Status$ = TEXTCONTROL GET$ "cbstatus_"+anzahlpakete$(anzahlp)
+		if(Eintrag_Status$="on")then
+			AnzahlPakete=AnzahlPakete+1
+		fi
+	wend
+	tempload$="/boot/home/.besly/lbackup/data/temp"
+	auslesen_temp=open(tempload$, "r")
+	xtemp=0
+	display_packages=0
+	zaehlwert=zaehlwert_teil
+	while (not EOF(auslesen_temp))
+		xtemp=xtemp+1
+		dim temp$(xtemp)
+		line input #auslesen_temp btemp$
+		temp$(xtemp)=btemp$
+		Eintrag_Status$ = TEXTCONTROL GET$ "cbstatus_"+temp$(xtemp)
+		if(Eintrag_Status$="on")then
+			display_packages=display_packages+1
+			Eintrag_Name$ = TEXTCONTROL GET$ "cbname_"+temp$(xtemp)
+			Eintrag_Path$ = TEXTCONTROL GET$ "cbpath_"+temp$(xtemp)
+			STATUSBAR SET "statusanzeige", "zip File"+": "+"\""+Eintrag_Name$+"\"", str$(display_packages)+" / "+str$(AnzahlPakete), zaehlwert-zaehlwert_teil
+			Output$=System$("zip -r9yu /boot/home/.besly/lbackup/temp/backup/"+"\""+Eintrag_Name$+"\""+".zip "+"\""+Eintrag_Path$+"\"")
+			//Output$=System$("setinstallpath /boot/home/.besly/lbackup/temp/backup/"+"\""+Eintrag_Name$+"\""+".zip /")
+			STATUSBAR SET "statusanzeige", "zip File"+": "+"\""+Eintrag_Name$+"\"", str$(display_packages)+" / "+str$(AnzahlPakete), zaehlwert
+			zaehlwert=zaehlwert+zaehlwert_teil
+			wait 1
+		fi
+	wend
+	close(auslesen_temp)
+end sub
+
+sub IfExists(filename$)
+	return not system("test -e "+filename$)
+end sub
+
+

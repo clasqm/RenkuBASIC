@@ -1,0 +1,426 @@
+#! renkubasic
+
+Programmname$="WebsiteCopy"
+Version$="0.1"
+Versionsdatum$="21.01.2022"
+Entwickler$="Christian Albrecht"
+Nickname$="Lelldorin"
+
+system("mkdir -p /boot/home/.besly/websitecopy")
+
+//Project and Window Name
+ProgramName$="WebsiteCopy"
+ProgramID$="yabWebsiteCopy"
+
+//Get Program Folder
+if (peek("isbound")) then
+	ProgramFolder$ = peek$("directory")
+else
+	ProgramFolder$ = system$("pwd")
+	ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+fi
+
+//Font Settings
+SetFONTFAMILY$="Noto Sans Mono"
+SetFONTSTYLE$="Regular"
+SetFONTSIZE$="30"
+
+Font$=SetFONTFAMILY$+","+SetFONTSTYLE$+","+SetFONTSIZE$
+
+//Screen Size
+screenWidth = peek("desktopwidth")
+screenHeight = peek("desktopheight")
+
+//Create settings folder
+if(IfExists("/boot/home/.besly/websitecopy")) then
+else
+	Output$=System$("mkdir /boot/home/.besly/websitecopy")
+endif
+
+
+//Create Settings if not exisits
+if(IfExists("/boot/home/.besly/websitecopy/settings.config")) then
+else
+	writefile = open("/boot/home/.besly/websitecopy/settings.config", "a")		
+	close(writefile)
+	wait 1
+	Output$=System$("addattr -t string MainColorR 130 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string MainColorG 130 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string MainColorB 180 /boot/home/.besly/websitecopy/settings.config")
+	
+	Output$=System$("addattr -t string WGet_Mirror 1 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string WGet_AdjustExtension 1 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string WGet_ConvertLinks 1 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string WGet_PageRequisites 1 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string WGet_ERobotsOff 1 /boot/home/.besly/websitecopy/settings.config")	
+	
+	Output$=System$("addattr -t string WGet_WaitTime 0 /boot/home/.besly/websitecopy/settings.config")	
+	Output$=System$("addattr -t string WGet_WaitTimeCount 15 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string WGet_LimitRate 0 /boot/home/.besly/websitecopy/settings.config")
+	Output$=System$("addattr -t string WGet_LimitRateCount 50 /boot/home/.besly/websitecopy/settings.config")	
+	Output$=System$("addattr -t string WGet_NoCookies 0 /boot/home/.besly/websitecopy/settings.config")	
+	Output$=System$("addattr -t string WGet_RetryTime 0 /boot/home/.besly/websitecopy/settings.config")	
+	Output$=System$("addattr -t string WGet_RetryTimeCount 5 /boot/home/.besly/websitecopy/settings.config")	
+endif
+
+
+//Read Settings
+MainColorR$=System$("catattr MainColorR /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+MainColorG$=System$("catattr MainColorG /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+MainColorB$=System$("catattr MainColorB /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+
+WGet_Mirror$=System$("catattr WGet_Mirror /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_AdjustExtension$=System$("catattr WGet_AdjustExtension /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_ConvertLinks$=System$("catattr WGet_ConvertLinks /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_PageRequisites$=System$("catattr WGet_PageRequisites /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_ERobotsOff$=System$("catattr WGet_ERobotsOff /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+
+Wget_WaitTime$=System$("catattr WGet_WaitTime /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+Wget_WaitTimeCount$=System$("catattr WGet_WaitTimeCount /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_LimitRate$=System$("catattr WGet_LimitRate /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_LimitRateCount$=System$("catattr WGet_LimitRateCount /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_NoCookies$=System$("catattr WGet_NoCookies /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_RetryTime$=System$("catattr WGet_RetryTime /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+WGet_RetryTimeCount$=System$("catattr WGet_RetryTimeCount /boot/home/.besly/websitecopy/settings.config | cut -f3 -d:")
+
+//Main Window
+WINDOW OPEN screenWidth/2-400,screenHeight/2-250 to screenWidth/2+400,screenHeight/2+250, ProgramID$, ProgramName$
+	WindowWidth = WINDOW GET ProgramID$, "Width"
+	WindowHeight = WINDOW GET ProgramID$, "Height"
+	WINDOW SET ProgramID$, "Flags", "Not-Resizable,Not-Zoomable"
+	
+	//VIEW DROPZONE ProgramID$
+		
+	MENU "App", "About", "a", ProgramID$
+	MENU "App", "--", "", ProgramID$
+	MENU "App", "Settings", "", ProgramID$
+	MENU "App", "--", "", ProgramID$
+	MENU "App", "Quit", "q", ProgramID$
+	
+	//Stack 1 - Main
+	LAYOUT "Left, Top", ProgramID$
+	STACKVIEW 0,20 TO 800,500, "SV_Main", 3, ProgramID$
+		//STACKVIEW SET "SV_Main", 2
+		
+		LAYOUT "Left, Top, Bottom", "SV_Main1"	
+		VIEW 0,0 TO 800,80, "V_HeaderMain", "SV_Main1"
+			DRAW SET "BGColor", 100,100,100, "V_HeaderMain"
+				DRAW SET Font$, "V_HeaderMain"
+				DRAW TEXT 180,55, "W E B S I T E  -  C O P Y", "V_HeaderMain"
+			
+		LAYOUT "Left, Top", "SV_Main1"
+		VIEW 0,82 TO 800, 500, "VI_Main",  "SV_Main1"
+			DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "VI_Main"
+		
+		TEXTCONTROL 20,20 TO 750,50, "TC_WebsiteAddress", "Website address: ", "http://...", "VI_Main"
+			BUTTON IMAGE 760,20, "ClipboardCopy", ProgramFolder$+"/gfx/clipboard2.png", ProgramFolder$+"/gfx/clipboard.png", ProgramFolder$+"/gfx/clipboard.png", "VI_Main"
+			OPTION SET "ClipboardCopy", "enabled", false
+			TOOLTIP "ClipboardCopy", "not available"
+		TEXTCONTROL 20,60 TO 750,90, "TC_OutputFolder", "Output folder: ", "/boot/home", "VI_Main"
+			BUTTON IMAGE 758,58, "FP_SourceFolder", ProgramFolder$+"/gfx/folder2.png", ProgramFolder$+"/gfx/folder.png", ProgramFolder$+"/gfx/folder.png", "VI_Main"
+		
+		BUTTON 10,110 TO 790,140, "StartCopy", "start copy", "VI_Main"
+				
+		LAYOUT "Left, Top", "VI_Main"
+		TEXTEDIT 14,160 TO 786,390, "TE_Output", 1, "VI_Main"
+			TEXTEDIT COLOR "TE_Output", "bgcolor", val(MainColorR$), val(MainColorG$), val(MainColorB$)
+			TEXTEDIT SET "TE_Output", "editable", 0
+			
+
+	//Stack 2 - Settings
+		LAYOUT "Left, Top", "SV_Main2"
+		VIEW 0,0 TO 800,80, "V_HeaderSettings", "SV_Main2"
+			DRAW SET "BGColor", 100,100,100, "V_HeaderSettings"
+				DRAW SET Font$, "V_HeaderSettings"
+				DRAW TEXT 265,55, "S E T T I N G S", "V_HeaderSettings"
+		VIEW 0,82 TO 800, 500, "VI_Settings",  "SV_Main2"
+			DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "VI_Settings"
+						
+			COLORCONTROL 20,20, "CC_Background", "VI_Settings"
+				COLORCONTROL SET "CC_Background",  val(MainColorR$), val(MainColorG$), val(MainColorB$)
+				
+				
+			BOXVIEW 10,100 TO 790,345, "BV_WgetSettings", "Download Settings (Wget)", 3,"VI_Settings"
+			DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "BV_WgetSettings"
+			
+			CHECKBOX 20,15, "CB_Mirror", "mirror", val(WGet_Mirror$), "BV_WgetSettings"
+				TOOLTIP "CB_Mirror", "This activates an infinite depth of recursion. This is crucial if you want to preserve the entire website."
+			CHECKBOX 20,45, "CB_AdjustExtension", "adjust-extension", val(WGet_AdjustExtension$), "BV_WgetSettings"
+				TOOLTIP "CB_AdjustExtension", "This function is required for website without "+Chr$(34)+".html"+Chr$(34)+" specification."
+			CHECKBOX 20,75, "CB_ConvertLinks", "convert-links", val(WGet_ConvertLinks$), "BV_WgetSettings"
+				TOOLTIP "CB_ConvertLinks", "Wget rewrite links within the downloaded pages to point to the downloaded resources."			
+			CHECKBOX 20,105, "CB_PageRequisites", "page-requisites", val(WGet_PageRequisites$), "BV_WgetSettings"
+				TOOLTIP "CB_PageRequisites", "Causes wget to download all files required to properly display the page (images, stylesheets...)."
+			CHECKBOX 20,135, "CB_ERobotsOff", "e robots=off", val(WGet_ERobotsOff$), "BV_WgetSettings"
+				TOOLTIP "CB_ERobotsOff", "Turning off the retrieval of robots.txt files. Wget is respecting entries in the robots.txt file by default, which means that sometimes it is not downloading files we need."
+			CHECKBOX 20,165, "CB_WaitTime", "waiting time between files", val(Wget_WaitTime$),  "BV_WgetSettings"
+				TOOLTIP "CB_WaitTime", "In order not to overload servers, a waiting time can be set between the files."
+				SPINCONTROL 190,165, "SC_WaitTime", "", 0, 200, 1, "BV_WgetSettings"
+					SPINCONTROL SET "SC_WaitTime", val(Wget_WaitTimeCount$)
+					OPTION SET "SC_WaitTime", "enabled", false
+			CHECKBOX 20,195, "CB_LimitRate", "limit rate to *K per file", val(WGet_LimitRate$), "BV_WgetSettings"
+				TOOLTIP "CB_LimitRate", "In order not to overload servers, reduce the download speed to *K/sec."
+				SPINCONTROL 190,195, "SC_LimitRate", "", 0, 200, 1, "BV_WgetSettings"
+					SPINCONTROL SET "SC_LimitRate", val(WGet_LimitRateCount$)
+					OPTION SET "SC_LimitRate", "enabled", false
+					
+			CHECKBOX 250,15, "CB_NoCookies", "no-cookies", val(WGet_NoCookies$), "BV_WgetSettings"
+				TOOLTIP "CB_NoCookies", "Prevents the creation of tracking cookies. So that the page works at the end as it was directly visited."
+			CHECKBOX 250,45, "CB_RetryTime", "retry times", val(WGet_RetryTime$), "BV_WgetSettings"		
+				TOOLTIP "CB_RetryTime", "If an error occurs during downloading, you can specify the repetition attempts."
+				SPINCONTROL 420,45, "SC_RetryTime", "", 0, 200, 1, "BV_WgetSettings"
+					SPINCONTROL SET "SC_RetryTime", val(WGet_RetryTimeCount$)
+					OPTION SET "SC_RetryTime", "enabled", false	
+					
+		BUTTON 10,350 TO 790,390, "BackSettings", "back", "VI_Settings"
+			
+	
+	
+	//Stack 3 - About
+		LAYOUT "Left, Top", "SV_Main3"
+		VIEW 0,0 TO 800,80, "V_HeaderAbout", "SV_Main3"
+			DRAW SET "BGColor", 100,100,100, "V_HeaderAbout"
+				DRAW SET Font$, "V_HeaderAbout"
+				DRAW TEXT 325,55, "A B O U T", "V_HeaderAbout"
+		VIEW 0,82 TO 800, 500, "VI_About",  "SV_Main3"
+			DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "VI_About"
+			TEXTEDIT 14,10 TO 786,340, "TE_About", 1, "VI_About"
+			TEXTEDIT COLOR "TE_About", "bgcolor", val(MainColorR$), val(MainColorG$), val(MainColorB$)
+			TEXTEDIT SET "TE_About", "editable", 0
+			TEXTEDIT ADD "TE_About", "BeSly Software Solutions\nDeveloper: Lelldorin\nBuild:January 2022\n\nWebsite Copy is a program for copying websites. The program uses the Shell Tool Wget.\n\nTo download a web page, enter a web address and output directory into the respective input line and press "+Chr$(34)+"Start Copy"+Chr$(34)+".\n\nIn the settings are various settings for download available. A description of the individual options is available as tooltip."
+	
+			BUTTON 10,350 TO 790,390, "Back", "back", "VI_About"
+			
+	
+dim part$(1)
+	inloop = true
+	while(inloop)
+		msg$ = message$
+		if (split(msg$, part$(), ":|") > 2) then
+			PartOne$=part$(1)
+			PartTwo$=part$(2)
+			PartThree$=part$(3)
+		fi
+		if (split(msg$, part$(), ":|") > 3) then
+			PartFour$ = part$(4)
+		fi
+		if (msg$ <> "") print msg$
+		switch msg$
+
+		
+		case ProgramID$+":_QuitRequested|"
+		case ProgramID$+":App:Quit|"	
+			WINDOW CLOSE ProgramID$
+			break
+			
+		case ProgramID$+":App:Settings|"	
+			STACKVIEW SET "SV_Main", 2
+			break	
+		
+		case ProgramID$+":App:About|"	
+			STACKVIEW SET "SV_Main", 3
+			break	
+			
+		case "FP_SourceFolder|"
+			OutputFolderPath$ = FILEPANEL "Load-Directory", "Select output folder", "/boot/home", ""
+			TEXTCONTROL SET "TC_OutputFolder", OutputFolderPath$
+			break
+			
+		case "BackSettings|"
+			ValueWaitTime = SPINCONTROL GET "SC_WaitTime"
+			ValueLimitRate = SPINCONTROL GET "SC_LimitRate"
+			ValueRetryTime = SPINCONTROL GET "SC_RetryTime"
+			Output$=System$("addattr -t string WGet_WaitTimeCount "+str$(ValueWaitTime)+" /boot/home/.besly/websitecopy/settings.config")
+			Output$=System$("addattr -t string WGet_LimitRateCount "+str$(ValueLimitRate)+" /boot/home/.besly/websitecopy/settings.config")	
+			Output$=System$("addattr -t string WGet_RetryTimeCount "+str$(ValueRetryTime)+" /boot/home/.besly/websitecopy/settings.config")			
+			STACKVIEW SET "SV_Main", 1
+			break	
+		
+		case "Back|"
+			STACKVIEW SET "SV_Main", 1
+			break	
+			
+		case "StartCopy|"
+			OPTION SET "StartCopy", "enabled", false
+			MENU SET "App", "About", "Disable", ProgramID$
+			MENU SET "App", "Settings", "Disable", ProgramID$
+			MENU SET "App", "Quit", "Disable", ProgramID$
+			WGetOptions$=""
+			TEXTEDIT ADD "TE_Output", "preparing to transfer...\n"
+			WebsiteAddress$=TEXTCONTROL GET$ "TC_WebsiteAddress"
+			OutputFolder$ = TEXTCONTROL GET$ "TC_OutputFolder"
+			if(trim$(WGet_Mirror$)="1")then
+				WGetOptions$=WGetOptions$+"-m "
+			endif
+			wait 0.5
+			if(trim$(WGet_AdjustExtension$)="1")then
+				WGetOptions$=WGetOptions$+"-E "
+			endif
+			wait 0.5
+			if(trim$(WGet_ConvertLinks$)="1")then
+				WGetOptions$=WGetOptions$+"-k "
+			endif
+			wait 0.5
+			if(trim$(WGet_PageRequisites$)="1")then
+				WGetOptions$=WGetOptions$+"-p "
+			endif
+			wait 0.5
+			if(trim$(WGet_ERobotsOff$)="1")then
+				WGetOptions$=WGetOptions$+"-e robots=off "
+			endif
+			wait 0.5
+			if(trim$(Wget_WaitTime$)="1")then
+				WGetOptions$=WGetOptions$+"--wait="+trim$(Wget_WaitTimeCount$)+" "
+			endif
+			wait 0.5
+			if(trim$(WGet_LimitRate$)="1")then
+				WGetOptions$=WGetOptions$+"--limit-rate="+trim$(WGet_LimitRateCount$)+" "
+			endif
+			wait 0.5
+			if(trim$(WGet_NoCookies$)="1")then
+				WGetOptions$=WGetOptions$+"--no-cookies "
+			endif
+			wait 0.5
+			if(trim$(WGet_RetryTime$)="1")then
+				WGetOptions$=WGetOptions$+"--tries "+trim$(WGet_RetryTimeCount$)+" "
+			endif
+
+			TEXTEDIT ADD "TE_Output", "start copy website\n"
+			Output$=System$("rm -r /boot/home/.besly/websitecopy/output.temp")
+			ProcessOutput$=System$("cd "+OutputFolder$+";wget "+WGetOptions$+" "+WebsiteAddress$+" -o /boot/home/.besly/websitecopy/output.temp")	
+			wait 0.5
+			
+			readout=open("/boot/home/.besly/websitecopy/output.temp", "r")
+				while (not EOF(readout))
+					x=x+1
+					dim TempLines$(x)
+						line input #readout b$
+						TempLines$(x)=b$			
+						dim elements$(1)
+							numElements = split(TempLines$(x), elements$(),"\n")
+							for i = 1 to numElements
+								y=y+1
+								TEXTEDIT ADD "TE_Output", elements$(i)+"\n"
+							next i
+				wend
+				close(readout)		
+			
+			
+			OPTION SET "StartCopy", "enabled", true	
+			MENU SET "App", "About", "Enable", ProgramID$
+			MENU SET "App", "Settings", "Enable", ProgramID$
+			MENU SET "App", "Quit", "Enable", ProgramID$
+			break
+	
+			//Settings
+			case "CC_Background:"+PartTwo$+":"+PartThree$+":"+PartFour$+"|"
+				MainColorR$=PartTwo$
+				MainColorG$=PartThree$
+				MainColorB$=PartFour$
+				DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "VI_Settings"
+				DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "VI_Main"
+				DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "BV_WgetSettings"
+				TEXTEDIT COLOR "TE_Output", "bgcolor", val(MainColorR$), val(MainColorG$), val(MainColorB$)
+				DRAW SET "BGColor",  val(MainColorR$), val(MainColorG$), val(MainColorB$), "VI_About"
+				
+				Output$=System$("addattr -t string MainColorR "+MainColorR$+" /boot/home/.besly/websitecopy/settings.config")
+				Output$=System$("addattr -t string MainColorG "+MainColorG$+" /boot/home/.besly/websitecopy/settings.config")
+				Output$=System$("addattr -t string MainColorB "+MainColorB$+" /boot/home/.besly/websitecopy/settings.config")
+				
+				//Settings
+				case "CB_Mirror:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						Output$=System$("addattr -t string WGet_Mirror 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						Output$=System$("addattr -t string WGet_Mirror 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+				
+				case "CB_AdjustExtension:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						Output$=System$("addattr -t string WGet_AdjustExtension 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						Output$=System$("addattr -t string WGet_AdjustExtension 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+
+				case "CB_ConvertLinks:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						Output$=System$("addattr -t string WGet_ConvertLinks 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						Output$=System$("addattr -t string WGet_ConvertLinks 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+				
+				case "CB_PageRequisites:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						Output$=System$("addattr -t string WGet_PageRequisites 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						Output$=System$("addattr -t string WGet_PageRequisites 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+
+				case "CB_ERobotsOff:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						Output$=System$("addattr -t string WGet_ERobotsOff 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						Output$=System$("addattr -t string WGet_ERobotsOff 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+
+
+				case "CB_WaitTime:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						OPTION SET "SC_WaitTime", "enabled", true
+						Output$=System$("addattr -t string WGet_WaitTime 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						OPTION SET "SC_WaitTime", "enabled", false
+						Output$=System$("addattr -t string WGet_WaitTime 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+				
+				case "CB_LimitRate:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						OPTION SET "SC_LimitRate", "enabled", true
+						Output$=System$("addattr -t string WGet_LimitRate 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						OPTION SET "SC_LimitRate", "enabled", false
+						Output$=System$("addattr -t string WGet_LimitRate 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+				
+				case "CB_NoCookies:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						Output$=System$("addattr -t string WGet_NoCookies 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						Output$=System$("addattr -t string WGet_NoCookies 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+
+				case "CB_RetryTime:"+PartTwo$+"|"
+					if(PartTwo$="ON")then
+						OPTION SET "SC_RetryTime", "enabled", true
+						Output$=System$("addattr -t string WGet_RetryTime 1 /boot/home/.besly/websitecopy/settings.config")
+					else
+						OPTION SET "SC_RetryTime", "enabled", false
+						Output$=System$("addattr -t string WGet_RetryTime 0 /boot/home/.besly/websitecopy/settings.config")
+					endif					
+					break
+	
+				
+
+			default:
+
+		end switch
+		
+
+
+		if(window count<1) inloop = false
+			sleep 0.1
+
+wend
+
+
+sub IfExists(filename$)
+     return not system("test -e "+filename$)
+end sub	

@@ -1,0 +1,28 @@
+#! renkubasic
+
+doc Application to calculate volume
+doc of a parallelepiped
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 04 / 05 / 2021
+doc License => cardware
+
+PRINT "CALCULATION  OF THE VOLUME OF A PARALLELEPIPED ... "
+PRINT ""
+PRINT "INSERT THE SIDE 1"
+INPUT SIDE1
+
+PRINT ""
+PRINT "INSERT THE SIDE 2"
+INPUT SIDE2
+
+PRINT ""
+PRINT "INSERT THE SIDE 3"
+INPUT SIDE3
+
+
+VOLUME = SIDE1 * SIDE2 * SIDE3
+
+PRINT "VOLUME = ", VOLUME
+
+

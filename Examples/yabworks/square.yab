@@ -1,0 +1,18 @@
+#! renkubasic
+
+doc Application to calculate square
+doc
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 29/ 04 / 2021
+doc License => cardware
+
+PRINT "CALCOLUS OF AREA, PERIMETER OF A SQUARE ... "
+PRINT "WRITE LEN OF THE SIDE : "
+INPUT L1
+
+AREA = L1 * L1
+PERIM = 4 * L1
+
+PRINT "PERIMETER = ", PERIM,  "     AREA = ", AREA
+PRINT "DONE ."

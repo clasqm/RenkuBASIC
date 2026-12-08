@@ -1,0 +1,21 @@
+#! renkubasic
+doc Application to calculate a circle
+doc
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 28/ 04 / 2021
+doc License => cardware
+
+
+PRINT "CALCOLOUS OF A CIRCLE"
+
+PIGR = 3.14159
+
+PRINT "WRITE THE RADIUS ... "
+INPUT RADIUS
+
+AREA = PIGR * RADIUS * RADIUS
+PERIM = 2 * PIGR * RADIUS
+
+PRINT " PERIMETER = ", PERIM
+PRINT " AREA = ", AREA

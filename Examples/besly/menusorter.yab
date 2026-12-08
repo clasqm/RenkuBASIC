@@ -1,0 +1,345 @@
+Programname$="Haiku Menu Sorter"
+Version$="0.2"
+VersionDate$="2021.04.03"
+Developer$="Lelldorin"
+
+screenWidth = peek("desktopwidth")
+screenHeight = peek("desktopheight")
+
+ready_to_compile=1
+
+if(ready_to_compile=1)then
+	if (peek("isbound")) then
+		ProgramFolder$ = peek$("directory")
+	else
+		ProgramFolder$ = system$("pwd")
+		ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+	fi
+else
+	 ProgramFolder$="/SharedBFS/Projekte/yab/Haiku-Menu-Sorter"
+endif
+
+print ProgramFolder$
+
+//Creating config file
+if(IfExists("/boot/home/config/settings/menusorter")) then
+else
+	Output$=System$("addattr -t string FirstStart 1 /boot/home/config/settings/menusorter")	
+	if(IfExists("/boot/home/config/settings/deskbar/menu_entries")) then
+		print "folder already exists"
+		Selected = ALERT "An alternative menu is already active, this must be removed before!", "Ok", "Backup", "cancel", "warning"
+		if(Selected=1)then
+			Output$=System$("rm -r /boot/home/config/settings/deskbar/menu_entries")
+		elseif(Selected=2)then
+			Output$=System$("zip -r9yu /boot/home/Desktop/BackupAlternativeMenu.zip /boot/home/config/settings/deskbar/menu_entries")
+			Output$=System$("rm -r /boot/home/config/settings/deskbar/menu_entries")
+		else
+		
+		endif
+	else
+		
+	endif
+endif
+
+OriginalMenuFolder$="/boot/system/data/deskbar/menu"
+OriginalSortedFolder$="/boot/home/config/settings/deskbar/menusorter"
+CurrentFolderSys$="/boot/system/data/deskbar/menu"
+
+if(IfExists("/boot/home/config/settings/deskbar/menusorter")) then
+	CurrentFolderMenuSorter$="/boot/home/config/settings/deskbar/menusorter"
+else
+	Output$=System$("mkdir /boot/home/config/settings/deskbar/menusorter")
+	CurrentFolderMenuSorter$="/boot/home/config/settings/deskbar/menusorter"
+endif
+
+
+
+WINDOW OPEN screenWidth/2-340,screenHeight/2-250 to screenWidth/2+340,screenHeight/2+250, "HMS", "Haiku Menu Sorter"
+	WINDOW SET "HMS", "MaximumTo", 680, screenHeight
+	WINDOW SET "HMS", "MinimumTo", 680, 500
+	
+	LAYOUT "Top, Left", "HMS"
+	VIEW 0,0 TO  374, 25, "VI-MenuLeft", "HMS"
+		MENU "App", "About", "", "VI-MenuLeft"
+		MENU "App", "--", "", "VI-MenuLeft"
+		MENU "App", "Quit", "", "VI-MenuLeft"
+		MENU "Help", "BeSly knowledge base", "", "VI-MenuLeft"
+		MENU "Help", "BeSly Software Solutions", "", "VI-MenuLeft"
+		MENU "Help", "--", "", "VI-MenuLeft"
+		MENU "Help", "Menu Sorter Documentation", "", "VI-MenuLeft"
+		MENU "Help", "Tutorial how to structure the Haiku menu", "", "VI-MenuLeft"
+	
+	LAYOUT "Top, Left", "HMS"
+	VIEW 375,0 TO  680, 25, "VI-MenuRight", "HMS"
+		MENU "New Menu", "Create new menu folder", "", "VI-MenuRight"
+		SUBMENU "New Menu", "Add folder", "Development", "", "VI-MenuRight"	
+		SUBMENU "New Menu", "Add folder", "Documentation", "", "VI-MenuRight"	
+		SUBMENU "New Menu", "Add folder", "Games", "", "VI-MenuRight"
+		SUBMENU "New Menu", "Add folder", "Internet", "", "VI-MenuRight"
+		SUBMENU "New Menu", "Add folder", "Media", "", "VI-MenuRight"
+		SUBMENU "New Menu", "Add folder", "Network", "", "VI-MenuRight"		
+		SUBMENU "New Menu", "Add folder", "Office", "", "VI-MenuRight"		
+		SUBMENU "New Menu", "Add folder", "Painting", "", "VI-MenuRight"
+		SUBMENU "New Menu", "Add folder", "System", "", "VI-MenuRight"
+		SUBMENU "New Menu", "Add folder", "Tools", "", "VI-MenuRight"
+		MENU "New Menu", "--", "", "VI-MenuRight"
+		MENU "New Menu", "Remove", "", "VI-MenuRight"
+			MENU SET  "New Menu", "Remove", "disable", "VI-MenuRight"
+		
+	LAYOUT "Top, Left", "HMS"
+	VIEW 5,5 TO 675,80, "VI-SwitchesTop", "HMS"
+		//DRAW SET "BGColor", 300,200,100, "VI-SwitchesTop"
+		BUTTON 5,25 TO 295,65, "BTActivate", "Activate", "VI-SwitchesTop"
+		BUTTON 375,25 TO 665,65, "BTDeactivate", "Deactivate", "VI-SwitchesTop"
+			OPTION SET "BTDeactivate", "enabled", false		
+		
+	LAYOUT "Top, Left, Bottom", "HMS"	
+	BOXVIEW 5,80 TO 305,495, "VI-SysMenu", "Original menu", 2, "HMS"
+	//VIEW 5,90 TO 305,495, "VI-SysMenu", "HMS"
+		//DRAW SET "BGColor", 100,200,300, "VI-SysMenu"
+		COLUMNBOX 5,5 TO 290,390, "CB-SysMenu", HasHScrollbar, Option$, "VI-SysMenu"
+			COLUMNBOX COLUMN "CB-SysMenu", "", 1, 40, 40, 40, "align-center"
+			COLUMNBOX COLUMN "CB-SysMenu", "Entry", 2, 219, 219, 219, "align-left"
+						
+			ReadoutSysMenuFolder()
+	
+	
+	LAYOUT "Top, Left, Bottom", "HMS"
+	VIEW 310,90 TO 370,495, "VI-SwitchesMiddle", "HMS"
+		//DRAW SET "BGColor", 300,200,100, "VI-SwitchesMiddle"
+		LAYOUT "Top, Left", "HMS"
+		BUTTON 5,5 TO 55,190, "BTCopy", ">", "VI-SwitchesMiddle"
+			OPTION SET "BTCopy", "enabled", false	
+		BUTTON 5,205 TO 55,395, "BTRemove", "<", "VI-SwitchesMiddle"
+			OPTION SET "BTRemove", "enabled", false	
+			
+	LAYOUT "Top, Left, Bottom", "HMS"
+	BOXVIEW 375,80 TO 675,495, "VI-SortedMenu", "Original menu", 2, "HMS"
+	//VIEW 375,90 TO 675,495, "VI-SortedMenu", "HMS"
+		//DRAW SET "BGColor", 100,200,300, "VI-SortedMenu"
+		COLUMNBOX 5,5 TO 290,390, "CB-MenuSorterList", HasHScrollbar, Option$, "VI-SortedMenu"
+			COLUMNBOX COLUMN "CB-MenuSorterList", "", 1, 40, 40, 40, "align-center"
+			COLUMNBOX COLUMN "CB-MenuSorterList", "Entry", 2, 219, 219, 219, "align-left"
+		
+			ReadoutMenuSorterFolder()
+
+	//Main Loop
+	dim part$(1)
+	inloop = true
+	while(inloop)
+	    msg$ = message$
+	    if (split(msg$, part$(), ":|") > 2) then
+	    		PartOne$=part$(1)
+	    		PartTwo$ = part$(2)
+	    		PartThree$ = part$(3)
+	   	fi
+	   	if (split(msg$, part$(), ":|") > 3) then
+	   			PartFour$ = part$(4)
+	   	fi
+	   	if (msg$ <> "") print msg$	 
+  		
+	   		switch msg$	
+	   	
+	   	//About
+	   	case "VI-MenuLeft:App:About|"
+	   		ALERT Programname$+"\n\nVersion: "+Version$+" / "+VersionDate$+"\nCopyrigh: 2015-2021 Lelldorin\nDeveloper: Lelldorin\nVendor: BeSly Software Solutions\n\nA little tool to sort you menu entries. You can plan your complete menu and then activate during the activate button. If you deactivate the menu, you get back the original Haiku menu. On this way you lost no data.\n\nAttention: If you activate the menu, you have to update all newly installed programs afterwards, these are not inserted automatically.", "Ok", "info"
+	   		break
+	   	
+	   	//Window close	   		
+		case "HMS:_QuitRequested|"
+		case "VI-MenuLeft:App:Quit|"
+			WINDOW CLOSE "HMS"
+			break
+			
+		//Activate/Deactivate Sorted Menu
+		case "BTActivate|"
+			Output$=System$("ln -s "+CurrentFolderMenuSorter$+" /boot/home/config/settings/deskbar/menu_entries")
+			OPTION SET "BTActivate", "enabled", false		
+			OPTION SET "BTDeactivate", "enabled", true		
+			break
+			
+		case "BTDeactivate|"
+			Output$=System$("rm -r /boot/home/config/settings/deskbar/menu_entries")
+			OPTION SET "BTActivate", "enabled", true		
+			OPTION SET "BTDeactivate", "enabled", false		
+			break
+			
+		//Selection Columnboxes
+		case "CB-SysMenu:_Select:"+PartThree$+"|"
+			SelectedItemLeft$ = COLUMNBOX GET$ "CB-SysMenu", 2, val(PartThree$)
+			OPTION SET "BTCopy", "enabled", true	
+			break	   		
+	   	case "CB-MenuSorterList:_Select:"+PartThree$+"|"
+	   		SelectedItemRight$ = COLUMNBOX GET$ "CB-MenuSorterList", 2, val(PartThree$)
+			OPTION SET "BTRemove", "enabled", true	
+			MENU SET  "New Menu", "Remove", "enable", "VI-MenuRight"
+			break	
+		
+		//Invoke Columnboxes
+		case "CB-SysMenu:_Invoke:"+PartThree$+"|"
+			if(PartTwo$="_Invoke")then	
+				if(SelectedItemLeft$="..")then	
+					dim SplitLeftFolderBrowes$(1)
+						h = split(CurrentFolderSys$, SplitLeftFolderBrowes$(), "/")
+						pathlenAll=len(CurrentFolderSys$)
+						pathlenSingle=len(SplitLeftFolderBrowes$(h))
+						CurrentFolderSys$=left$(CurrentFolderSys$, pathlenAll-pathlenSingle-1)
+						ReadoutSysMenuFolder()
+				else
+					CurrentFolderSys$=CurrentFolderSys$+"/"+SelectedItemLeft$
+					ReadoutSysMenuFolder()
+				endif
+			else
+				
+			endif
+		
+			break	
+			
+		case "CB-MenuSorterList:_Invoke:"+PartThree$+"|"
+			if(PartTwo$="_Invoke")then	
+				if(SelectedItemRight$="..")then
+					dim SplitRightFolderBrowes$(1)
+						h = split(CurrentFolderMenuSorter$, SplitRightFolderBrowes$(), "/")
+						pathlenAll=len(CurrentFolderMenuSorter$)
+						pathlenSingle=len(SplitRightFolderBrowes$(h))
+						CurrentFolderMenuSorter$=left$(CurrentFolderMenuSorter$, pathlenAll-pathlenSingle-1)
+						ReadoutMenuSorterFolder()
+				else
+					CurrentFolderMenuSorter$=CurrentFolderMenuSorter$+"/"+SelectedItemRight$
+					ReadoutMenuSorterFolder()
+				endif
+			else
+				
+			endif
+		
+			break	
+			
+			
+		//Link menu entries
+		case "BTCopy|"
+			print CurrentFolderMenuSorter$
+			Output$=System$("ln -s "+CurrentFolderSys$+"/"+SelectedItemLeft$+" "+CurrentFolderMenuSorter$)
+			ReadoutMenuSorterFolder()
+			break	
+				   	
+	   	//Add folder
+	   	case "VI-MenuRight:New Menu:Add folder:"+PartFour$+"|"
+	   		Output$=System$("mkdir "+CurrentFolderMenuSorter$+"/"+PartFour$)
+	   		ReadoutMenuSorterFolder()
+	   		break	
+	   	
+	   	//Remove folder
+	   	case "BTRemove|"	
+	   	case "VI-MenuRight:New Menu:Remove|"
+	   		Output$=System$("rm -r "+CurrentFolderMenuSorter$+"/"+SelectedItemRight$)
+	   		ReadoutMenuSorterFolder()
+	   		break
+	   		
+	   	//Create new FOlder
+	   	case "VI-MenuRight:New Menu:Create new menu folder|"
+	   		WINDOW OPEN screenWidth/2-150,screenHeight/2-28 TO screenWidth/2+150,screenHeight/2+28, "NewFolder", "New Folder" 
+				WINDOW SET "NewFolder", "Flags", "Not-Resizable"
+				
+				TEXTCONTROL 5,5 TO 295,25, "TC_NewFolder", "Enter Folder Name: ", "", "NewFolder"
+				OPTION SET "TC_NewFolder", "focus", true
+				BUTTON 5,30 TO 105,50, "BT_CreateFolder", "Create", "NewFolder"
+				BUTTON 195, 30 TO 295, 50, "BT_CreateFolderCancel", "Cancel", "NewFolder"
+	   		break
+	   		
+	   	case "BT_CreateFolder|"
+	   		NewFolderName$ = TEXTCONTROL GET$ "TC_NewFolder"
+			Output$=System$("mkdir "+CurrentFolderMenuSorter$+"/"+"\""+NewFolderName$+"\"")
+			ReadoutMenuSorterFolder()
+			wait 0.5
+			WINDOW CLOSE "NewFolder"
+	   		break
+	   	
+	   	case "BT_CreateFolderCancel|"
+	   		WINDOW CLOSE "NewFolder"
+	   		break	
+	   		
+	   	//Help addresses
+	   	case "VI-MenuLeft:Help:"+PartThree$+"|"
+	   		if(PartThree$="BeSly knowledge base")then
+	   			LAUNCH "http://www.besly.de"
+	   		elseif(PartThree$="BeSly Software Solutions")then
+	   			LAUNCH "https://software.besly.de"
+	   		elseif(PartThree$="Tutorial how to structure the Haiku menu")then
+	   			LAUNCH "https://besly.de/index.php/en/preferences/pattering-the-haiku-menu"
+	   		elseif(PartThree$="Menu Sorter Documentation")then	
+	   			LAUNCH "https://besly.de/index.php/en/system-tools/menu-sorter/menu-sorter-description"	   		
+	   		else
+	   		
+	   		endif
+	   		break
+	   		
+			default:
+		
+		end switch
+		
+	if(window count<1) inloop = false
+	sleep 0.05
+wend
+
+
+sub ReadoutSysMenuFolder()
+	print CurrentFolderSys$
+	COLUMNBOX CLEAR "CB-SysMenu"
+	SysMenu$=system$("ls -G -1 "+CurrentFolderSys$)
+	x=0
+	i=0
+	dim SplitDirSysMenu$(1)
+		b = split(SysMenu$, SplitDirSysMenu$(), "\n")
+		if(CurrentFolderSys$=OriginalMenuFolder$)then
+			x=0
+		else
+			COLUMNBOX ADD "CB-SysMenu", 2, x, 40, ".."
+			x=1
+		endif
+		print CurrentFolderSys$
+		for i = 1 to b-1
+			x=x+1		
+			COLUMNBOX ADD "CB-SysMenu", 1, x, 40, "__Path__="+"\""+CurrentFolderSys$+"/"+SplitDirSysMenu$(i)+"\""
+			COLUMNBOX ADD "CB-SysMenu", 2, x, 40, SplitDirSysMenu$(i)
+		next i
+end sub
+
+sub ReadoutMenuSorterFolder()
+	COLUMNBOX CLEAR "CB-MenuSorterList"
+	ListSortedMenu$=system$("ls -G -1 "+CurrentFolderMenuSorter$)
+	x=0
+	i=0
+	dim SplitDirMenuSorter$(1)
+	
+		if(CurrentFolderMenuSorter$=OriginalSortedFolder$)then
+			print "original"
+			x=0
+		else
+			print "anders"
+			COLUMNBOX ADD "CB-MenuSorterList", 2, x, 40, ".."
+			x=1
+		endif
+		b = split(ListSortedMenu$, SplitDirMenuSorter$(), "\n")
+		for i = 1 to b-1
+			x=x+1
+			COLUMNBOX ADD "CB-MenuSorterList", 1, x, 40, "__Path__="+CurrentFolderMenuSorter$+"/"+SplitDirMenuSorter$(i)
+			COLUMNBOX ADD "CB-MenuSorterList", 2, x, 40, SplitDirMenuSorter$(i)
+		next i
+end sub
+
+//Check if a file or folder already exisits
+sub IfExists(filename$)
+     return not system("test -e "+filename$)
+end sub
+  
+sub IfFile(filename$)
+	return not system("test -f "+filename$)
+end sub
+
+sub IfSymbolicLink(filename$)
+	return not system("test -L "+filename$)
+end sub
+
+sub IfDirectory(filename$)
+	return not system("test -d "+filename$)
+end sub

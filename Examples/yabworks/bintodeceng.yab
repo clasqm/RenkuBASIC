@@ -1,0 +1,31 @@
+#! renkubasic
+doc Application to convert number
+doc from binary to decimal
+doc
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 22 / 04 / 2021
+doc License => cardware
+
+PRINT "input the number you want in binary system : "
+INPUT NUM$
+
+LENGHTBIN = LEN(NUM$)
+
+NUMDEC = 0
+
+FOR I = 0 TO (LENGHTBIN - 1)
+
+	POSIZ = LENGHTBIN - I
+		
+	CIFRA$ = MID$(NUM$, POSIZ, 1)
+	
+	CIFRADEC = VAL(CIFRA$)
+	
+	NUMDEC = NUMDEC +  (2 ^ I) * CIFRADEC
+			 
+
+NEXT I
+
+PRINT "number in decimal system  =   ", NUMDEC
+	 

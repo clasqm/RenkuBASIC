@@ -1,0 +1,317 @@
+#!/bin/env renkubasic
+################################
+############# Prologue #############
+################################
+
+//Yabadabbadoo notification
+########DO NOT RENAME THIS FILE!########
+//Yabadabbadoo needs it to function.
+ 
+//*************************
+//*****Global Variables****
+//*************************
+ 
+## Technically, yab does not require you to declare global variables,
+##It just is a really, really good idea to do it anyway.
+ProgramName$ = "setpermissions"
+// set DEBUG = 1 to print out all messages on the console
+DEBUG = 0
+//change this to DEBUG = 0 when you are ready to bind the program for distribution
+winx = 100
+winy = 100
+//placeholders for a proper positioning save and retrieval system
+loadedfile$ = ""
+chmodfoldervar$ = " -R "
+RecurseDirectory=0
+dropfileheretext$ = "DROP YOUR FILE OR FOLDER HERE."
+makereadabletext$ = "Make readable"
+makewritabletext$ = "Make writable"
+makeexecutabletext$ = "Make executable"
+makeunreadabletext$ = "Make unreadable"
+makeunwritabletext$ = "Make unwritable"
+ makeunexecutabletext$ = "Make unexecutable"
+setmodificationdatetext$ = "Set modification date to NOW"
+forcemimetext$ = "Force MIME recognition"
+recursetext$ = "Recurse into folder(s)"
+linkwarningtext$ = "The file you dropped is a link. Please be careful when setting attributes on links. The result may not be what you want."
+timewarningtext$ = "Setting modification dates on a directory will only recurse ONE level as a safety measure. See the Setpermissions documentation."
+mimewarningtext$ = "Setting of MIME types in a directory ALWAYS does a full recurse, regardless of the checkbox setting. See the Setpermissions documentation."
+winwidth = 440
+
+if (DEBUG) then
+	print langdir$
+	print locale$
+	print dropfileheretext$
+	print makereadabletext$
+	print makewritabletext$
+	print makeexecutabletext$
+	print makeunreadabletext$
+	print makeunwritabletext$
+	print makeunexecutabletext$
+	print setmodificationdatetext$
+	print forcemimetext$
+	print recursetext$
+	print openfiletext$
+	print linkwarningtext$
+	print timewarningtext$
+	print mimewarningtext$
+	print winwidth
+endif
+
+##########################
+######Preliminary Commands#####
+##########################
+
+## Commands to run before the Main Loop come here.
+## e.g. setting up a window with a menu.
+ 
+OpenWindow()
+ 
+#######End of Prologue#######
+
+
+//Yabadabbadoo notification
+########DO NOT RENAME THIS FILE!########
+//Yabadabbadoo needs it to function.
+
+//Main Message Loop
+dim msg$(1)
+while(not leavingLoop)
+	nCommands = token(message$, msg$(), "|")
+	for everyCommand = 1 to nCommands
+		if(DEBUG and msg$(everyCommand)<>"") print msg$(everyCommand)
+		switch(msg$(everyCommand))
+			case "_QuitRequested":
+			case "MainWindow:_QuitRequested":
+				leavingLoop = true
+				break
+			case "readablebutton"
+				if loadedfile$ = "" break
+				ChangeMode("chmod a+r")
+				break
+			case "writablebutton"
+				if loadedfile$ = "" break
+				ChangeMode("chmod a+w")
+				break
+			case "executablebutton"
+				if loadedfile$ = "" break
+				ChangeMode("chmod a+x")
+				break
+			case "unreadablebutton"
+				if loadedfile$ = "" break
+				ChangeMode("chmod a-r")
+				break
+			case "unwritablebutton"
+				if loadedfile$ = "" break
+				ChangeMode("chmod a-w")
+				break
+			case "unexecutablebutton"
+				if loadedfile$ = "" break
+				ChangeMode("chmod a-x")
+				break
+			case "recursivecheck:OFF"
+				RecurseDirectory =0
+				break
+			case "recursivecheck:ON"
+				RecurseDirectory =1
+				break
+			case "touchbutton"
+				if loadedfile$ = "" break
+				if (RecurseDirectory) then
+					system("cd '" + loadedfile$ + "';touch *")
+					system("notify  --title Setpermisions --timeout 5 '" + timewarningtext$ +"' &")
+				endif
+				system("touch '" + loadedfile$ + "'")
+				break
+			case "mimebutton"
+				if loadedfile$ = "" break
+				if FileorDir(loadedfile$) system("notify  --title Setpermisions --timeout 5 '" + mimewarningtext$ +"' &")
+				system("mimeset -F '"+ loadedfile$ + "'")
+			default:
+				break
+		end switch
+		if left$(msg$(everyCommand),18) ="dropzone:_Dropped:" 	then 
+			loadedfile$ = ExamineFile$((mid$(msg$(everyCommand),19)))
+		endif
+	next everyCommand
+wend
+
+CloseWindow()
+
+end
+
+sub ChangeMode(dothis$)
+	if (RecurseDirectory) dothis$ = dothis$ + chmodfoldervar$
+	dothis$ = dothis$ + " '" + loadedfile$  + "'"
+	system(dothis$)
+	ChWindowTab(loadedfile$)
+end sub
+
+sub ChWindowTab(thefile$)
+	local permissions$, accessdate$,filemimetype$
+	permissions$ = mid$(system$("ls -oLd '" + thefile$ + "'"), 2,9)
+	accessdate$ = left$(system$("stat --format=%y '" + thefile$ + "'"),10)
+	filemimetype$= system$("file -ib '" + thefile$ + "'")
+	draw flush "dropzone"
+	DropzoneBorder()
+	draw text 6,30, permissions$, "dropzone"
+	draw text 70, 30, accessdate$, "dropzone"
+	draw text 150,30, filemimetype$, "dropzone"
+	window set "MainWindow", "title", thefile$  
+end sub
+
+sub CloseWindow()
+	//Close down the main window
+	window close "MainWindow"
+end sub
+
+sub DropzoneBorder()
+	local viewwidth
+	viewwidth = view get "dropzone", "width"
+	draw set true, "HighSolidFill"
+	draw rect 1,1 to viewwidth-1 ,49, "dropzone"
+	draw rect 3,3 to viewwidth - 3,47, "dropzone"
+end sub
+
+sub DropzoneIntroText()
+	local viewwidth
+	viewwidth = view get "dropzone", "width"
+	draw text 5, 20, dropfileheretext$, "dropzone"
+//	text 5, 18 to viewwidth-5, 28, "introtext", dropfileheretext$, "dropzone"
+//	text set "introtext", "align-center"
+end sub
+
+sub ExamineFile$(thefile$)
+	if FileorLink(thefile$) Alert linkwarningtext$,"OK","warning"
+	if FileorDir(thefile$) then
+		option set "recursivecheck", "enabled", true
+		checkbox set "recursivecheck", true
+		RecurseDirectory = 1
+	else
+		option set "recursivecheck", "enabled", false
+		checkbox set "recursivecheck", false
+		RecurseDirectory = 0
+	endif
+	ChWindowTab(thefile$)
+	return thefile$
+end sub
+
+#################################################
+sub FileorDir(pathname$)
+#determines if a passed filename is a file or a directory
+#returns 1 if the passed variable is a directory
+#returns 0 if it is a file
+#################################################
+	local isadir
+	isadir = not system("test -d '" + pathname$ + "'")
+	switch isadir
+		case 1
+			return isadir
+			break
+		default
+			return 0
+			break
+		end switch
+end sub
+
+#################################################
+ sub FileorLink(pathname$)
+#determines if a passed filename is a file/directory or a symlink
+#returns 1 if the passed variable is a link
+#returns 0 if it is a file/directory
+#################################################
+	local isalink
+	isalink = not system("test -L '" + pathname$ + "'")
+	switch isalink
+		case 1
+			return isalink
+			break
+		default
+			return 0
+			break
+		end switch
+end sub
+
+sub MakeButtons()
+	local rowx, originalrowx, coly, buttonwidth,buttonheight, interval, startcheckbox
+	interval = 5
+	rowx= interval: originalrowx= rowx
+	coly = 55
+	buttonwidth =  int((window get "MainWindow", "width" - (interval *4)) /3)
+	buttonheight = 35
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "readablebutton", makereadabletext$, "MainWindow"
+		rowx = rowx + buttonwidth + interval
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "writablebutton", makewritabletext$, "MainWindow"
+		rowx = rowx + buttonwidth + interval
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "executablebutton", makeexecutabletext$, "MainWindow"
+	coly = coly + buttonheight + interval
+	rowx = originalrowx
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "unreadablebutton", makeunreadabletext$, "MainWindow"
+		rowx = rowx + buttonwidth + interval
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "unwritablebutton", makeunwritabletext$, "MainWindow"
+		rowx = rowx + buttonwidth + interval
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "unexecutablebutton", makeunexecutabletext$, "MainWindow"
+	coly = coly + buttonheight + interval
+	rowx = originalrowx
+	buttonwidth = int((window get "MainWindow", "width" /2) - (interval * 1.5))
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "touchbutton", setmodificationdatetext$, "MainWindow"
+		rowx = rowx + buttonwidth + interval
+		button rowx,coly TO rowx+buttonwidth,coly + buttonheight, "mimebutton", forcemimetext$, "MainWindow"
+	startcheckbox = (coly + buttonheight + 5) 
+	checkbox interval,startcheckbox, "recursivecheck", recursetext$, false, "MainWindow"
+	option set "recursivecheck", "enabled", false
+	//checkbox int((window get "MainWindow", "width" /2) +interval),startcheckbox, "openfilecheck", openfiletext$, false, "MainWindow"
+	//maybe in next version, OK?
+end sub
+
+sub OpenWindow()
+	//Setup the main window here
+	local winheight, startcheckbox
+	if winwidth = 0 winwidth=500 // default in case this is missing from a locale file.
+	winheight =200
+	//If the layout engine changes and the button text looks squashed, 
+	//winwidth should be the only variable you need to change.
+	//it is the last line in the localization file
+	//
+	//winx and winy are global variables - initialised in the prologue - can be used to remember window positioning in a later version. 
+	window open winx,winy to (winx + winwidth), (winy+winheight), "MainWindow", "SetPermissions"
+		window set "MainWindow", "flags","Not-Resizable"
+		window set "MainWindow", "flags","Not-Zoomable"
+		window set "MainWindow", "flags", "Accept-First-Click"
+		draw set "DejaVu Sans, Book, 12", "MainWindow"
+	view 0, 0 to winwidth,50, "dropzone", "MainWindow"
+		DropzoneBorder(): 
+		DropzoneIntroText()
+		view dropzone "dropzone"
+	MakeButtons()
+end sub
+
+#################################################
+sub StripLFoffSysCmd$(tempval$)
+//remove LF from the results of a system call
+//if the results of a System() or System$() command end on a LF (most do),
+//strip the LF off and return the resulting string
+#################################################
+	if instr(tempval$, "\n", len(tempval$)) <> 0 then //if the string ends with a LF
+		tempval$ = left$(tempval$, len(tempval$)-1) //strip off trailing newline
+	endif
+	return tempval$
+end sub
+
+#################################################
+sub WhereAmI$()
+//returns the current directory from which the program is running
+//requires yab 2.7.5 or better
+#################################################	local path$
+	path$=attribute get$ "","" 
+	//only works in a bound or compiled version,
+	//hence the fallback if we are running from a script
+	if path$="" path$ = OldWhereAmI$()
+	// I prefer not to add the trailing slash at this point
+	return path$
+end sub
+
+########################################
+###DATA statements, if any, come here###
+########################################
+

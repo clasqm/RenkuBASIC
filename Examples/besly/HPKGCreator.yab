@@ -1,0 +1,2310 @@
+Programname$="HPKG Creator"
+AppVersion$="1.8-7"
+AppDate$="2022-02-23"
+AppDeveloper$="Lelldorin"
+
+screenWidth = peek("desktopwidth")
+screenHeight = peek("desktopheight")
+found=0
+
+ready_to_compile=1
+
+if(ready_to_compile=1)then
+	if (peek("isbound")) then
+		ProgramFolder$ = peek$("directory")
+	else
+		ProgramFolder$ = system$("pwd")
+		ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+	fi
+else
+	 ProgramFolder$="/SharedBFS/Projekte/yab/HPKGCreator"
+endif
+
+if(IfExists("/boot/home/.besly")) then
+else
+	Output$=System$("mkdir /boot/home/.besly")
+endif
+
+if(IfExists("/boot/home/.besly/hpkg-creator")) then
+else
+	Output$=System$("mkdir /boot/home/.besly/hpkg-creator")
+endif
+
+if(IfExists("/boot/home/.besly/hpkg-creator/temp")) then
+	PackageFolder$="/boot/home/.besly/hpkg-creator/temp"
+else
+	Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp")
+	PackageFolder$="/boot/home/.besly/hpkg-creator/temp"
+endif
+
+if(IfExists("/boot/home/.besly/hpkg-creator/projects")) then
+	ProjectsFolder$="/boot/home/.besly/hpkg-creator/projects"
+else
+	Output$=System$("mkdir /boot/home/.besly/hpkg-creator/projects")
+	ProjectsFolder$="/boot/home/.besly/hpkg-creator/projects"
+endif
+
+if(IfExists("/boot/home/config/settings/.besly")) then
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly")
+endif
+
+if(IfExists("/boot/home/config/settings/.besly/HPKGCreator")) then
+	SettingsFolder$="/boot/home/config/settings/.besly/HPKGCreator"
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly/HPKGCreator")
+	SettingsFolder$="/boot/home/config/settings/.besly/HPKGCreator"
+endif
+
+if(IfExists(SettingsFolder$+"/architecture.info")) then
+	Output$=System$("rm -r "+SettingsFolder$+"/architecture.info")
+	writefile = open(SettingsFolder$+"/architecture.info", "a")
+		print #writefile "any"
+		print #writefile "x86"
+		print #writefile "x86_gcc2"
+		print #writefile "x86_64"
+		print #writefile "ppc"
+		print #writefile "arm"
+		print #writefile "m68k"
+		print #writefile "source"	
+	close(writefile)
+	
+else
+	writefile = open(SettingsFolder$+"/architecture.info", "a")
+		print #writefile "any"
+		print #writefile "x86"
+		print #writefile "x86_gcc2"
+		print #writefile "x86_64"
+		print #writefile "ppc"
+		print #writefile "arm"
+		print #writefile "m68k"
+		print #writefile "source"	
+	close(writefile)
+endif
+
+//if(IfExists(SettingsFolder$+"/licenses.info")) then
+//else
+//	writefile = open(SettingsFolder$+"/licenses.info", "a")
+//		print #writefile "Artistic"
+//		print #writefile "BSD (2-clause)"
+//		print #writefile "BSD (3-clause)"
+//		print #writefile "BSD (4-clause)"
+//		print #writefile "FreeType"
+//		print #writefile "GNU GPL v1"
+//		print #writefile "GNU GPL v2"
+//		print #writefile "GNU GPL v3"
+//		print #writefile "GNU LGPL v2"
+//		print #writefile "GNU LGPL v2.1"
+//		print #writefile "GNU LGPL v3"
+//		print #writefile "Jam"	
+//		print #writefile "MIT"
+//		print #writefile "MPL v1.1"
+//		print #writefile "MPL v2.0"
+//		print #writefile "Public Domain"
+//		print #writefile "Python"
+//		print #writefile "WebKit Apple"
+//		print #writefile "Zlib"
+//	close(writefile)
+//endif
+
+if(IfExists("/boot/home/config/settings/.besly/HPKGCreator/post-install-scripts")) then
+	PISFolder$="/boot/home/config/settings/.besly/HPKGCreator/post-install-scripts"
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly/HPKGCreator/post-install-scripts")
+	PISFolder$="/boot/home/config/settings/.besly/HPKGCreator/post-install-scripts"
+endif
+
+if(IfExists(PISFolder$+"/empty.info")) then
+else
+	writefile = open(PISFolder$+"/empty.info", "a")
+		print #writefile "#!/bin/sh"
+	close(writefile)
+endif
+
+if(IfExists(PISFolder$+"/unzip-data.info")) then
+else
+	writefile = open(PISFolder$+"/unzip-data.info", "a")
+		print #writefile "#!/bin/sh"
+		print #writefile "cd /;unzip -o /boot/system/apps/PackageName/data.zip\n"
+		print #writefile "#Change name 'PackageName' to the package name."
+	close(writefile)
+endif
+
+if(IfExists(PISFolder$+"/create-folder.info")) then
+else
+	writefile = open(PISFolder$+"/create-folder.info", "a")
+		print #writefile "#!/bin/sh"
+		print #writefile "mkdir /boot/home/'FolderName'\n"
+		print #writefile "#Change name 'FolderName' to the name of the needed folder."
+	close(writefile)
+endif
+
+//Options
+
+if(IfExists("/boot/home/config/settings/hpkgcreator.cfg")) then
+	GetProgramSettings()
+else
+	writefile = open("/boot/home/config/settings/hpkgcreator.cfg", "a")
+	close(writefile)
+	Output$=System$("addattr -t string OutputFolder /boot/home/Desktop /boot/home/config/settings/hpkgcreator.cfg")	
+
+	GetProgramSettings()	
+endif
+
+
+
+//Global Variables
+
+
+SystemVersion$=System$(trim$("uname -v"))
+	if(right$(SystemVersion$,1) = "\n")then
+		wordlen=len(SystemVersion$)
+		SystemVersion$= left$(SystemVersion$,wordlen-1)
+	endif
+	dim Hrev$(1)
+		hrev_sp= split(SystemVersion$, Hrev$(), " ")
+		SystemVersion$=Hrev$(1)
+
+Architecture$="x86_64"
+
+
+WINDOW OPEN screenWidth/2-400,screenHeight/2-340 TO screenWidth/2+400,screenHeight/2+340, "HPKGCreator", "HPKG Creator" 
+	//WINDOW SET "HPKGCreator", "MinimumTo", 600,500
+	WINDOW SET "HPKGCreator", "MaximumTo", screenWidth,screenHeight
+	WINDOW SET "HPKGCreator", "Flags", "Not-Resizable, Not-Zoomable"
+	
+	VIEW 0,0 TO 800,20, "VI_Menu", "HPKGCreator"
+	
+	CreateMenu()
+	
+	
+	
+	STACKVIEW 0,22 TO 800,640, "SV_HPKGCreator", 4, "HPKGCreator"
+	//STACKVIEW SET "SV_HPKGCreator", 3
+	
+	//Stack Options	
+	BOXVIEW 5,7 TO 794,615, "BV_Options", "options", 1, "SV_HPKGCreator4"
+		TEXTCONTROL 10,25 TO 660,45, "TC_PackageOutputFolder", "HPKG Output folder:", PackageOutputFolder$, "BV_Options"
+			BUTTON 670,25 TO 770,48, "BT_SelectPackageOutputFolder", "select", "BV_Options"
+		
+		BUTTON 5,560 TO 670,580, "BT_SaveOptions", "save options", "BV_Options"
+		BUTTON 677,560 TO 777,580, "BT_CancelOptions", "cancel", "BV_Options"
+		//PackageOutputFolder$
+
+
+	VIEW 800/2-32,186 TO 800/2+32,250, "VI_LoadingIcon", "SV_HPKGCreator1"
+	LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading1.png", "VI_LoadingIcon"
+	wait 0.1
+	STATUSBAR 100,290 to 700, 320, "STB_Loading", "Loading UI...", "", "SV_HPKGCreator1"
+	
+	
+	SPLITVIEW 0,0 TO 800,618, "SV_PackageInfo", 0, 1,  "SV_HPKGCreator2"
+	//SPLITVIEW 0,22 TO 800,640, "SV_PackageInfo", 0, 1,  "HPKGCreator"
+		SPLITVIEW SET"SV_PackageInfo", "Divider", 630
+	
+	//Spiltview 1 - Inpout mask
+		BOXVIEW 5,7 TO 794,595, "BV_PackageInfo", "Package Info", 1, "SV_PackageInfo1"
+			VIEW DROPZONE "SV_PackageInfo1"
+		
+			//left
+			DRAW TEXT 16,20, "Package Name:", "BV_PackageInfo"
+			TEXTCONTROL 10,35 TO 310,55, "TC_Name", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Name", "Enter Package "+Chr$(34)+"Name"+Chr$(34)+"\n(need to be without free space between the words)"
+			
+			DRAW TEXT 16,82, "Version:", "BV_PackageInfo"
+			TEXTCONTROL 10,97 TO 260,117, "TC_Version1", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Version1", "Enter "+Chr$(34)+"Version"+Chr$(34)+" number"
+			TEXTCONTROL 270,97 TO 310,117, "TC_Version2", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Version2", "Enter "+Chr$(34)+"Build"+Chr$(34)+" number"
+				
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 5
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading2.png", "VI_LoadingIcon"
+			wait 0.1
+			DRAW TEXT 16,144, "Packager:", "BV_PackageInfo"
+			TEXTCONTROL 10,159 TO 310,206, "TC_Packager", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Packager", "Enter "+Chr$(34)+"Packager"+Chr$(34)
+		
+			DRAW TEXT 16,206, "Vendor:", "BV_PackageInfo"
+			TEXTCONTROL 10,221 TO 310,241, "TC_Vendor", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Vendor", "Enter "+Chr$(34)+"Vendor"+Chr$(34)
+		
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 10
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading3.png", "VI_LoadingIcon"
+			wait 0.1
+			DRAW TEXT 16,268, "Url:", "BV_PackageInfo"
+			TEXTCONTROL 10,283 TO 310,303, "TC_Url", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Url", "Enter Project "+Chr$(34)+"Url"+Chr$(34)
+				
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 15
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading1.png", "VI_LoadingIcon"
+			wait 0.1
+			DRAW TEXT 16,330, "Summary:", "BV_PackageInfo"
+			TEXTCONTROL 10,345 TO 310,365, "TC_Summary", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Summary", "Enter Project "+Chr$(34)+"Summary"+Chr$(34)
+			
+			DRAW TEXT 16,392, "Description:", "BV_PackageInfo"
+			TEXTEDIT 16,407 TO 770,555, "TE_Description", 3, "BV_PackageInfo"
+				TOOLTIP "TE_Description", "Enter Project"+Chr$(34)+"Description"+Chr$(34)
+		
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 20
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading2.png", "VI_LoadingIcon"
+			wait 0.1
+			//right
+			DRAW TEXT 326,20, "Copyrights:", "BV_PackageInfo"
+			TEXTCONTROL 320,35 TO 620,55, "TC_Copyrights", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Copyrights", "Enter "+Chr$(34)+"Copyright"+Chr$(34)
+			BUTTON 575,10 TO 595,30, "BT_Copyrights", ">", "BV_PackageInfo"	
+				TOOLTIP "BT_Copyrights", "Add "+Chr$(34)+"Copyright"+Chr$(34)
+			BUTTON 600,10 TO 620,30, "BT_CopyrightsRemove", "x", "BV_PackageInfo"
+				OPTION SET "BT_CopyrightsRemove", "enabled", false
+				TOOLTIP "BT_CopyrightsRemove", "Remove selected "+Chr$(34)+"Copyright"+Chr$(34)
+			LISTBOX 630,10 TO 770,57, "LB_Copyrights", 1, "BV_PackageInfo"
+				TOOLTIP "LB_Copyrights", "Liste of "+Chr$(34)+"Copyrights"+Chr$(34)
+		
+			DRAW TEXT 326,82, "Licenses:", "BV_PackageInfo"
+			TEXTCONTROL 320,97 TO 620,131, "TC_Licenses", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Licenses", "Enter "+Chr$(34)+"Licenses"+Chr$(34)
+			DROPBOX 430,68 TO 570,88, "DB_Licenses", "", "BV_PackageInfo"
+				TOOLTIP "DB_Licenses", "Select a supported "+Chr$(34)+"License"+Chr$(34)
+				ReadLicenses()		
+			BUTTON 575,72 TO 595,92, "BT_Licenses", ">", "BV_PackageInfo"
+				TOOLTIP "BT_Licenses", "Add "+Chr$(34)+"License"+Chr$(34)
+			BUTTON 600,72 TO 620,92, "BT_LicensesRemove", "x", "BV_PackageInfo"
+				OPTION SET "BT_LicensesRemove", "enabled", false
+				TOOLTIP "BT_LicensesRemove", "Remove selected "+Chr$(34)+"License"+Chr$(34)	
+			LISTBOX 630,72 TO 770,119, "LB_Licenses", 1, "BV_PackageInfo"
+				TOOLTIP "LB_Licenses", "Liste of "+Chr$(34)+"Licenses"+Chr$(34)
+			
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 25
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading3.png", "VI_LoadingIcon"
+			wait 0.1
+			DRAW TEXT 326,144, "Provides:", "BV_PackageInfo"
+			TEXTCONTROL 320,159 TO 620,206, "TC_Provides", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Provides", "Enter "+Chr$(34)+"Provides"+Chr$(34)
+		
+			BUTTON 525,134 TO 570,154,  "BT_ProvidesSet", "Catch", "BV_PackageInfo"
+				TOOLTIP "BT_ProvidesSet", "Catch "+Chr$(34)+"Provide"+Chr$(34)+" program info."	
+				OPTION SET "BT_ProvidesSet", "enabled", false
+			BUTTON 575,134 TO 595,154,  "BT_Provides", ">", "BV_PackageInfo"
+				TOOLTIP "BT_Provides", "Add "+Chr$(34)+"Provide"+Chr$(34)
+			BUTTON 600,134 TO 620,154,  "BT_ProvidesRemove", "x", "BV_PackageInfo"
+				OPTION SET "BT_ProvidesRemove", "enabled", false
+				TOOLTIP "BT_ProvidesRemove",  "Remove selected "+Chr$(34)+"Provide"+Chr$(34)
+			LISTBOX 630,134 TO 770,181, "LB_Provides", 1, "BV_PackageInfo"
+				TOOLTIP "LB_Provides", "List of "+Chr$(34)+"Provides"+Chr$(34)
+		
+			DRAW TEXT 326,206, "Requires:", "BV_PackageInfo"
+			TEXTCONTROL 320,221 TO 620,241, "TC_Requires", "", "", "BV_PackageInfo"
+				TOOLTIP "TC_Requires", "Enter "+Chr$(34)+"Requirement"+Chr$(34)
+			BUTTON 525,196 TO 570,216,  "BT_RevisionSet", "Hrev", "BV_PackageInfo"
+				TOOLTIP "BT_RevisionSet", "Add Haiku "+Chr$(34)+"revision"+Chr$(34)+" needed."
+			BUTTON 575,196 TO 595,216,  "BT_Requires", ">", "BV_PackageInfo"
+				TOOLTIP "BT_Requires", "Add "+Chr$(34)+"Requirement"+Chr$(34)
+			BUTTON 600,196 TO 620,216,  "BT_RequiresRemove", "x", "BV_PackageInfo"
+				OPTION SET "BT_RequiresRemove", "enabled", false
+				TOOLTIP "BT_RequiresRemove",  "Remove selected "+Chr$(34)+"Requirement"+Chr$(34)
+			LISTBOX 630,196 TO 770,243, "LB_Requires", 1, "BV_PackageInfo"
+				TOOLTIP "LB_Requires", "List of "+Chr$(34)+"Requirement"+Chr$(34)
+			
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 30
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading1.png", "VI_LoadingIcon"
+			wait 0.1
+			DRAW TEXT 326,269, "Architecture:", "BV_PackageInfo"
+			DROPBOX 320,284 TO 620,307, "DB_Architecture", "", "BV_PackageInfo"
+				TOOLTIP "DB_Architecture", "Enter Package "+Chr$(34)+"Architecture"+Chr$(34)
+				ReadArchitecture()	
+				
+			LoadError = DRAW IMAGE 650,270, "/boot/system/apps/HPKGCreator/data/hpkgicon.png", "BV_PackageInfo"	
+			
+			SPLITVIEW SET"SV_PackageInfo", "Divider", 0	
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading2.png", "VI_LoadingIcon"
+			wait 0.1
+			
+			
+			
+			
+		//Splitview 2 - File Manager
+		
+		LAYOUT "Left, Top, Bottom", "SV_PackageInfo2"
+		VIEW 0,10 TO 399,620, "VI_SystemFolder", "SV_PackageInfo2"
+			MENU "Folder", "/boot/home", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/home/config", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/home/config/non-packaged", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/home/config/settings", "", "VI_SystemFolder"
+			MENU "Folder", "--", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/system", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/system/apps", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/system/data", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/system/non-packaged", "", "VI_SystemFolder"
+			MENU "Folder", "/boot/system/settings", "", "VI_SystemFolder"
+			MENU "File", "copy", "", "VI_SystemFolder"
+				MENU SET "File", "copy", "Disable", "VI_SystemFolder"		
+				
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 45
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading3.png", "VI_LoadingIcon"
+			wait 0.1
+			LAYOUT "Left, Top,  Bottom", "SV_PackageInfo2"
+			BOXVIEW 6,30 TO 395,595, "BV_SystemFolder", "System", 1, "VI_SystemFolder"
+				
+				LAYOUT "Top, Left", "BV_SystemFolder"
+				VIEW 7,5TO 375,101, "VI_DropzoneSystemFolder", "BV_SystemFolder"
+					VIEW DROPZONE "VI_DropzoneSystemFolder"
+					draw set "highcolor", 255,255,255, "VI_DropzoneSystemFolder"
+					draw set "lowcolor", 0,0,0, "VI_DropzoneSystemFolder"
+					pattern$="000085042085042085042085"
+						draw set 0, pattern$
+						draw rect 0,0 to 369,96, "VI_DropzoneSystemFolder"
+						draw set 0, "lowsolid"
+					TOOLTIP "VI_DropzoneSystemFolder", "drop "+Chr$(34)+"file"+Chr$(34)+" or "+Chr$(34)+"folder"+Chr$(34)+" here to switch into folder"
+				
+				LAYOUT " Top, Bottom", "BV_SystemFolder"	
+				VIEW 7,116 TO 375,535, "VI_SystemFolderBrowser", "BV_SystemFolder"
+					//DRAW SET "BGColor", 200,200,200, "VI_SystemFolderBrowser"	
+				
+				STATUSBAR SET "STB_Loading", "Loading UI...", "", 50
+				//DRAW FLUSH "VI_LoadingIcon"
+				LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading1.png", "VI_LoadingIcon"
+				wait 0.1
+				LAYOUT " Top, Bottom", "VI_SystemFolderBrowser"	
+				COLUMNBOX 0,0 TO 368,419, "CB_SystemFolder", 1, "", "VI_SystemFolderBrowser"
+					TOOLTIP "CB_SystemFolder", "Copy here all files for the package\nin dependence of the directory\nstructure"
+					COLUMNBOX COLUMN "CB_SystemFolder", "", 1, 40, 40, 40, "align-center"
+					COLUMNBOX COLUMN "CB_SystemFolder", "Name", 2, 219, 219, 219, "align-left"
+					COLUMNBOX ADD "CB_SystemFolder", 2, 1, 40, ".."
+									
+					ColumnboxInfo$="CB_SystemFolder"
+					CurrentFolderLeft$="/boot/home"
+					start=1
+					ReadSystemFolder()
+		
+		STATUSBAR SET "STB_Loading", "Loading file browser...", "", 55
+		
+		LAYOUT "Left, Top, Bottom", "SV_PackageInfo2"	
+		VIEW 401,10 TO 800,620, "VI_PackageFolder", "SV_PackageInfo2"
+			MENU "Package", "New folder", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "add-ons", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "apps", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "boot", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "boot/post-install", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "bin", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "data", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "data/licenses", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "data/locale/catalogs", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "demos", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "develop", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "settings", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "lib", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "preferences", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "servers", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add folder", "settings", "", "VI_PackageFolder"
+			SUBMENU "Package", "Add Post-Install-Script", "empty", "", "VI_PackageFolder"
+			MENU "Package", "--", "", "VI_PackageFolder"
+			MENU "Package", "Remove", "", "VI_PackageFolder"
+				MENU SET "Package", "Remove", "Disable", "VI_PackageFolder"
+			MENU "Package", "--", "", "VI_PackageFolder"	
+			MENU "Package", "Add Icon", "", "VI_PackageFolder"
+				MENU SET "Package", "Add Icon", "Disable", "VI_PackageFolder"
+			MENU "Package", "--", "", "VI_PackageFolder"
+			MENU "Package", "Open package folder", "", "VI_PackageFolder"
+			MENU "Shortcut to...", "...Applications menu", "", "VI_PackageFolder"
+			//SUBMENU "Shortcut to...", "...Applications menu", "Burning", "", "VI_PackageFolder"
+			//SUBMENU "Shortcut to...", "...Applications menu", "Development", "", "VI_PackageFolder"
+			//SUBMENU "Shortcut to...", "...Applications menu", "Games", "", "VI_PackageFolder"
+			//SUBMENU "Shortcut to...", "...Applications menu", "Media", "", "VI_PackageFolder"
+			//SUBMENU "Shortcut to...", "...Applications menu", "Office", "", "VI_PackageFolder"
+			//SUBMENU "Shortcut to...", "...Applications menu", "System", "", "VI_PackageFolder"		
+			
+			
+			MENU "Shortcut to...", "...Demos menu", "", "VI_PackageFolder"
+			MENU "Shortcut to...", "...Desktop applets menu", "", "VI_PackageFolder"
+			MENU "Shortcut to...", "...Documentation menu", "", "VI_PackageFolder"
+			MENU "Shortcut to...", "...Preferences menu", "", "VI_PackageFolder"
+				MENU SET "Shortcut to...", "...Applications menu", "Disable", "VI_PackageFolder"
+				MENU SET "Shortcut to...", "...Demos menu", "Disable", "VI_PackageFolder"
+				MENU SET "Shortcut to...", "...Desktop applets menu", "Disable", "VI_PackageFolder"
+				MENU SET "Shortcut to...", "...Documentation menu", "Disable", "VI_PackageFolder"
+				MENU SET "Shortcut to...", "...Preferences menu", "Disable", "VI_PackageFolder"
+			
+			STATUSBAR SET "STB_Loading", "Loading UI...", "", 65	
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading2.png", "VI_LoadingIcon"
+			wait 0.1	
+			LAYOUT "Left, Top,  Bottom", "SV_PackageInfo2"
+			BOXVIEW 6,30 TO 392,595, "BV_PackageFolder", "Package Folder (/boot/system/)", 1, "VI_PackageFolder"
+			
+				LAYOUT "Top, Left", "BV_PackageFolder"
+				VIEW 7,5 TO 375,101, "VI_DropzonePackageFolder", "BV_PackageFolder"
+					VIEW DROPZONE "VI_DropzonePackageFolder"
+					draw set "highcolor", 255,255,255, "VI_DropzonePackageFolder"
+					draw set "lowcolor", 0,0,0, "VI_DropzonePackageFolder"
+					pattern$="000085042085042085042085"
+						draw set 0, pattern$
+						draw rect 0,0 to 369,96, "VI_DropzonePackageFolder"
+						draw set 0, "lowsolid"
+					TOOLTIP "VI_DropzonePackageFolder", "drop "+Chr$(34)+"file"+Chr$(34)+" or "+Chr$(34)+"folder"+Chr$(34)+" here to add"
+				
+				LAYOUT " Top, Bottom", "BV_PackageFolder"	
+				VIEW 7,116 TO 375,535, "VI_PackageFolderBrowser", "BV_PackageFolder"
+					//DRAW SET "BGColor", 200,200,200, "VI_PackageFolderBrowser"	
+					
+				STATUSBAR SET "STB_Loading", "Loading UI...", "", 75	
+				//DRAW FLUSH "VI_LoadingIcon"
+				LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading3.png", "VI_LoadingIcon"
+				wait 0.1
+				LAYOUT " Top, Bottom", "VI_PackageFolderBrowser"	
+				COLUMNBOX 0,0 TO 368,419, "CB_PackageFolder", 1, "", "VI_PackageFolderBrowser"
+					TOOLTIP "CB_PackageFolder", "Copy here all files for the package\nin dependence of the directory\nstructure"
+					COLUMNBOX COLUMN "CB_PackageFolder", "", 1, 40, 40, 40, "align-center"
+					COLUMNBOX COLUMN "CB_PackageFolder", "Name", 2, 219, 219, 219, "align-left"
+				
+					ColumnboxInfo$="CB_PackageFolder"
+					CurrentFolderRight$=PackageFolder$
+					start=1
+					ReadSystemFolder()
+			
+			STATUSBAR SET "STB_Loading", "Loading file browser...", "", 90
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading1.png", "VI_LoadingIcon"
+					
+			wait 1 
+			SPLITVIEW SET"SV_PackageInfo", "Divider", 630
+			
+			STATUSBAR SET "STB_Loading", "Loading file browser...", "", 100	
+			//DRAW FLUSH "VI_LoadingIcon"
+			LoadError = DRAW IMAGE 0,0, "/boot/system/apps/HPKGCreator/data/loading2.png", "VI_LoadingIcon"
+			wait 1									
+		//Create button		
+		BUTTON 15,650 TO 787,670, "BT_Create", "Create Package", "HPKGCreator"
+		
+		//Stackview 3
+		LISTBOX 10,40 TO 240,250, "LB_GlobalWritableFiles", 3, "SV_HPKGCreator3"
+		LISTBOX 260,40 TO 490,250, "LB_SourceUrls", 3, "SV_HPKGCreator3"
+		LISTBOX 510,40 TO 740,250, "LB_UserSettingsFiles", 3, "SV_HPKGCreator3"
+		
+		
+		STACKVIEW SET "SV_HPKGCreator", 2
+//Main Loop	
+dim part$(1)
+dim mouse$(1)
+inloop = true
+
+while(inloop)
+
+	msg$ = message$
+
+	if (split(msg$, part$(), ":|") > 2) then
+		PartOne$=part$(1)
+		PartTwo$=part$(2)
+		PartThree$=part$(3)
+	fi
+
+	if (split(msg$, part$(), ":|") > 3) then
+		PartFour$ = part$(4)
+	fi
+	
+	if (split(msg$, part$(), ":|") > 4) then
+		PartFife$ = part$(5)
+	fi
+
+	if (msg$ <> "") print msg$
+	
+	switch msg$
+	
+	
+	case "VI_Menu:App:Quit|"
+	case "HPKGCreator:_QuitRequested|"
+		WINDOW CLOSE "VI_Menu"
+		break
+	
+	
+	//Options	
+	case "VI_Menu:App:Options|"
+		OPTION SET "BT_Create", "enabled", false
+		STACKVIEW SET "SV_HPKGCreator", 4
+		break	
+	
+	case "BT_SelectPackageOutputFolder|"
+		PackageOutputFolder$ = FILEPANEL "Load-Directory", "Select output directory", "/boot/home", ""
+		TEXTCONTROL SET "TC_PackageOutputFolder", PackageOutputFolder$
+		break
+	
+	case "BT_CancelOptions|"
+		OPTION SET "BT_Create", "enabled", true
+		STACKVIEW SET "SV_HPKGCreator", 2
+		break
+		
+	case "BT_SaveOptions|"
+		Output$=System$("addattr -t string "+PackageOutputFolder$+" /boot/home/Desktop /boot/home/config/settings/hpkgcreator.cfg")
+		OPTION SET "BT_Create", "enabled", true
+		STACKVIEW SET "SV_HPKGCreator", 2
+		break	
+	
+	
+	
+	//About	
+	case "VI_Menu:App:About|"
+		ALERT Programname$+"\n\nBeSly Software Solutions\n      -Developer: "+AppDeveloper$+"\n      -Version: "+AppVersion$+" - "+AppDate$+"\n\nThe HPKGCreator creates stand alone packages for Haiku.\n\nYou can use these to create packages for your own repository server or software archive.", "Close", "Info"
+		break	
+		
+	//Docs, Online
+	case "VI_Menu:Help:Online Documentation:"+PartFour$+"|"
+		if(PartFour$="english")then
+			LAUNCH "http://www.old.besly.de/menu/search/archiv/sys/hpkg-creator_eng.html"
+		elseif(PartFour$="german")then
+			LAUNCH "http://www.old.besly.de/menu/search/archiv/sys/hpkg-creator.html"
+		endif
+		break
+	
+	case "VI_Menu:Help:BeSly - Knowledge base|"
+		LAUNCH "http://www.besly.de"	
+		break	
+		
+	case "VI_Menu:Navigation:"+PartThree$+"|"
+		if(PartThree$="Data input")then
+			SPLITVIEW SET"SV_PackageInfo", "Divider", 630		
+		elseif(PartThree$="File input")then
+			SPLITVIEW SET"SV_PackageInfo", "Divider", 0
+		endif
+		break	
+	
+	//Dropzone PackageInfo File
+	case "SV_PackageInfo1:_Dropped:"+PartThree$+"|"
+		ClearPackageInfo()
+		if(right$(PartThree$, 11)="PackageInfo")then
+			pathlen=len(PartThree$)
+			PackageInfoPath$=left$(PartThree$, pathlen-12)
+			PackageFolder$=PackageInfoPath$
+			ReadPackageInfo()
+			PackageFolder$="/boot/home/.besly/hpkg-creator/temp"
+		elseif(right$(PartThree$, 5)=".hpkg")then
+			ImportFile$=PartThree$
+			ALERT "HPKGCreator does not create packages like the Haiku build system, so some data may be lost. We test it and save uneditable data and rewrite it to create the new package. However, this is not a 100% guarantee that in the end everything will work as before.", "Ok", "info"
+			Output$=System$("rm -r "+PackageFolder$)
+			Output$=system$("mkdir "+PackageFolder$)	
+			Output$=system$("cd "+PackageFolder$+"; package extract  "+ImportFile$)
+			ClearPackageInfo()		
+
+			CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp"
+			ColumnboxInfo$="CB_PackageFolder"
+			COLUMNBOX CLEAR "CB_PackageFolder"	
+			
+			OpenProjectPackage()
+			STACKVIEW SET "SV_HPKGCreator", 2
+		else
+		endif
+		break
+	
+	
+	
+	//Create HPKGPackage
+	case "BT_Create|"
+		OPTION SET "BT_Create", "enabled", false
+		CheckEntrys()
+		if(CheckData=12)then
+			GetData()
+			CreateProjectFile()
+		
+			if(IfExists(PackageFolder$+"/.PackageInfo")) then
+				Output$=System$("rm -r "+PackageFolder$+"/.PackageInfo")
+			else
+			endif
+			
+			//Create PackageInfo files
+			writefile = open(PackageFolder$+"/.PackageInfo", "w")
+				print #writefile "name                "+Name$	
+				print #writefile "version             "+Version1$+"-"+Version2$	
+				print #writefile "architecture	"+Architecture$	
+				print #writefile "summary	"+chr$(34)+Summary$+chr$(34)
+				print #writefile "description	"+chr$(34)+Description$+chr$(34)
+				print #writefile "packager         "+chr$(34)+Packager$+chr$(34)
+				print #writefile "vendor             "+chr$(34)+Vendor$+chr$(34)
+			
+			
+				if(Licenses$="")then
+				else	
+					dim SplitLicenses$(1)
+						print #writefile " "
+						print #writefile "licenses {"
+						i=0
+						splitting=0
+						splitting=split(Licenses$, SplitLicenses$(), "|")			
+						for i = 1 to splitting
+							print #writefile "                    "+chr$(34)+SplitLicenses$(i)+Chr$(34)
+						next i	
+						print #writefile "}"
+				endif
+			
+				if(Copyrights$="")then
+				else	
+					dim SplitCopyrights$(1)
+						print #writefile " "
+						print #writefile "copyrights {"
+						i=0
+						splitting=0
+						splitting=split(Copyrights$, SplitCopyrights$(), "|")			
+						for i = 1 to splitting
+							print #writefile "                    "+chr$(34)+SplitCopyrights$(i)+Chr$(34)
+						next i	
+						print #writefile "}"
+				endif
+			
+				if(Provides$="")then
+				else
+					dim SplitProvides$(1)
+						print #writefile " "
+						print #writefile "provides {"
+						i=0
+						splitting=0
+						splitting=split(Provides$,  SplitProvides$(), "|")			
+						for i = 1 to splitting
+							print #writefile  "                    "+SplitProvides$(i)
+						next i	
+						print #writefile "}"
+				endif
+								
+				if(Requires$="")then
+				else
+					dim SplitRequires$(1)
+						print #writefile " "
+						print #writefile "requires {"
+						i=0
+						splitting=0
+						splitting=split(Requires$, SplitRequires$(), "|")			
+						for i = 1 to splitting
+							print #writefile "                    "+SplitRequires$(i)
+						next i	
+						print #writefile "}"		
+							
+						print #writefile "urls	 {"
+						print #writefile "                    "+Chr$(34)+Url$+Chr$(34)
+						print #writefile "}"
+				endif
+			
+				if(IfExists(PackageFolder$+"/boot/post-install")) then
+					n=0
+					i=0
+					PostInstallFolder$=system$("ls -G -1 "+PackageFolder$+"/boot/post-install")
+					dim SplitDir$(1)
+						n = split(PostInstallFolder$, SplitDir$(), "\n")	
+						if(SplitDir$(1)="")then
+						else
+							print #writefile " "
+							print #writefile "post-install-scripts {"
+							for i = 1 to n-1							
+								print #writefile "                     "+Chr$(34)+"boot/post-install/"+trim$(SplitDir$(i))+Chr$(34)
+							next i
+							print #writefile "}"	
+						endif
+				endif
+			
+				if(GlobalWritableFiles$="")then
+				else
+					dim SplitGlobalWritableFiles$(1)
+						print #writefile " "
+						print #writefile "global-writable-files {"
+						i=0
+						splitting=0
+						splitting=split(GlobalWritableFiles$, SplitGlobalWritableFiles$(), "|")			
+						for i = 1 to splitting
+							print #writefile "                    "+Chr$(34)+SplitGlobalWritableFiles$(i)+Chr$(34)
+						next i	
+						print #writefile "}"		
+				endif
+				
+				if(SourceUrls$="")then
+				else
+					dim SplitSourceUrls$(1)
+						print #writefile " "
+						print #writefile "source-urls {"
+						i=0
+						x=1
+						splitting=0
+						splitting=split(SourceUrls$, SplitSourceUrls$(), "|")			
+						for i = 1 to splitting
+							if(i=1)then
+								print #writefile "# Download"
+								x=x+1
+							else
+								print #writefile "# Location "+Str$(x)
+								x=x+1
+							endif
+							print #writefile "                    "+Chr$(34)+SplitSourceUrls$(i)+Chr$(34)
+						next i	
+						print #writefile "}"		
+				endif
+				
+				if(UserSettingsFiles$="")then
+				else
+					dim SplitUserSettingsFiles$(1)
+						print #writefile " "
+						print #writefile "user-settings-files {"
+						i=0
+						splitting=0
+						splitting=split(UserSettingsFiles$, SplitUserSettingsFiles$(), "|")			
+						for i = 1 to splitting
+							print #writefile "                    "+Chr$(34)+SplitUserSettingsFiles$(i)+Chr$(34)
+						next i	
+						print #writefile "}"		
+				endif
+			
+			close(writefile)
+			n=0
+			i=0
+			PackageFolderList$=""
+			ReadPackageFolder$=system$("ls -G -1 "+PackageFolder$)
+			dim SplitDir$(1)
+				n = split(ReadPackageFolder$, SplitDir$(), "\n")
+				for i = 1 to n-1
+					if(IfDirectory(PackageFolder$+"/"+SplitDir$(i)))then
+						PackageFolderList$=PackageFolderList$+" "+SplitDir$(i)
+					endif
+				next i
+				PackageFolderList$=trim$(PackageFolderList$)
+		
+			wait 1
+		
+			//make executable post-install-script
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/boot/post-install/"+lower$(Name$)+"-post-install.sh")) then
+				output$=system$("chmod +rwx /boot/home/.besly/hpkg-creator/temp/boot/post-install/"+lower$(Name$)+"-post-install.sh")
+			end if
+		
+		
+		
+			//print "cd "+PackageFolder$+";package create -b "+Name$+"-"+Version1$+"-"+Version2$+"-"+Architecture$+".hpkg;package add "+Name$+".hpkg"+" "+PackageFolderList$
+			
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/.PackageInfo")) then
+				Output$=System$("cd "+PackageFolder$+";package create -b "+Name$+".hpkg;package add "+Name$+".hpkg "+PackageFolderList$)		
+				wait 2
+				if(IfExists(PackageFolder$+"/"+Name$+".hpkg")) then
+					//print PackageFolder$+"/"+Name$+".hpkg"
+					Output$=System$("mv /boot/home/.besly/hpkg-creator/temp/"+Name$+".hpkg"+" "+PackageOutputFolder$+"/"+Name$+"-"+Version1$+"-"+Version2$+"-"+Architecture$+".hpkg")
+					ALERT "Finished package creation!\n\nPackage has been placed at "+PackageOutputFolder$+":\n\n"+Name$+"-"+Version1$+"-"+Version2$+"-"+Architecture$+".hpkg", "Ok", "info"
+				else
+					ALERT "No package are created!", "Ok", "stop"
+				endif	
+			else
+				ALERT ".PackageInfo files does not exists, no package created!", "Ok", "warning"			
+			endif		
+			OPTION SET "BT_Create", "enabled", true
+		else
+			OPTION SET "BT_Create", "enabled", true
+		endif
+		CheckData=0
+	break
+	
+		
+		
+	//project
+	case "VI_Menu:Package:New|"
+		MENU SET "Package", "Save project", "Enable", "VI_Menu"
+		ClearPackageInfo()			
+       		
+		Output$=System$("rm -r "+PackageFolder$)
+		Output$=system$("mkdir "+PackageFolder$)
+		Output$=system$("mkdir "+PackageFolder$+"/apps")
+		CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp"
+		COLUMNBOX CLEAR "CB_PackageFolder"
+		ReadSystemFolder()
+		break
+		
+	//project save
+	case "VI_Menu:Package:Save project|"
+		GetData()
+		CreateProjectFile()
+		if(Name$="")then
+			ALERT "No Name entered for the package!", "Ok", "Info"
+		else
+			if(IfExists("/boot/home/.besly/hpkg-creator/projects/"+Name$+".zip")) then
+				Output$=System$("rm -r /boot/home/.besly/hpkg-creator/projects/"+Name$+".zip")	
+				Output$=System$("zip -r9yu "+ProjectsFolder$+"/"+Name$+" "+PackageFolder$)
+			else
+				Output$=System$("zip -r9yu "+ProjectsFolder$+"/"+Name$+" "+PackageFolder$)
+				//SUBMENU "Package", "Open project", Name$, "", "HPKGCreator"
+				//SUBMENU "Package", "Delete project", Name$, "", "HPKGCreator"
+			endif
+		endif
+		VIEW REMOVE "VI_Menu"
+		VIEW 0,0 TO 800,20, "VI_Menu", "HPKGCreator"		
+		CreateMenu()
+		MENU SET "Package", "Save project", "Enable", "VI_Menu"
+		break	
+	
+	//delete project
+	case "VI_Menu:Package:Delete project:"+PartFour$+"|"
+		Selected =ALERT "Do you realy want to delete project "+Chr$(34)+PartFour$+Chr$(34)+" ?", "Sure", "Cancel", "", "Warning"
+		if(Selected=1)then
+			Output$=System$("rm -r "+ProjectsFolder$+"/"+PartFour$+".zip")
+			SUBMENU SET "Package", "Open project", PartFour$, "remove", "HPKGCreator"
+			SUBMENU SET "Package", "Delete project", PartFour$, "remove", "HPKGCreator"
+		else
+		endif
+		VIEW REMOVE "VI_Menu"
+		VIEW 0,0 TO 800,20, "VI_Menu", "HPKGCreator"
+		CreateMenu()
+		MENU SET "Package", "Save project", "Enable", "VI_Menu"
+		break
+	
+	//import HPKG
+	case "VI_Menu:Package:Import HPKG|"
+		//ALERT "HPKGCreator imports only the information supported by the program.\nThese are then lost at package creation  (this is especially true for Haiku and HaikuPorts packages).", "Ok", "info"
+		ALERT "HPKGCreator does not create packages like the Haiku build system, so some data may be lost. We test it and save uneditable data and rewrite it to create the new package. However, this is not a 100% guarantee that in the end everything will work as before.", "Ok", "info"
+		ImportFile$ = FILEPANEL "Load-File-and-Directory", "Select HPKG", "/boot/system/packages", ""
+	
+		Output$=System$("rm -r "+PackageFolder$)
+		Output$=system$("mkdir "+PackageFolder$)	
+		Output$=system$("cd "+PackageFolder$+"; package extract  "+ImportFile$)
+		ClearPackageInfo()		
+		
+		CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp"
+		ColumnboxInfo$="CB_PackageFolder"
+		COLUMNBOX CLEAR "CB_PackageFolder"
+
+		OpenProjectPackage()
+		STACKVIEW SET "SV_HPKGCreator", 2
+		break
+
+	
+	//open project	
+	case "VI_Menu:Package:Open project:"+PartFour$+"|"
+		Output$=System$("rm -r "+PackageFolder$)
+		Output$=system$("mkdir "+PackageFolder$)		
+		Output$=system$("cd /; unzip "+ProjectsFolder$+"/"+PartFour$+".zip")	
+		ClearPackageInfo()		
+		
+		CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp"
+		ColumnboxInfo$="CB_PackageFolder"
+		COLUMNBOX CLEAR "CB_PackageFolder"
+		
+		OpenProjectPackage()
+		break
+		
+	case "DB_Architecture:"+PartTwo$+"|"
+		Architecture$=PartTwo$
+		break
+	
+	case "BT_Copyrights|"
+		Copyrights$=TEXTCONTROL GET$ "TC_Copyrights"
+		if(Copyrights$=trim$(""))then
+		else
+			LISTBOX ADD "LB_Copyrights", trim$(Copyrights$)
+		endif
+		break
+	
+	case "LB_Copyrights:_Select:"+PartThree$+"|"
+		OPTION SET "BT_CopyrightsRemove", "enabled", true
+		SelectedLBCopyrights=val(PartThree$)
+		break
+	
+	case "LB_Copyrights:_Invoke:"+PartThree$+"|"
+		SelectedLBCopyrights=val(PartThree$)
+		SelectedLBCopyrights$ = LISTBOX GET$ "LB_Copyrights", val(PartThree$)
+		TEXTCONTROL SET "TC_Copyrights", SelectedLBCopyrights$
+		break
+		
+	case "BT_CopyrightsRemove|"
+		if(SelectedLBCopyrights=0)then
+		else
+			LISTBOX REMOVE "LB_Copyrights", SelectedLBCopyrights
+		endif
+		break
+	
+	case "BT_Licenses|"
+		Licenses$=TEXTCONTROL GET$ "TC_Licenses"
+		if(Licenses$=trim$(""))then
+		else
+			LISTBOX ADD "LB_Licenses", trim$(Licenses$)
+			//godi
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/licenses")) then
+				Output$=System$("rm -r /boot/home/.besly/hpkg-creator/temp/data/licenses")
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/licenses")
+			else
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data")
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/licenses")
+			endif
+			Output$=System$("cp "+"\""+"/boot/system/data/licenses/"+trim$(Licenses$)+"\""+" "+"\""+"/boot/home/.besly/hpkg-creator/temp/data/licenses/"+trim$(Licenses$)+"\"")
+			ColumnboxInfo$="CB_PackageFolder"
+			if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+			else
+				COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+			endif
+			ReadSystemFolder()
+			
+		
+		endif
+		break
+	
+	case "LB_Licenses:_Select:"+PartThree$+"|"
+		OPTION SET "BT_LicensesRemove", "enabled", true
+		SelectedLBLicenses=val(PartThree$)
+		break
+	
+	case "LB_Licenses:_Invoke:"+PartThree$+"|"
+		SelectedLBLicenses=val(PartThree$)
+		SelectedLBLicenses$ = LISTBOX GET$ "LB_Licenses", val(PartThree$)
+		TEXTCONTROL SET "TC_Licenses", SelectedLBLicenses$
+		break
+		
+	case "DB_Licenses:"+PartTwo$+"|"
+		if(trim$(PartTwo$)="")then
+		else
+			TEXTCONTROL SET "TC_Licenses", trim$(PartTwo$)
+		endif
+		break	
+		
+	case "BT_LicensesRemove|"
+		if(SelectedLBLicenses=0)then
+		else
+			LISTBOX REMOVE "LB_Licenses", SelectedLBLicenses
+		endif
+		break
+	
+	case "BT_Provides|"
+		Provides$=TEXTCONTROL GET$ "TC_Provides"
+		if(Provides$=trim$(""))then
+		else
+			LISTBOX ADD "LB_Provides", trim$(Provides$)
+		endif
+		break
+	
+	case "LB_Provides:_Select:"+PartThree$+"|"
+		OPTION SET "BT_ProvidesRemove", "enabled", true
+		SelectedLBProvides=val(PartThree$)
+		break
+	
+	case "LB_Provides:_Invoke:"+PartThree$+"|"
+		SelectedLBProvides=val(PartThree$)
+		SelectedLBProvides$ = LISTBOX GET$ "LB_Provides", val(PartThree$)
+		TEXTCONTROL SET "TC_Provides", SelectedLBProvides$
+		break
+		
+	case "BT_ProvidesSet|"		
+		TEXTCONTROL SET "TC_Provides", CheckName$+" = "+CheckVersion1$+"-"+CheckVersion2$
+		break	
+		
+	case "BT_ProvidesRemove|"
+		if(SelectedLBProvides=0)then
+		else
+			LISTBOX REMOVE "LB_Provides", SelectedLBProvides
+		endif
+		break
+
+	case "BT_Requires|"
+		Requires$=TEXTCONTROL GET$ "TC_Requires"
+		if(Requires$=trim$(""))then
+		else
+			LISTBOX ADD "LB_Requires", trim$(Requires$)
+		endif
+		break
+	
+	case "BT_RevisionSet|"
+		TEXTCONTROL SET "TC_Requires", "haiku >= r1~alpha4_pm_"+SystemVersion$
+		break
+		
+	case "LB_Requires:_Select:"+PartThree$+"|"
+		OPTION SET "BT_RequiresRemove", "enabled", true
+		SelectedLBRequires=val(PartThree$)
+		break
+	
+	case "LB_Requires:_Invoke:"+PartThree$+"|"
+		SelectedLBRequires=val(PartThree$)
+		SelectedLBRequires$ = LISTBOX GET$ "LB_Requires", val(PartThree$)
+		TEXTCONTROL SET "TC_Requires", SelectedLBRequires$
+		break
+		
+	case "BT_RequiresRemove|"
+		if(SelectedLBRequires=0)then
+		else
+			LISTBOX REMOVE "LB_Requires", SelectedLBRequires
+		endif
+		break	
+		
+	//Dropzones
+	case PartOne$+":_Dropped:"+PartThree$+"|"
+		if(PartOne$="VI_DropzoneSystemFolder")then
+			Folder$=""
+			if(IfDirectory(PartThree$)) then
+				is_an_directory=1
+				Folder$=PartThree$
+			else
+				is_an_directory=2
+				dim SplitFolderPath$(1)
+					splitting = split(PartThree$, SplitFolderPath$(), "/")
+					for i = 2 to splitting-1
+						Folder$=Folder$+"/"+SplitFolderPath$(i)
+					next i
+			endif		
+			COLUMNBOX CLEAR "CB_SystemFolder"
+			COLUMNBOX ADD "CB_SystemFolder", 2, 1, 40, ".."
+			start=1
+			ColumnboxInfo$="CB_SystemFolder"
+			CurrentFolderLeft$=trim$(Folder$)
+			ReadSystemFolder()			
+		elseif(PartOne$="VI_DropzonePackageFolder")then
+			Output$=System$("cp -r "+"\""+PartThree$+"\""+" "+CurrentFolderRight$)
+			ColumnboxInfo$="CB_PackageFolder"
+			if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+			else
+				COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+			endif
+			ReadSystemFolder()
+		endif		
+		break
+	
+	//Shortcuts
+	case "VI_PackageFolder:Shortcut to...:"+PartThree$+"|"
+		ShortcutArea$=PartThree$
+		WINDOW OPEN screenWidth/2-150,screenHeight/2-28 TO screenWidth/2+150,screenHeight/2+28, "CreateShortcut", "Create shortcut" 
+			WINDOW SET "CreateShortcut", "Flags", "Not-Resizable"
+			Name$=TEXTCONTROL GET$ "TC_Name"
+			if(trim$(Name$)="")then
+			else
+				//SelectedFileRightOld$=SelectedFileRight$
+				ShortcutName$=Name$
+			endif
+			if(PartThree$="...Applications menu")then
+				TEXTCONTROL 5,5 TO 295,25, "TC_CreateShortcut", "Enter Shortcut Name: ", ShortcutName$, "CreateShortcut"
+			elseif(PartThree$="...Preferences menu")then
+				TEXTCONTROL 5,5 TO 295,25, "TC_CreateShortcut", "Enter Shortcut Name: ", ShortcutName$, "CreateShortcut"
+			elseif(PartThree$="...Demos menu")then
+				TEXTCONTROL 5,5 TO 295,25, "TC_CreateShortcut", "Enter Shortcut Name: ", ShortcutName$, "CreateShortcut"
+			elseif(PartThree$="...Desktop applets menu")then
+				TEXTCONTROL 5,5 TO 295,25, "TC_CreateShortcut", "Enter Shortcut Name: ", ShortcutName$, "CreateShortcut"
+			elseif(PartThree$="...Documentation menu")then
+				TEXTCONTROL 5,5 TO 295,25, "TC_CreateShortcut", "Enter Shortcut Name: ", ShortcutName$+" documentation", "CreateShortcut"
+			endif
+			option set "TC_CreateShortcut", "focus", true
+			BUTTON 5,30 TO 105,50, "BT_CreateShortcut", "Create", "CreateShortcut"
+			Button 195, 30 TO 295, 50, "BT_CreateShortcutCancel", "Cancel", "CreateShortcut"		
+		break
+		
+	//Shortcuts	
+	case "BT_CreateShortcut|"
+		ShortcutName$=trim$(TEXTCONTROL GET$ "TC_CreateShortcut")
+		if(IfExists("/boot/home/.besly/hpkg-creator/temp/data")) then
+		else
+			Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data")
+		endif
+		if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar")) then
+		else
+			Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar")
+		endif
+		if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu")) then
+		else
+			Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu")
+		endif
+		if(ShortcutArea$="...Applications menu")then
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Applications")) then
+			else
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Applications")
+			endif
+			//print CurrentFolderRight$+"/"+SelectedFileRight$+" /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Applications/"+ShortcutName$
+			Output$=System$("ln -rs "+CurrentFolderRight$+"/"+SelectedFileRight$+" /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Applications/"+ShortcutName$)
+		elseif(ShortcutArea$="...Demos menu")then
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Demos")) then
+			else
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Demos")
+			endif
+			Output$=System$("ln -rs "+CurrentFolderRight$+"/"+SelectedFileRight$+" /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Demos/"+ShortcutName$)
+		elseif(ShortcutArea$="...Desktop applets menu")then
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Desktop applets")) then
+			else
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/"+"\""+"Desktop applets"+"\"")
+			endif
+			Output$=System$("ln -rs "+CurrentFolderRight$+"/"+SelectedFileRight$+" /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/"+"\""+"Desktop applets"+"\""+"/"+ShortcutName$)
+		elseif(ShortcutArea$="...Preferences menu")then
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Preferences")) then
+			else
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Preferences")
+			endif
+			Output$=System$("ln -rs "+CurrentFolderRight$+"/"+SelectedFileRight$+" /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Preferences/"+ShortcutName$)
+		elseif(ShortcutArea$="...Documentation menu")then
+			//print "docs add"
+			//print "\""+CurrentFolderRight$+"/"+SelectedFileRight$+"\""+" "+"\""+"/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Documentations/"+ShortcutName$+"\""
+			if(IfExists("/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Documentations")) then
+			else
+				Output$=System$("mkdir /boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Documentations")
+			endif
+			Output$=System$("ln -rs "+"\""+CurrentFolderRight$+"/"+SelectedFileRight$+"\""+" "+"\""+"/boot/home/.besly/hpkg-creator/temp/data/deskbar/menu/Documentations/"+ShortcutName$+"\"")
+		endif
+		WINDOW CLOSE "CreateShortcut"
+		break	
+	
+	case "BT_CreateShortcutCancel|"	
+	case "CreateShortcut:_QuitRequested|"
+		WINDOW CLOSE "CreateShortcut"
+		break
+		
+	//Selection Comlunboxes
+	
+	//CB Left
+	
+	case "VI_SystemFolder:Folder:"+PartThree$+"|"
+		ColumnboxInfo$="CB_SystemFolder"
+		CurrentFolderLeft$=trim$(PartThree$)
+		COLUMNBOX CLEAR "CB_SystemFolder"
+		COLUMNBOX ADD "CB_SystemFolder", 2, 1, 40, ".."
+		ReadSystemFolder()
+		break
+	
+ 	case "CB_SystemFolder:_Invoke:"+PartThree$+"|"
+	case "CB_SystemFolder:_Select:"+PartThree$+"|"
+		SelectedSystemFolder=val(PartThree$)
+		ColumnboxInfo$="CB_SystemFolder"
+		MENU SET "Package", "Remove", "Disable", "VI_PackageFolder"
+		MENU SET "Package", "Add Icon", "Disable", "VI_PackageFolder"
+		MENU SET "File", "copy", "Enable", "VI_SystemFolder"
+		Item$ = COLUMNBOX GET$ "CB_SystemFolder", 2, val(PartThree$)
+		SelectedFileLeft$=Item$
+		if(PartTwo$="_Invoke")then
+			if(IfDirectory("\""+CurrentFolderLeft$+"/"+SelectedFileLeft$+"\""))then
+				if(Item$="..")then
+					MENU SET "Package", "copy", "Disable", "VI_SystemFolder"
+					h=0
+					i=0
+					dim SplitFolderPath$(1)
+						h = split(CurrentFolderLeft$, SplitFolderPath$(), "/")
+						folderpathlen=len(CurrentFolderLeft$)
+						folderlen=len(SplitFolderPath$(h))
+						Path$=left$(CurrentFolderLeft$, folderpathlen-folderlen-1)
+						if(Path$="/boot")then
+							CurrentFolderLeft$="/boot"
+							COLUMNBOX CLEAR "CB_SystemFolder"
+						else
+							CurrentFolderLeft$=Path$
+							if(right$(CurrentFolderLeft$, 1) = "/")then
+								folderpathlen=len(CurrentFolderLeft$)
+								CurrentFolderLeft$=left$(CurrentFolderLeft$, folderpathlen-1)
+							endif
+							COLUMNBOX CLEAR "CB_SystemFolder"
+							COLUMNBOX ADD "CB_SystemFolder", 2, 1, 40, ".."
+						endif
+						ReadSystemFolder()
+				else
+					CurrentFolderLeft$=CurrentFolderLeft$+"/"+Item$
+					COLUMNBOX CLEAR "CB_SystemFolder"
+					COLUMNBOX ADD "CB_SystemFolder", 2, 1, 40, ".."
+					ReadSystemFolder()
+				endif
+			else
+				LAUNCH CurrentFolderLeft$+"/"+SelectedFileLeft$
+			endif
+		endif
+		break
+		
+	case "VI_SystemFolder:File:copy|"
+		Item$ = COLUMNBOX GET$ "CB_SystemFolder", 2, SelectedSystemFolder
+		Output$=System$("cp -r "+"\""+CurrentFolderLeft$+"/"+Item$+"\""+" "+CurrentFolderRight$)
+		ColumnboxInfo$="CB_PackageFolder"
+		if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+		else
+			COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+		endif
+		ReadSystemFolder()
+		break
+	
+	//Right CB
+	case "CB_PackageFolder:_Invoke:"+PartThree$+"|"
+	case "CB_PackageFolder:_Select:"+PartThree$+"|"
+		MENU SET "Shortcut to...", "...Applications menu", "Enable", "VI_PackageFolder"
+		MENU SET "Shortcut to...", "...Demos menu", "Enable", "VI_PackageFolder"
+		MENU SET "Shortcut to...", "...Desktop applets menu", "Enable", "VI_PackageFolder"
+		MENU SET "Shortcut to...", "...Documentation menu", "Enable", "VI_PackageFolder"
+		MENU SET "Shortcut to...", "...Preferences menu", "Enable", "VI_PackageFolder"
+		MENU SET "Shortcut to...", "...Documentations menu", "Enable", "VI_PackageFolder"
+		
+		ColumnboxInfo$="CB_PackageFolder"
+		Item$ = COLUMNBOX GET$ "CB_PackageFolder", 2, val(PartThree$)
+		SelectedFileRight$=Item$
+		//print SelectedFileRight$
+		if(PartTwo$="_Invoke")then
+			if(IfDirectory("\""+CurrentFolderRight$+"/"+SelectedFileRight$+"\""))then
+				if(Item$="..")then
+					h=0
+					i=0
+					dim SplitFolderPath$(1)
+						h = split(CurrentFolderRight$, SplitFolderPath$(), "/")
+						folderpathlen=len(CurrentFolderRight$)
+						folderlen=len(SplitFolderPath$(h))
+						Path$=left$(CurrentFolderRight$, folderpathlen-folderlen-1)
+						if(Path$="/boot/home/.besly/hpkg-creator/temp")then
+							CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp"
+							COLUMNBOX CLEAR "CB_PackageFolder"
+						else
+							CurrentFolderRight$=Path$
+							if(right$(CurrentFolderRight$, 1) = "/")then
+								folderpathlen=len(CurrentFolderRight$)
+								CurrentFolderRight$=left$(CurrentFolderRight$, folderpathlen-1)
+							endif
+							COLUMNBOX CLEAR "CB_PackageFolder"
+							COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+						endif
+						ReadSystemFolder()
+				else
+					CurrentFolderRight$=CurrentFolderRight$+"/"+Item$
+					COLUMNBOX CLEAR "CB_PackageFolder"
+					COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+					ReadSystemFolder()
+				endif
+			else
+				LAUNCH CurrentFolderRight$+"/"+SelectedFileRight$
+			endif
+		else
+			MENU SET "Package", "Remove", "Enable", "VI_PackageFolder"
+			MENU SET "Package", "Add Icon", "Enable", "VI_PackageFolder"
+		endif
+		break
+	
+	//Add folder into temp folder of PackageCreator /boot/home/.besly/HPKGCreator/temp
+	case "VI_PackageFolder:Package:Add folder:"+PartFour$+"|"
+		if(PartFour$="boot/post-install")then
+			Output$=System$("mkdir "+CurrentFolderRight$+"/boot")
+			Output$=System$("mkdir "+CurrentFolderRight$+"/boot/post-install")
+			COLUMNBOX CLEAR "CB_PackageFolder"
+			if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+				start=1
+			else
+				start=2
+				COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+			endif
+			ReadSystemFolder()	
+		elseif(PartFour$="data/licenses")then
+			Output$=System$("mkdir "+CurrentFolderRight$+"/data")
+			Output$=System$("mkdir "+CurrentFolderRight$+"/data/licenses")
+			COLUMNBOX CLEAR "CB_PackageFolder"
+			if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+				start=1
+			else
+				start=2
+				COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+			endif
+			ReadSystemFolder()
+		elseif(PartFour$="data/locale/catalogs")then
+			Output$=System$("mkdir "+CurrentFolderRight$+"/data")
+			Output$=System$("mkdir "+CurrentFolderRight$+"/data/locale")
+			Output$=System$("mkdir "+CurrentFolderRight$+"/data/locale/catalogs")
+			COLUMNBOX CLEAR "CB_PackageFolder"
+			if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+				start=1
+			else
+				start=2
+				COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+			endif
+			ReadSystemFolder()
+		else
+			Output$=System$("mkdir "+CurrentFolderRight$+"/"+"\""+PartFour$+"\"")
+			COLUMNBOX CLEAR "CB_PackageFolder"
+			if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+				start=1
+			else
+				start=2
+				COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+			endif
+			ReadSystemFolder()
+		endif
+	
+	//Unpack script.zip to boot - so there is the post-install-script with the scripticon of HPKGCreator. The script will be moved to rename to the current one.
+	case "VI_PackageFolder:Package:Add Post-Install-Script:"+PartFour$+"|"
+		if(PartFour$="empty")then
+			output$=system$("cd /;unzip -o "+ProgramFolder$+"/data/script.zip")
+			Name$=TEXTCONTROL GET$ "TC_Name"
+			output$=system$("mv /boot/home/.besly/hpkg-creator/temp/boot/post-install/noname.sh /boot/home/.besly/hpkg-creator/temp/boot/post-install/"+lower$(Name$)+"-post-install.sh")
+			i=0
+			for i = 1 to 100
+				if(IfExists("/boot/home/.besly/hpkg-creator/temp/boot/post-install/"+lower$(Name$)+"-post-install.sh")) then
+					CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp/boot/post-install"
+					ColumnboxInfo$="CB_PackageFolder"
+					COLUMNBOX CLEAR "CB_PackageFolder"					
+					if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+					else
+						COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+					endif				
+					ReadSystemFolder()
+					break					
+				else
+				endif
+			next i
+			
+					
+		endif
+		break
+		
+	
+	//Execute file menu - packages		
+	case "VI_PackageFolder:Package:"+PartThree$+"|"
+		if(PartThree$="Remove")then
+			SelectedAlert = ALERT "Do you realy want to remove file "+Chr$(34)+SelectedFileRight$+Chr$(34), "yes", "cancel", "", "warning"
+			if(SelectedAlert=1)then
+				Output$=System$("rm -r "+CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\"")
+				if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+					start=1
+				else
+					start=2
+					COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+				endif
+				ColumnboxInfo$="CB_PackageFolder"
+				COLUMNBOX CLEAR "CB_PackageFolder"
+				if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+				else
+					COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+				endif
+				ReadSystemFolder()
+				MENU SET "Package", "Remove", "Disable", "VI_PackageFolder"
+				MENU SET "Package", "Add Icon", "Disable", "VI_PackageFolder"
+				MENU SET "Package", "copy", "Enable", "VI_SystemFolder"
+			else
+			endif
+		elseif(PartThree$="Open package folder")then
+			LAUNCH PackageFolder$
+		elseif(PartThree$="Add Icon")then
+			SelectedIcon$ = FILEPANEL "Load-File-and-Directory", "Select HVIF Icon file", "/boot/home"
+					if(trim$(SelectedIcon$)="")then
+					else
+						if(right$(SelectedIcon$, 4)="hvif")then
+							//addattr -t icon -f SelectedIcon$  "BEOS:ICON" CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\""
+							Output$=System$("addattr -t icon -f "+SelectedIcon$+" "+chr$(34)+"BEOS:ICON"+Chr$(34)+" "+CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\"")
+							ColumnboxInfo$="CB_PackageFolder"
+							COLUMNBOX CLEAR "CB_PackageFolder"
+							if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+							else
+								COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+							endif
+							ReadSystemFolder()
+							MENU SET "Package", "Remove", "Disable", "VI_PackageFolder"
+							MENU SET "Package", "Add Icon", "Disable", "VI_PackageFolder"
+							MENU SET "Package", "copy", "Enable", "VI_SystemFolder" 
+						else
+							ALERT "Not an "+Chr$(34)+"hvif"+Chr$(34)+" file.", "close", "info"
+						endif
+					endif
+		else
+			WINDOW OPEN screenWidth/2-150,screenHeight/2-28 TO screenWidth/2+150,screenHeight/2+28, "NewFolder", "New Folder" 
+				WINDOW SET "NewFolder", "Flags", "Not-Resizable"
+				
+				TEXTCONTROL 5,5 TO 295,25, "TC_NewFolder", "Enter Folder Name: ", "", "NewFolder"
+				OPTION SET "TC_NewFolder", "focus", true
+				BUTTON 5,30 TO 105,50, "BT_CreateFolder", "Create", "NewFolder"
+				BUTTON 195, 30 TO 295, 50, "BT_CreateFolderCancel", "Cancel", "NewFolder"
+		endif		
+		break
+	
+	
+		
+	case "NewFolder:_QuitRequested|"	
+	case "BT_CreateFolderCancel|"
+		WINDOW CLOSE "NewFolder"
+		break
+	
+	
+	//Creating new folder in packages
+	case "TC_NewFolder:"+PartTwo$+"|"
+	case "BT_CreateFolder|"
+		ColumnboxInfo$="CB_PackageFolder"
+		NewFolderName$ = TEXTCONTROL GET$ "TC_NewFolder"
+		Output$=System$("mkdir "+CurrentFolderRight$+"/"+"\""+NewFolderName$+"\"")
+		COLUMNBOX CLEAR "CB_PackageFolder"
+		if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+			start=1
+		else
+			start=2
+			COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+		endif
+		ReadSystemFolder()
+		WINDOW CLOSE "NewFolder"
+		break
+	
+		
+	default:
+
+	CheckName$=TEXTCONTROL GET$ "TC_Name"
+	CheckVersion1$=TEXTCONTROL GET$ "TC_Version1"
+	CheckVersion2$=TEXTCONTROL GET$ "TC_Version2"
+	if(CheckName$="" and CheckVersion1$="" and CheckVersion2$="")then
+	else
+		OPTION SET "BT_ProvidesSet", "enabled", true
+	endif
+
+	end switch
+	
+	
+	//wait 0.05
+	
+	mmsg$ = MOUSE MESSAGE$
+		if (mmsg$<>"" and mmsg$<>old_mmsg$) then
+			//print mmsg$
+			old_mmsg$= mmsg$ 
+			nx = split(mmsg$, mouse$(), ":")
+			Viewname$=mouse$(1)
+			Xmouse	= val(mouse$(2))
+			Ymouse	= val(mouse$(3))
+			BLmouse	= val(mouse$(4))
+			BRmouse= val(mouse$(6))
+			//print Viewname$+":"+str$(BLmouse)
+			casestring$=Viewname$+":"+mouse$(4)+":"+mouse$(5)+":"+mouse$(6)
+
+			switch (casestring$)
+			
+			case "CB_PackageFolder:0:0:1"
+				PopSelect$ = POPUPMENU Xmouse ,Ymouse, "remove|add icon|get needed libraries" , "VI_PackageFolderBrowser"
+				if(PopSelect$="remove")then	
+					SelectedAlert = ALERT "Do you realy want to remove file "+Chr$(34)+SelectedFileRight$+Chr$(34), "yes", "cancel", "", "warning"
+					if(SelectedAlert=1)then
+						Output$=System$("rm -r "+CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\"")
+						if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+							start=1
+						else
+							start=2
+							COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+						endif
+						ColumnboxInfo$="CB_PackageFolder"
+						COLUMNBOX CLEAR "CB_PackageFolder"
+						if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+						else
+							COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+						endif
+						ReadSystemFolder()
+						MENU SET "Package", "Remove", "Disable", "VI_PackageFolder"
+						MENU SET "Package", "Add Icon", "Disable", "VI_PackageFolder"
+						MENU SET "Package", "copy", "Enable", "VI_SystemFolder" 
+					else
+					endif
+				elseif(PopSelect$="add icon")then
+					SelectedIcon$ = FILEPANEL "Load-File-and-Directory", "Select HVIF Icon file", "/boot/home"
+					if(trim$(SelectedIcon$)="")then
+					else
+						if(right$(SelectedIcon$, 4)="hvif")then
+							//addattr -t icon -f SelectedIcon$  "BEOS:ICON" CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\""
+							Output$=System$("addattr -t icon -f "+SelectedIcon$+" "+chr$(34)+"BEOS:ICON"+Chr$(34)+" "+CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\"")
+							ColumnboxInfo$="CB_PackageFolder"
+							COLUMNBOX CLEAR "CB_PackageFolder"
+							if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+							else
+								COLUMNBOX ADD "CB_PackageFolder", 2, 1, 40, ".."
+							endif
+							ReadSystemFolder()
+							MENU SET "Package", "Remove", "Disable", "VI_PackageFolder"
+							MENU SET "Package", "Add Icon", "Disable", "VI_PackageFolder"
+							MENU SET "Package", "copy", "Enable", "VI_SystemFolder" 
+						else
+							ALERT "Not an "+Chr$(34)+"hvif"+Chr$(34)+" file.", "close", "info"
+						endif
+					endif
+				elseif(PopSelect$="get needed libraries")then
+					NeededLibs$=System$("objdump --all-headers "+"\""+CurrentFolderRight$+"/"+"\""+SelectedFileRight$+"\""+"\""+" | grep NEEDED | awk '{print $2 }'")
+					NeededLibsOutput = ALERT NeededLibs$, "export as textfile", "close", "", "info"
+					if(NeededLibsOutput=1)then
+						Check$ = TEXTCONTROL GET$ "TC_Name"
+						OutputFile$ = FILEPANEL "Save-File", "Select output file and folder", "/boot/home/Desktop", Check$+"_Libs.txt"
+						writefile = open(OutputFile$ , "w")
+							print #writefile NeededLibs$
+						close(writefile)
+					endif
+				endif	
+			break
+
+			end switch	
+	
+		endif
+	
+
+	if(window count<1) inloop = false
+	sleep 0.05
+
+wend
+
+//Read out folders to add into columnboxes
+sub ReadSystemFolder()
+	filename$=CurrentFolderLeft$
+	if(IfSymbolicLink(filename$))then
+		//print "simlink"
+	elseif(IfFile(filename$)) then
+		//print "file"
+	else
+		print "here in folders"
+		local i
+		local files
+		ReadSystem$=""
+		if(ColumnboxInfo$="CB_SystemFolder")then
+			//ReadSystem$=system$("ls "+CurrentFolderLeft$)
+			ReadSystem$=system$("ls -GH -1 "+CurrentFolderLeft$)
+		elseif(ColumnboxInfo$="CB_PackageFolder")then
+			//ReadSystem$=system$("ls "+CurrentFolderRight$)	
+			ReadSystem$=system$("ls -GH -1 "+CurrentFolderRight$)	
+		endif
+		dim ReadSystemFolder$(1)
+			files = split(ReadSystem$, ReadSystemFolder$(), "\n")
+			i=0
+			x=1
+			for i = 1 to files-1
+				if(ColumnboxInfo$="CB_SystemFolder")then
+					if(CurrentFolderLeft$="/boot")then
+						x=i
+					else
+						x=i+1
+					endif
+				elseif(ColumnboxInfo$="CB_PackageFolder")then
+					if(CurrentFolderRight$="/boot/home/.besly/hpkg-creator/temp")then
+						x=i
+					else
+						x=i+1
+					endif
+				else
+				endif
+				if(ColumnboxInfo$="CB_SystemFolder")then
+					COLUMNBOX ADD ColumnboxInfo$, 1, x, 40, "__Path__="+CurrentFolderLeft$+"/"+ReadSystemFolder$(i)
+					COLUMNBOX ADD ColumnboxInfo$, 2, x, 40, ReadSystemFolder$(i)
+				elseif(ColumnboxInfo$="CB_PackageFolder")then
+					COLUMNBOX ADD ColumnboxInfo$, 1, x, 40, "__Path__="+CurrentFolderRight$+"/"+ReadSystemFolder$(i)
+					COLUMNBOX ADD ColumnboxInfo$, 2, x, 40, ReadSystemFolder$(i)
+				endif
+			next i
+		endif
+end sub
+
+sub ClearPackageInfo()
+	MENU SET "Package", "Save project", "Enable", "HPKGCreator"
+	TEXTCONTROL CLEAR "TC_Name"
+	TEXTCONTROL CLEAR "TC_Version1"
+	TEXTCONTROL CLEAR "TC_Version2"
+	TEXTCONTROL CLEAR "TC_Packager"
+	TEXTCONTROL CLEAR "TC_Vendor"
+	TEXTCONTROL CLEAR "TC_Url"
+	//DropBox Architecture		
+	TEXTCONTROL CLEAR "TC_Summary"
+	TEXTEDIT CLEAR "TE_Description"
+	TEXTCONTROL CLEAR "TC_Copyrights"
+	LISTBOX CLEAR "LB_Copyrights"
+	TEXTCONTROL CLEAR "TC_Licenses"
+	LISTBOX CLEAR "LB_Licenses"
+	TEXTCONTROL CLEAR "TC_Provides"
+	LISTBOX CLEAR "LB_Provides"
+	TEXTCONTROL CLEAR "TC_Requires"
+	LISTBOX CLEAR "LB_Requires"
+	LISTBOX CLEAR "LB_GlobalWritableFiles"
+	LISTBOX CLEAR "LB_SourceUrls"
+	LISTBOX CLEAR "LB_UserSettingsFiles"
+	Name$=""
+	Version$=""
+	Packager$=""
+	Vendor$=""		
+	Url$=""
+	Architecture$="x86_gcc2"
+	Summary$=""
+	Description$=""
+	Copyrights$=""
+	Licenses$=""
+	Provides$=""
+	Requires$=""
+end sub
+
+//Read Program Settings
+sub ReadArchitecture()
+	local readout
+	local x
+	local y
+	readout=open(SettingsFolder$+"/architecture.info", "r")
+	while (not EOF(readout))
+		x=x+1
+		dim ArchitectureFile$(x)
+			line input #readout b$
+			ArchitectureFile$(x)=b$			
+			dim elements$(1)
+				numElements = split(ArchitectureFile$(x), elements$(),"\n")
+				for i = 1 to numElements
+					y=y+1
+					DROPBOX ADD "DB_Architecture", ArchitectureFile$(y)
+				next i
+	wend
+	close(readout)
+end sub
+
+sub ReadLicenses()
+	//local readout
+	//local x
+	//local y
+	//readout=open(SettingsFolder$+"/licenses.info", "r")
+	//while (not EOF(readout))
+	//	x=x+1
+	//	dim LicensesFile$(x)
+	//		line input #readout b$
+	//		LicensesFile$(x)=b$			
+	//		dim elements$(1)
+	//			numElements = split(LicensesFile$(x), elements$(),"\n")
+	//			for i = 1 to numElements
+	//				y=y+1
+	//				DROPBOX ADD "DB_Licenses", LicensesFile$(y)
+	//			next i
+	//wend
+	//close(readout)
+	ReadSystemLicenses$=system$("ls -GH -1 /boot/system/data/licenses")		
+	dim LicensesFile$(1)
+		files = split(ReadSystemLicenses$, LicensesFile$(), "\n")
+		for i = 1 to files-1
+			DROPBOX ADD "DB_Licenses", LicensesFile$(i)
+		next i	
+end sub
+
+sub ReadProjectsMenu()
+	ReadProjects$=system$("ls -GH -1 "+ProjectsFolder$)		
+	dim ReadProjectsFolder$(1)
+		files = split(ReadProjects$, ReadProjectsFolder$(), "\n")
+		for i = 1 to files-1
+			namelen=len(ReadProjectsFolder$(i))
+			if(right$(ReadProjectsFolder$(i), 3)="zip")then
+				AddProjectFile$=left$(ReadProjectsFolder$(i), namelen-4)
+			else
+				AddProjectFile$=ReadProjectsFolder$(i)
+			endif
+			SUBMENU "Package", "Open project", AddProjectFile$, "", "VI_Menu"
+			SUBMENU "Package", "Delete project", AddProjectFile$, "", "VI_Menu"
+		next i	
+
+end sub
+
+//Check if the user enter all needed data
+sub CheckEntrys()
+	Check$=""
+	Check$ = TEXTCONTROL GET$ "TC_Name"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"name"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		dim CheckFreeSpace$(1)
+		numElementsCFS = split(Check$, CheckFreeSpace$()," ")
+		if(numElementsCFS>1)then
+			ALERT "The "+Chr$(34)+"name"+Chr$(34)+" for the package need to be\nwithout free space between words!", "Ok", "Info"
+			CheckData=0
+			return
+		else
+			CheckData=CheckData+1
+			Check$=""
+		endif
+	endif
+	Check$ = TEXTCONTROL GET$ "TC_Version1"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"version"+Chr$(34)+" number for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check$ = TEXTCONTROL GET$ "TC_Version2"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"build"+Chr$(34)+" number for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check$ = TEXTCONTROL GET$ "TC_Packager"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"packager"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check$ = TEXTCONTROL GET$ "TC_Vendor"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"vendor"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check$ = TEXTCONTROL GET$ "TC_Url"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"url"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check$ = TEXTCONTROL GET$ "TC_Summary"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"summary"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check$ = TEXTEDIT GET$ "TE_Description"
+	if(Check$="")then
+		ALERT "No "+Chr$(34)+"description"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check = LISTBOX COUNT "LB_Copyrights"
+	if(Check=0)then
+		ALERT "No "+Chr$(34)+"copyrights"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+	endif
+	Check = LISTBOX COUNT "LB_Licenses"
+	if(Check=0)then
+		ALERT "No "+Chr$(34)+"license/s"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	Check = LISTBOX COUNT "LB_Provides"
+	if(Check=0)then
+		ALERT "No "+Chr$(34)+"provides"+Chr$(34)+" for the package added!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+	if(Architecture$="")then
+		ALERT "No "+Chr$(34)+"architecture"+Chr$(34)+" set for the package!", "Ok", "Info"
+		CheckData=0
+		return
+	else
+		CheckData=CheckData+1
+		Check$=""
+	endif
+end sub
+
+
+
+
+//Get Data from the user-interface
+sub GetData()
+	if(IfExists(PackageFolder$+"/project.info")) then
+		Output$=System$("rm -r "+PackageFolder$+"/project.info")
+	else
+	endif
+
+	Name$=TEXTCONTROL GET$ "TC_Name"
+	Version1$=TEXTCONTROL GET$ "TC_Version1"
+	Version2$=TEXTCONTROL GET$ "TC_Version2"
+	Packager$=TEXTCONTROL GET$ "TC_Packager"
+	Vendor$=TEXTCONTROL GET$ "TC_Vendor"		
+	Url$=TEXTCONTROL GET$ "TC_Url"
+	Summary$=TEXTCONTROL GET$ "TC_Summary"
+	Description$=TEXTEDIT GET$ "TE_Description"
+	i=0
+	n=0
+	Copyrights$=""
+	n=LISTBOX COUNT "LB_Copyrights"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_Copyrights", i
+		if(i=1)then
+			Copyrights$=Entry$
+		else
+			Copyrights$=Copyrights$+"|"+Entry$
+		endif
+	next i
+	i=0
+	n=0
+	Licenses$=""
+	n=LISTBOX COUNT "LB_Licenses"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_Licenses", i
+		if(i=1)then
+			Licenses$=Entry$
+		else
+			Licenses$=Licenses$+"|"+Entry$
+		endif
+	next i
+	i=0
+	n=0
+	Provides$=""
+	n=LISTBOX COUNT "LB_Provides"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_Provides", i
+		if(i=1)then
+			Provides$=Entry$
+		else
+			Provides$=Provides$+"|"+Entry$
+		endif
+	next i
+	i=0
+	n=0
+	Requires$=""
+	n=LISTBOX COUNT "LB_Requires"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_Requires", i
+		if(i=1)then
+			Requires$=Entry$
+		else
+			Requires$=Requires$+"|"+Entry$
+		endif
+	next i
+	
+	i=0
+	n=0
+	GlobalWritableFiles$=""
+	n=LISTBOX COUNT "LB_GlobalWritableFiles"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_GlobalWritableFiles", i
+		if(i=1)then
+			GlobalWritableFiles$=Entry$
+		else
+			GlobalWritableFiles$=GlobalWritableFiles$+"|"+Entry$
+		endif
+	next i
+	
+	i=0
+	n=0
+	SourceUrls$=""
+	n=LISTBOX COUNT "LB_SourceUrls"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_SourceUrls", i
+		if(i=1)then
+			SourceUrls$=Entry$
+		else
+			SourceUrls$=SourceUrls$+"|"+Entry$
+		endif
+	next i
+	
+	i=0
+	n=0
+	UserSettingsFiles$=""
+	n=LISTBOX COUNT "LB_UserSettingsFiles"
+	for i = 1 to n
+		Entry$=LISTBOX GET$ "LB_UserSettingsFiles", i
+		if(i=1)then
+			UserSettingsFiles$=Entry$
+		else
+			UserSettingsFiles$=UserSettingsFiles$+"|"+Entry$
+		endif
+	next i	
+end sub
+
+sub CreateProjectFile()
+	//Create Project File
+	writefile = open(PackageFolder$+"/project.info", "w")
+		print #writefile "Name:"+Name$
+		print #writefile "Version:"+Version1$+"-"+Version2$
+		print #writefile "Architecture:"+Architecture$	
+		print #writefile "Packager:"+Packager$	
+		print #writefile "Vendor:"+Vendor$
+		print #writefile "Urls:"+Url$	
+		print #writefile "Summary:"+Summary$
+		print #writefile "Copyrights:"+Copyrights$	
+		print #writefile "Licenses:"+Licenses$	
+		print #writefile "Provides:"+Provides$	
+		print #writefile "Requires:"+Requires$	
+		print #writefile "Description:"+Description$				
+	close(writefile)
+end sub
+
+sub CreateMenu()
+	MENU "App", "About", "", "VI_Menu"
+	MENU "App", "--", "", "VI_Menu"
+	MENU "App", "Options", "", "VI_Menu"
+	MENU "App", "--", "", "VI_Menu"
+	MENU "App", "Quit", "", "VI_Menu"
+	MENU "Package", "New", "Alt+n", "VI_Menu"
+	MENU "Package", "Open project", "", "VI_Menu"
+		MENU SET "Package", "Open project", "Disable", "VI_Menu"
+	MENU "Package", "--", "", "VI_Menu"
+	MENU "Package", "Import HPKG", "", "VI_Menu"
+	MENU "Package", "--", "", "VI_Menu"
+	MENU "Package", "Save project", "", "VI_Menu"
+		MENU SET "Package", "Save project", "Disable", "VI_Menu"
+	MENU "Package", "--", "", "VI_Menu"
+	MENU "Package", "Delete project", "", "VI_Menu"
+	MENU "Navigation", "Data input", "1", "VI_Menu"
+	MENU "Navigation", "File input", "2", "VI_Menu"
+	
+	ReadProjectsMenu()
+	
+	SUBMENU "Help", "Online Documentation", "english", "", "VI_Menu"
+	SUBMENU "Help", "Online Documentation", "german", "", "VI_Menu"
+	MENU "Help", "--", "", "VI_Menu"
+	MENU "Help", "BeSly - Knowledge base", "", "VI_Menu"	
+end sub
+
+sub OpenProjectPackage()
+		GlobalWriteableFilesStart=0
+		SourceUrlsStart=0
+		UserSettingsFilesStart=0
+		ReadSystemFolder()
+	
+		x=0
+		i=0
+		if(IfExists(PackageFolder$+"/project.info")) then
+			readout=open(PackageFolder$+"/project.info", "r")
+			x=0
+			while (not EOF(readout))
+				x=x+1
+				dim DocumentText$(x)
+					line input #readout b$
+					DocumentText$(x)=b$
+					if(left$(DocumentText$(x), 4)= "Name")then
+						dtleng=len(DocumentText$(x))
+						TEXTCONTROL SET "TC_Name", right$(DocumentText$(x), dtleng-5)
+					endif
+					if(left$(DocumentText$(x), 7)= "Version")then
+						dtleng=len(DocumentText$(x))
+						VersionGet$=right$(DocumentText$(x), dtleng-8)
+						dim VersionSplit$(1)
+							dtleng = split(VersionGet$, VersionSplit$(),"-")
+							TEXTCONTROL SET "TC_Version1", VersionSplit$(1)
+							TEXTCONTROL SET "TC_Version2", VersionSplit$(2)
+					endif
+					if(left$(DocumentText$(x), 8)= "Packager")then
+						dtleng=len(DocumentText$(x))
+						TEXTCONTROL SET "TC_Packager", right$(DocumentText$(x), dtleng-9)
+					endif
+					if(left$(DocumentText$(x), 6)= "Vendor")then
+						dtleng=len(DocumentText$(x))
+						TEXTCONTROL SET "TC_Vendor", right$(DocumentText$(x), dtleng-7)
+					endif
+					if(left$(DocumentText$(x), 4)= "Urls")then
+						dtleng=len(DocumentText$(x))
+						TEXTCONTROL SET "TC_Url", right$(DocumentText$(x), dtleng-5)
+					endif
+					if(left$(DocumentText$(x), 12)= "Architecture")then
+						dtleng=len(DocumentText$(x))
+						ArchitectureGet$=right$(DocumentText$(x), dtleng-13)
+						//print ArchitectureGet$
+						Architecture$=ArchitectureGet$
+						n=0
+						i=0
+						n = DROPBOX COUNT "DB_Architecture"
+						for i = 1 to n
+							Item$ = DROPBOX GET$ "DB_Architecture", i
+							if(Item$=ArchitectureGet$)then
+								DROPBOX SELECT "DB_Architecture",i
+							endif
+						next i
+					endif
+					if(left$(DocumentText$(x), 7)= "Summary")then
+						dtleng=len(DocumentText$(x))
+						TEXTCONTROL SET "TC_Summary", right$(DocumentText$(x), dtleng-8)
+					endif
+					if(left$(DocumentText$(x), 11)= "Description")then
+						dtleng=len(DocumentText$(x))
+						TEXTEDIT ADD "TE_Description", right$(DocumentText$(x), dtleng-12)
+					endif
+					if(left$(DocumentText$(x), 10)= "Copyrights")then
+						dtleng=len(DocumentText$(x))
+						CopyrightsGet$=right$(DocumentText$(x), dtleng-11)
+						dim CopyrightsSplit$(1)
+							dtleng = split(CopyrightsGet$, CopyrightsSplit$(),"|")
+							i=0
+							for i = 1 to dtleng
+								LISTBOX ADD "LB_Copyrights", CopyrightsSplit$(i)
+							next i
+					endif
+					if(left$(DocumentText$(x), 8)= "Licenses")then
+						dtleng=len(DocumentText$(x))
+						LicensesGet$=right$(DocumentText$(x), dtleng-9)
+						dim LicensesSplit$(1)
+							dtleng = split(LicensesGet$, LicensesSplit$(),"|")
+							i=0
+							for i = 1 to dtleng
+								LISTBOX ADD "LB_Licenses", LicensesSplit$(i)
+							next i
+					endif
+					if(left$(DocumentText$(x), 8)= "Provides")then
+						dtleng=len(DocumentText$(x))
+						ProvidesGet$=right$(DocumentText$(x), dtleng-9)
+						dim ProvidesSplit$(1)
+							dtleng = split(ProvidesGet$, ProvidesSplit$(),"|")
+							i=0
+							for i = 1 to dtleng
+								LISTBOX ADD "LB_Provides", ProvidesSplit$(i)
+							next i
+					endif
+					if(left$(DocumentText$(x), 8)= "Requires")then
+						dtleng=len(DocumentText$(x))
+						RequiresGet$=right$(DocumentText$(x), dtleng-9)
+						dim RequiresSplit$(1)
+							dtleng = split(RequiresGet$, RequiresSplit$(),"|")
+							i=0
+							for i = 1 to dtleng
+								LISTBOX ADD "LB_Requires", RequiresSplit$(i)
+							next i
+					endif
+				wend
+			close(readout)
+		else
+			if(IfExists(PackageFolder$+"/.PackageInfo")) then
+				////gehtweiterhier
+				ReadPackageInfo()			
+			
+			else
+				ALERT "No project data be stored in this project!", "Ok", "Info"
+			endif
+		endif
+		MENU SET "Package", "Save project", "Enable", "VI_Menu"
+end sub
+
+sub ReadPackageInfo()
+	readout=open(PackageFolder$+"/.PackageInfo", "r")
+				x=0
+				while (not EOF(readout))
+					x=x+1
+					dim DocumentText$(x)
+						line input #readout b$
+						DocumentText$(x)=b$
+						if(left$(DocumentText$(x), 4)= "name")then
+							dtleng=len(DocumentText$(x))
+							TEXTCONTROL SET "TC_Name", trim$(right$(DocumentText$(x), dtleng-4))
+						endif
+						if(left$(DocumentText$(x), 7)= "version")then
+						dtleng=len(DocumentText$(x))
+						VersionGet$=trim$(right$(DocumentText$(x), dtleng-7))
+						dim VersionSplit$(1)
+							dtleng = split(VersionGet$, VersionSplit$(),"-")
+							TEXTCONTROL SET "TC_Version1", VersionSplit$(1)
+							TEXTCONTROL SET "TC_Version2", VersionSplit$(2)
+					endif
+					if(left$(DocumentText$(x), 8)= "packager")then
+						dtleng=len(DocumentText$(x))
+						PackagerUse$=trim$(right$(DocumentText$(x),dtleng-8))
+						dtleng=len(PackagerUse$)
+						PackagerUse$=mid$(PackagerUse$, 2,dtleng-2)			
+						TEXTCONTROL SET "TC_Packager", PackagerUse$
+					endif
+					if(left$(DocumentText$(x), 6)= "vendor")then
+						dtleng=len(DocumentText$(x))
+						VendorUse$=trim$(right$(DocumentText$(x),dtleng-6))
+						dtleng=len(VendorUse$)
+						PackagerUse$=mid$(VendorUse$, 2,dtleng-2)			
+						TEXTCONTROL SET "TC_Vendor", PackagerUse$
+					endif
+					if(left$(DocumentText$(x), 4)= "urls")then
+						UrlsStart=x
+						//print "urs="+str$(UrlsStart)
+					endif
+					if(left$(DocumentText$(x), 12)= "architecture")then
+						dtleng=len(DocumentText$(x))
+						ArchitectureUse$=trim$(right$(DocumentText$(x), dtleng-12))
+						n=0
+						i=0
+						n = DROPBOX COUNT "DB_Architecture"
+						for i = 1 to n
+							Item$ = DROPBOX GET$ "DB_Architecture", i
+							if(Item$=ArchitectureUse$)then
+								DROPBOX SELECT "DB_Architecture",i
+							endif
+						next i
+					endif
+					if(left$(DocumentText$(x), 7)= "summary")then
+						dtleng=len(DocumentText$(x))
+						SummaryUse$=trim$(right$(DocumentText$(x),dtleng-7))
+						dtleng=len(SummaryUse$)
+						SummaryUse$=mid$(SummaryUse$, 2,dtleng-2)			
+						TEXTCONTROL SET "TC_Summary", SummaryUse$
+					endif
+					
+					if(left$(DocumentText$(x), 11)= "description")then
+						dtleng=len(DocumentText$(x))
+						DescriptionUse$=trim$(right$(DocumentText$(x),dtleng-12))
+						dtleng=len(DescriptionUse$)
+						DescriptionUse$=mid$(DescriptionUse$, 2,dtleng-2)			
+						TEXTEDIT ADD "TE_Description", DescriptionUse$
+					endif
+					
+					//if(left$(DocumentText$(x), 11)= "description")then
+					//	DescriptionStart=x
+					//	print "description="+str$(DescriptionStart)
+					//endif
+					if(left$(DocumentText$(x), 10)= "copyrights")then
+					 	CopyrightsStart=x
+						//print "copyrights="+str$(CopyrightsStart)
+					endif
+					if(left$(DocumentText$(x), 8)= "licenses")then
+					 	LicensesStart=x
+						//print "licenses="+str$(LicensesStart)
+					endif
+					if(left$(DocumentText$(x), 7)= "provide")then
+					 	ProvideStart=x
+						//print "provide="+str$(ProvideStart)
+					endif
+					if(left$(DocumentText$(x), 8)= "requires")then
+					 	RequiresStart=x
+						//print "requires="+str$(RequiresStart)
+					endif
+					if(left$(DocumentText$(x), 21)= "global-writable-files")then
+					 	GlobalWriteableFilesStart=x
+						print "global-writeable-files="+str$(GlobalWriteableFilesStart)
+					endif
+					if(left$(DocumentText$(x), 11)= "source-urls")then
+					 	SourceUrlsStart=x
+						print "source-urls="+str$(SourceUrlsStart)
+					endif
+					if(left$(DocumentText$(x), 11)= "user-settings-files")then
+					 	UserSettingsFilesStart=x
+						print "user-settings-files="+str$(UserSettingsFilesStart)
+					endif
+						
+				wend
+				
+
+				i=0
+				for i = 1 to 99
+					if(left$(trim$(DocumentText$(UrlsStart+i)), 1)= chr$(34))then
+						UrlsUse$=trim$(DocumentText$(UrlsStart+i))
+						UrlsUse$=mid$(UrlsUse$, 2,dtleng-2)			
+						TEXTCONTROL SET "TC_Url", UrlsUse$						
+						break
+					endif
+				next i
+				
+				//i=0
+				//for i = 1 to 20
+				//	if(left$(trim$(DocumentText$(DescriptionStart)), 1)= chr$(34))then
+				//		DescriptionUse$=trim$(DocumentText$(DescriptionStart+i))
+				//		print "yo:"+DescriptionUse$
+				//		wait 4
+				//		dtleng=len(DescriptionUse$)
+				//		DescriptionUse$=mid$(DescriptionUse$, 2,dtleng-2)			
+				//		TEXTEDIT ADD "TE_Description", DescriptionUse$
+				//	elseif(right$(trim$(DocumentText$(DescriptionStart+i)), 1)= chr$(34))then
+				//		break
+				//	endif
+				//next i
+				
+				i=0
+				for i = 1 to 99
+					if(left$(trim$(DocumentText$(CopyrightsStart+i)), 1)= chr$(34))then
+						CopyrightsUse$=trim$(DocumentText$(CopyrightsStart+i))
+						//print CopyrightsUse$
+						dtleng=len(CopyrightsUse$)
+						CopyrightsUse$=mid$(CopyrightsUse$, 2,dtleng-2)			
+						LISTBOX ADD "LB_Copyrights", CopyrightsUse$
+					elseif(left$(trim$(DocumentText$(CopyrightsStart+i)), 1)= "}")then
+						break
+					endif
+				next i
+				
+				i=0
+				for i = 1 to 99
+					if(left$(trim$(DocumentText$(LicensesStart+i)), 1)= chr$(34))then
+						LicensesUse$=trim$(DocumentText$(LicensesStart+i))
+						//print LicensesUse$
+						dtleng=len(LicensesUse$)
+						LicensesUse$=mid$(LicensesUse$, 2,dtleng-2)			
+						LISTBOX ADD "LB_Licenses", LicensesUse$
+					elseif(left$(trim$(DocumentText$(LicensesStart+i)), 1)= "}")then
+						break
+					endif
+				next i
+				
+				i=0
+				for i = 1 to 99				
+					if(left$(trim$(DocumentText$(ProvideStart+i)), 1)= "}")then
+						break
+					else
+						ProvidesUse$=trim$(DocumentText$(ProvideStart+i))
+						//print ProvidesUse$
+						LISTBOX ADD "LB_Provides", ProvidesUse$
+					endif
+				next i
+				
+				i=0
+				for i = 1 to 99
+					if(left$(trim$(DocumentText$(RequiresStart+i)), 1)= "}")then
+						break
+					else
+						RequiresUse$=trim$(DocumentText$(RequiresStart+i))
+						//print RequiresUse$
+						LISTBOX ADD "LB_Requires", RequiresUse$
+					endif
+				next i	
+				
+			
+				
+				if(GlobalWriteableFilesStart=0)then
+				else
+					i=0
+					for i = 1 to 99
+						if(left$(trim$(DocumentText$(GlobalWriteableFilesStart+i)), 1)= chr$(34))then
+							GWFUse$=trim$(DocumentText$(GlobalWriteableFilesStart+i))
+							dtleng=len(GWFUse$)
+							GWFUse$=mid$(GWFUse$, 2,dtleng-2)			
+							LISTBOX ADD "LB_GlobalWritableFiles", Chr$(34)+GWFUse$
+						elseif(left$(trim$(DocumentText$(GlobalWriteableFilesStart+i)), 1)= "}")then
+							break
+						endif
+					next i
+				endif
+				
+				if(SourceUrlsStart=0)then
+				else
+					i=0
+					for i = 1 to 99
+						if(left$(trim$(DocumentText$(SourceUrlsStart+i)), 1)= chr$(34))then
+							SUrlUse$=trim$(DocumentText$(SourceUrlsStart+i))
+							dtleng=len(SUrlUse$)
+							SUrlUse$=mid$(SUrlUse$, 2,dtleng-2)			
+							LISTBOX ADD "LB_SourceUrls", SUrlUse$
+						elseif(left$(trim$(DocumentText$(SourceUrlsStart+i)), 1)= "}")then
+							break
+						endif
+					next i
+				endif
+				
+				if(UserSettingsFilesStart=0)then
+				else
+					i=0
+					for i = 1 to 99
+						if(left$(trim$(DocumentText$(UserSettingsFilesStart+i)), 1)= chr$(34))then
+							USFUse$=trim$(DocumentText$(UserSettingsFilesStart+i))
+							dtleng=len(SUrlUse$)
+							USFUse$=mid$(USFUse$, 2,dtleng-2)			
+								LISTBOX ADD "LB_UserSettingsFiles", USFUse$
+						elseif(left$(trim$(DocumentText$(UserSettingsFilesStart+i)), 1)= "}")then
+							break
+						endif
+					next i
+				endif
+
+							
+				close(readout)	
+
+
+end sub
+
+//Options
+sub GetProgramSettings()
+	PackageOutputFolder$=trim$(System$("catattr -d OutputFolder /boot/home/config/settings/hpkgcreator.cfg"))
+
+end sub
+
+
+
+//Check if a file or folder already exisits
+sub IfExists(filename$)
+     return not system("test -e "+filename$)
+end sub
+  
+sub IfFile(filename$)
+	return not system("test -f "+filename$)
+end sub
+
+sub IfSymbolicLink(filename$)
+	return not system("test -L "+filename$)
+end sub
+
+sub IfDirectory(filename$)
+	return not system("test -d "+filename$)
+end sub

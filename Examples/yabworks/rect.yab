@@ -1,0 +1,22 @@
+#! renkubasic
+
+doc Application to calculate
+doc area and perimeter of a rect
+doc
+doc Author => Mattia Tristo
+doc EMail   => mattia.tristo@aol.com
+doc Date     => 24 / 04 / 2021
+doc License => cardware
+
+PRINT  "INSERT THE SIDE  L1 OF THE RECT : "
+INPUT L1
+
+PRINT "INSERT THE SIDE L2 OF THE RECT : "
+INPUT L2
+
+AREA = L1 * L2
+PERIMETER = 2 * L1 + 2 * L2
+
+PRINT "PERIMETER = ", PERIMETER
+PRINT  "AREA = ", AREA
+

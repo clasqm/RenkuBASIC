@@ -1,0 +1,109 @@
+#!/bin/env renkubasic
+
+// Yabcalc 0.1
+// An extremely minimal frontend to the calc cli program
+//by Michel Clasquin 2025
+//released into the Public Domain
+
+//Requires calc and yab: in Terminal, do
+//pkgman install yab calc
+
+// Set up configuration file
+cfgfile$=  "/boot/home/config/settings/yabcalc"
+//create config file if it does not already exist
+system("touch /boot/home/config/settings/yabcalc")
+//get config file's attributes
+a$ = system$("listattr /boot/home/config/settings/yabcalc") 
+//check for  preset position 0 for top, 1 for bottom. Default 0
+if instr(a$, "position") = 0 attribute set "Bool", "position", "false", cfgfile$
+//Get any previous content ready for reinsertion 
+if instr(a$, "inputcontent") = 0 then
+	inputcontent$ = ""
+else
+	inputcontent$ = attribute get$	"inputcontent", cfgfile$
+endif
+
+//Global variables
+//Not really required to do this in yab, but it helps to keep things straight
+appwidth=450
+appheight = 25
+vpos=0 : appstart = 0 
+
+makewindow()
+
+////////  Main loop//////////
+while(iscomputeron)
+	//reactivate window on mouseover
+	if (ismousein("MainW")) window set "MainW", "activate"
+	//get app's messages to the system
+	a$= message$
+	if instr(a$, "exitbutton") then //EXIT Button pushed 
+		inputcontent$ =  ltrim$(rtrim$ (textcontrol get$ "inputarea")) 
+		attribute set "string", "inputcontent", inputcontent$, cfgfile$
+		window close "MainW"
+		exit
+	elseif instr(a$, "movebutton") //MOVE button pushed
+		if vpos = 0 then
+			attribute set "Bool", "position", "true", cfgfile$
+		else
+			attribute set "Bool", "position", "false", cfgfile$
+		endif
+		window close "MainW"
+		makewindow()		
+	elseif instr(a$, "calculatebutton") or  instr(a$, "inputarea:") <> 0 //CALCULATE button or ENTER key pushed
+		inputcontent$ =  ltrim$(rtrim$ (textcontrol get$ "inputarea"))  //get formula entered: strip spaces left and right$
+		inputcontent$ = ltrim$(rtrim$(system$("calc "+  "'" + inputcontent$+ "'"))) //feed formula to calc utility: strip spaces from result
+		if left$(inputcontent$,1) = "~" then //get rid of the tilde calc prepends to irrational numbers
+			inputcontent$= mid$(inputcontent$, 2, len(inputcontent$) -1)
+		endif
+		attribute set "string", "inputcontent", inputcontent$, cfgfile$
+		textcontrol set "inputarea", inputcontent$
+	elseif instr(a$, "helpbutton") //HELP button pushed
+		system("Terminal calc help full &")
+	endif
+	pause 0.01
+wend
+
+
+sub makewindow()
+	getstartpositions()
+	window open appstart, vpos to appstart + appwidth, vpos + appheight, "MainW", ""
+	window set "MainW", "look", "bordered"
+	window set "MainW", "feel", "floating-all"
+	window set "MainW", "flags", "accept-first-click"
+	draw set "highcolor", 65,65,184, "MainW"
+	decoratewindow()
+end sub
+
+sub decoratewindow()
+	local movepicture$, movetip$
+	button 1,1 to appheight, appheight - 1, "exitbutton", "✖", "MainW"
+	tooltip "exitbutton", "Exit yabcalc"
+	if vpos = 0 then
+		movepicture$ = "▼"
+		movetip$ = "Move to bottom"
+	else
+		movepicture$ = "▲"
+		movetip$ = "Move to top"
+	endif
+	button appheight + 1, 1 to (appheight * 2) + 2, appheight -1, "movebutton", movepicture$, "MainW"
+	tooltip "movebutton", movetip$
+	button appwidth -( appheight * 2) -2,1 to (appwidth - appheight) - 2, appheight -1, "calculatebutton", "🟰", "MainW"
+	tooltip "calculatebutton", "Calculate!"
+	button (appwidth - appheight) - 1, 1 to appwidth-1, appheight -1, "helpbutton", "❓", "MainW"
+	tooltip "helpbutton", "Help"
+	textcontrol (appheight * 2) + 2, 1 to appwidth -( appheight * 2) - 2, appheight - 3, "inputarea", "","", "MainW"
+	textcontrol set "inputarea", "align", "right"
+	textcontrol set "inputarea", "font", "system-fixed"
+	textcontrol set "inputarea", "focus", "true"
+	textcontrol set "inputarea",inputcontent$
+end sub
+
+sub getstartpositions()
+	local xfull, yfull
+	xfull=peek("desktopwidth")
+	yfull = peek("desktopheight")
+	vpos = attribute get "position", cfgfile$
+	if vpos <> 0 vpos = yfull - appheight
+	appstart = int((xfull - appwidth) /2)
+end sub

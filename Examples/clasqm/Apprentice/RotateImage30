@@ -1,0 +1,400 @@
+#!/bin/env renkubasic
+################################
+############# Prologue #############
+################################
+
+//Yabadabbadoo notification
+########DO NOT RENAME THIS FILE!########
+//Yabadabbadoo needs it to function.
+//Of course, this does not apply if you are editing in the official yab IDE.
+ 
+##Fill in these fields with your own particulars.
+##The variables will be used in the About Box and in naming the program.
+ 
+ProgramName$ = "RotateImage30"
+AuthorName$ = "Michel Clasquin-Johnson"
+ProgramVersion$ = "V0.2"
+ProgramBriefDescription$ = "Rotate an image by 30 degrees."
+ProgramLicense$ = "Public Domain"
+ProgramAcknowledgements$ ="With thanks to Pete Goodeve."
+
+//import libclasqm_main
+ 
+//*************************
+//*****Global Variables****
+//*************************
+ 
+## Technically, yab does not require you to declare global variables,
+##It just is a really, really good idea to do it anyway.
+//This template uses more global variables than it really needs
+//but it is not something that is going to run for hours
+//slobbering up memory
+
+// set DEBUG = 0 to print out all messages on the console
+DEBUG = 0
+//IMPORTANT
+//change this to DEBUG = 0 when you are ready to bind the program for distribution
+//Without this change, piping will not work
+
+TheFile$ = "" 
+sequence = 0
+hasdefaults= 0
+
+//The dimensions of the window
+startx = 0 // horizontal starting point of window
+endx = 0 // horizontal end point of window
+starty = 0 // vertical starting point of window
+endy = 0 // verticall end point of window
+
+//You can adjust the figures below to change the dimensions of the window
+winwidth = 280
+winheight = 410
+
+//Miscellaneous
+Action$ = ""
+ProjectBasePath$ = "/boot/home"
+ProjectName$=""
+TempFile$ = TempDir$() + "/" + time$
+
+##########################
+######Preliminary Commands#####
+##########################
+
+## Commands to run before the Main Loop come here.
+## e.g. setting up a window with a menu.
+
+if peek("argument")<>0 then 
+	TheFile$ = peek$("argument")
+	sequence = 1
+elseif peek$("refsreceived")<>"" then
+	TheFile$ = peek$("refsreceived")
+	sequence = 1
+else
+	GetFilename()
+	sequence = 0
+endif
+OpenWindow(sequence)
+
+system("cp '" + TheFile$ + "' " + TempFile$)
+system ("mimeset -F " + TempFile$)
+
+#######End of Prologue#######
+
+
+//Yabadabbadoo notification
+########DO NOT RENAME THIS FILE!########
+//Yabadabbadoo needs it to function.
+//Of course, this does not apply if you are editing in the official yab IDE.
+
+//Main Message Loop
+dim msg$(1)
+while(not leavingLoop)
+	nCommands = token(message$, msg$(), "|")
+	for everyCommand = 1 to nCommands
+		if(DEBUG and msg$(everyCommand)<>"") print msg$(everyCommand)
+		switch(msg$(everyCommand))
+			case "_QuitRequested":
+			case "MainWindow:_QuitRequested":
+			case "MainWindow:File:Quit":
+				CloseWindow()
+				break
+			case "MainWindow:File:Open"
+				GetFilename()
+				if TestGraphic() then
+					system("cp -f '" + TheFile$ + "' " + TempFile$)
+					system ("mimeset - F " + TempFile$  )
+					DrawEmptyPreview()
+					DrawPreview(sequence, TempFile$)
+				endif
+				break
+			case "MainWindow:File:Rotate the Image and Quit"
+			case "doitandquitbutton"
+				DisableWidgets()
+				system("gm mogrify -background Transparent -rotate 30 " + TempFile$)
+				DrawEmptyPreview()
+				DrawPreview(sequence, TempFile$)
+				pause 1.5
+				system("cp -f " + TempFile$ + " '" + TheFile$ + "'")
+				system("mimeset -F '" + TheFile$ + "'")
+				CloseWindow()
+				break
+			case "MainWindow:File:Save"
+			case "savebutton"
+				system("cp -f " + TempFile$ + " '" + TheFile$ + "'")
+				system("mimeset -F " + TheFile$)
+				break
+			case "MainWindow:File:Save As ..."
+			case "saveasbutton"
+				TheFile$ = filepanel "Save-File", "Image to save?", ProjectBasePath$, ""
+				system("cp -f " + TempFile$ + " '" + TheFile$ + "'")
+				system("mimeset -F " + TheFile$)
+				break
+			case "MainWindow:Edit:Rotate the Image"
+			case "doitbutton"
+				DisableWidgets()
+				system("gm mogrify -background Transparent -rotate 30 " + TempFile$)
+				system("mimeset -F " + TempFile$)
+				DrawEmptyPreview()
+				DrawPreview(sequence, TempFile$)
+				EnableWidgets()
+				break
+			case "MainWindow:File:View"
+			case "viewbutton"
+				system("/boot/system/apps/ShowImage '" + TempFile$ + "' &")
+				break
+			case "MainWindow:Help:About":
+				Alert ProgramName$ + " " + ProgramVersion$ + "\n" + "by " + AuthorName$ +"\n\n" + ProgramBriefDescription$ + "\n" + ProgramLicense$ + "\n" + ProgramAcknowledgements$, "OK", "none"
+			default:
+				break
+		end switch
+		if instr(msg$(everyCommand), "Preview:_Dropped:") then
+			TheFile$ = mid$(msg$(everyCommand), 18)
+			DrawEmptyPreview()
+			if TestGraphic() then
+				system("cp -f '" + TheFile$ + "' " + TempFile$)
+				system ("mimeset - F " + TempFile$  )
+				DrawPreview(sequence, TempFile$)
+			endif
+		endif
+	next everyCommand
+wend
+
+CloseWindow()
+
+sub CloseWindow()
+	//Close down the main window and exit
+	//This should be the ONLY exit point
+	if window get "MainWindow", "exists" window close "MainWindow"
+	system("rm -f " + TempFile$)
+	print "'" + TheFile$ + "'"
+	exit
+end sub
+
+sub DisableWidgets()
+	if sequence then
+		menu set "File", "Flip the Image and Quit", "disable", "MainWindow"
+		option set "doitandquitbutton", "enabled", 0
+	else
+		menu set "Edit", "Revert action", "disable", "MainWindow"
+		menu set "File", "Quit", "disable", "MainWindow"
+		menu set "File", "Open", "disable", "MainWindow"
+		menu set "File", "Save", "disable", "MainWindow"
+		option set "savebutton", "enabled", 0
+		menu set "File", "Save As ...", "disable", "MainWindow"
+		option set "saveasbutton", "enabled", 0
+		menu set "Edit", "Flip the Image", "disable", "MainWindow"
+		option set "doitbutton", "enabled", 0
+		menu set "File", "View", "disable", "MainWindow"
+		option set "viewbutton", "enabled", 0
+	endif
+	if hasdefaults then
+		menu set "Edit", "Save defaults", "disable", "MainWindow"
+		option set "savedefaultbutton", "enabled", 0
+	endif
+	menu set "Help", "About", "disable", "MainWindow"
+end sub
+
+sub DrawEmptyPreview()
+	//fill preview box with grey so that if you load a picture
+	//with different dimensions, the old one does not 
+	//bleed through on the edges
+	local viewheight, viewwidth
+	viewheight = view get "Preview", "height"
+	viewwidth = view get "Preview", "width"
+	draw set "highcolor", 216,216,216, "Preview"
+	draw rect 0,0 to viewwidth, viewheight, "Preview"
+	draw set "highcolor", 0,0,0, "Preview"
+end sub
+
+sub DrawPreview(sequence, TheFile2$)
+	local viewheight, viewwidth, loaderror, tip$
+	viewheight = view get "Preview", "height"
+	viewwidth = view get "Preview", "width"
+	loaderror = Draw image 0,0 to viewwidth, -1, TheFile2$, "Preview"
+	if loaderror alert "An error has occurred. This graphic cannot be displayed", "Ok", "info"
+end sub
+
+sub EnableWidgets()
+	if sequence then
+		menu set "File", "Flip the Image and Quit", "enable", "MainWindow"
+		option set "doitandquitbutton", "enabled", 1
+	else
+		menu set "Edit", "Revert action", "enable", "MainWindow"
+		menu set "File", "Quit", "enable", "MainWindow"
+		menu set "File", "Open", "enable", "MainWindow"
+		menu set "File", "Save", "enable", "MainWindow"
+		option set "savebutton", "enabled", 1
+		menu set "File", "Save As ...", "enable", "MainWindow"
+		option set "saveasbutton", "enabled", 1
+		menu set "Edit", "Flip the Image", "enable", "MainWindow"
+		option set "doitbutton", "enabled", 1
+		menu set "File", "View", "enable", "MainWindow"
+		option set "viewbutton", "enabled", 1
+		menu set "Help", "About", "enable", "MainWindow"
+	endif
+	if hasdefaults then
+		menu "set Edit", "Save defaults", "enable", "MainWindow"
+		option set "savedefaultbutton", "enabled", 1
+	endif
+end sub
+
+#################################################
+sub FileExists(fullpathname$)
+//test if a file exists
+//returns 1 - file exists
+//returns 0 - file does not exist
+#################################################
+	local handle
+	handle = open(fullpathname$,"r")
+	if handle then
+		close handle
+		return 1
+	else
+		return 0
+	endif
+end sub
+
+sub GetCoordinates()
+	local screenwidth, screenheight, wmidpoint, hmidpoint
+	//first find out if the program is trying to create a window larger than the screen
+	while(winwidth > peek("desktopwidth"))
+		winwidth = winwidth -20
+	wend
+	while(winheight > peek("desktopheight"))
+		winheight = winheight -20
+	wend
+	//Now calculate the four corners of the window
+	screenwidth = peek("desktopwidth"): wmidpoint = int(screenwidth/2)
+	screenheight = peek("desktopheight"): hmidpoint = int(screenheight/2)
+	startx = wmidpoint - int(winwidth/2)
+	endx = startx + winwidth
+	starty = hmidpoint - int(winheight/2)
+	endy = starty + winheight
+end sub
+
+sub GetFilename()
+		local isagraphic, w$(1), tokens
+		while(isagraphic =0 or TheFile$ = "")
+			TheFile$ = filepanel "Load-File", "Image to load?", ProjectBasePath$ , ""
+			if TheFile$ = "" CloseWindow()
+			if TestGraphic() then
+				isagraphic = 1
+			else
+				isagraphic = 0
+				alert TheFile$ + " does not look like an image file! Try again.", "Ok", "warning"
+			endif
+		wend
+	//set base path to the previously used so you don't
+	//need to navigate from /boot/home every time
+	tokens = split(TheFile$,w$(),"/")
+	ProjectBasePath$ = ""  //directory of the graphic
+	for f = 1 to tokens-1
+		ProjectBasePath$ = ProjectBasePath$ + "/" + w$(f)
+	next f
+	ProjectName$=w$(tokens) //filename of the graphic
+	return isagraphic
+end sub
+
+sub GetGeometry$()
+	//get width and height data from imagsize utility
+	local w$(6), num,TheString$
+	TheString$ = system$("imagsize '" + TheFile$ +"'")
+	num = token(TheString$, w$())
+	for f = 1 to num
+		if instr(w$(f), "geom=") return mid$(w$(f), 6)
+	next f
+end sub
+
+sub MakeButtons(sequence)
+	local bottomrowx1, bottomrowx2, bottomrowy, midrowx1, midrowx2, midrowy, toprowx1, toprowx2, toprowy
+	bottomrowy = winheight -30: midrowy = winheight -60: toprowy = winheight -90
+	bottomrowx1 = 5: midrowx1 = 5: toprowx1 = 5
+	bottomrowx2 = winwidth/2 + 10: midrowx2 = winwidth/2 + 10: toprowx2 = winwidth/2 + 10
+	if sequence then 
+		button toprowx1, toprowy to  winwidth - toprowx1, toprowy + 25, "doitandquitbutton", "DO IT!", "MainWindow" 
+	else
+		button toprowx1, toprowy to  winwidth - toprowx1, toprowy + 25, "doitbutton", "DO IT!", "MainWindow" 
+	endif
+	button midrowx1, midrowy to midrowx2-10, midrowy + 25, "viewbutton", "View", "MainWindow" 
+	button midrowx2, midrowy to winwidth - midrowx1, midrowy + 25, "savedefaultbutton", "Save defaults", "MainWindow" 
+	button bottomrowx1, bottomrowy to bottomrowx2-10, bottomrowy + 25, "savebutton", "Save", "MainWindow" 
+	button bottomrowx2, bottomrowy to winwidth - bottomrowx1, bottomrowy + 25, "saveasbutton", "Save As ...", "MainWindow" 	
+	if sequence then
+		option set "savebutton", "enabled", 0
+		option set "saveasbutton", "enabled", 0
+		option set "viewbutton", "enabled", 0
+	endif
+	if hasdefaults = 0 then
+		option set "savedefaultbutton", "enabled", 0
+	endif
+end sub
+
+sub MakeMenu(sequence)
+	//Create menu in MainWindow
+	if sequence then
+		menu "File", "Rotate the Image and Quit", "Q", "MainWindow"
+	else
+		menu "File", "Quit", "Q", "MainWindow"
+		menu "File", "Open", "O", "MainWindow"
+		menu "File", "Save", "S", "MainWindow"
+		menu "File", "Save As ...", "", "MainWindow"
+		menu "Edit", "Rotate the Image", "A", "MainWindow"
+		menu "File", "View", "V", "MainWindow"
+	endif
+	menu "Help", "About", "", "MainWindow"
+end sub
+
+sub OpenWindow(sequence)
+	//Setup the main window here
+	GetCoordinates()
+	window open startx,starty to endx,endy, "MainWindow", ProgramName$
+	window set "MainWindow", "flags", "not-resizable"
+	window set "MainWindow", "flags", "not-zoomable"
+	window set "MainWindow", "flags", "Accept-First-Click"
+	if sequence window set "MainWindow", "look", "modal"
+	MakeMenu(sequence)
+	text 0,23 to winwidth, 36, "PreviewText", "Image Preview", "MainWindow"
+	text set "PreviewText", "align-center"
+	draw rect 4,39 to winwidth - 4, winwidth - 10 + 41, "MainWindow"
+	view 5, 40 to winwidth - 5, winwidth - 10 + 40, "Preview", "MainWindow"
+	if not(sequence) view dropzone "Preview"
+	DrawEmptyPreview()
+	DrawPreview(sequence, TheFile$)
+	MakeButtons(sequence)
+end sub
+#################################################
+sub StripLFoffSysCmd$(tempval$)
+//remove LF from the results of a system call
+//if the results of a System() or System$() command end on a LF (most do),
+//strip the LF off and return the resulting string
+#################################################
+	if instr(tempval$, "\n", len(tempval$)) <> 0 then //if the string ends with a LF
+		tempval$ = left$(tempval$, len(tempval$)-1) //strip off trailing newline
+	endif
+	return tempval$
+end sub
+
+#################################################
+sub TempDir$()
+//returns the location of Haiku's TMP directory
+//note: no traling "/"
+//The Haiku devs are fond of moving this location around, so you shouldn't
+//reference it directly, rather use this routine
+#################################################
+	local tempdir$
+	tempdir$ = system$("finddir B_COMMON_TEMP_DIRECTORY") 
+	tempdir$ = StripLFoffSysCmd$(tempdir$) //strip off trailing newline
+	return tempdir$
+end sub
+
+sub TestGraphic()
+	//see if the loaded or dropped file is reported by the system 
+	//as a graphic. Not infallible, but at least we are trying
+	system("mimeset -F '" + TheFile$ + "'")
+	return instr(system$("catattr -d BEOS:TYPE '"+ TheFile$ + "'"), "image/")
+end sub
+
+########################################
+###DATA statements, if any, come here###
+########################################
+

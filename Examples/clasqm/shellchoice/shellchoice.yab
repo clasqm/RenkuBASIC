@@ -1,0 +1,121 @@
+#!yab
+rem Create a vertical buttonbar with up to 7 buttons
+rem that corespond to shells that are installed in Haiku
+rem 
+rem Usage: shellchoice
+rem 
+rem (c) Michel Clasquin-Johnson, 2025, WTFPL
+rem
+
+//Global Variables
+Xstart=100
+Ystart = 100
+ButtonDepth = 25
+ButtonWidth = 112
+DIM Buttonlabels$(7)
+dothis$ = ""
+// set DEBUG = 1 to print out all messages on the console
+DEBUG = 0
+
+Gethelp(lower$(param$))
+OpenWindow()
+DrawButtons()
+
+// Main Message Loop
+dim msg$(1)
+while(not leavingLoop)
+	nCommands = token(message$, msg$(), "|")
+	for everyCommand = 1 to nCommands
+		if(DEBUG and msg$(everyCommand)<>"") print msg$(everyCommand)
+		switch(msg$(everyCommand))
+			case "_QuitRequested"
+			case "MainWindow:_QuitRequested"
+				leavingLoop = true
+				break
+			default
+		end switch
+		if left$(msg$(everyCommand),6)= "button" then
+			tempval = val(mid$(msg$(everyCommand), 7, 1))
+			tempval$ = Buttonlabels$(tempval)
+			dothis$= "cd /boot/home;Terminal " + tempval$ + " &"
+			system(dothis$)
+		endif
+	next everyCommand
+wend
+CloseWindow()
+exit 0
+
+sub DrawButtons()
+	local buttonx, buttony, Numberofbuttons
+	buttonx = 0: buttony= 0
+	for f = 1 to 7
+		read Buttonlabel$
+		Buttonlabels$(f) = Buttonlabel$
+		if FileExists(Buttonlabel$) then
+			BUTTON buttonx,buttony TO buttonx + ButtonWidth,buttony + ButtonDepth, "button"+str$(f), Buttonlabel$, "MainWindow"
+			buttony = buttony + ButtonDepth
+			Numberofbuttons = Numberofbuttons  + 1
+		endif
+	next f
+	window set "MainWindow", "resizeto", ButtonWidth, ButtonDepth * Numberofbuttons
+end sub
+
+sub Gethelp(param$)
+	if (param$  = "--help") or (param$ = "-h") then
+		print "ShellChoice v.1.0"
+		print
+		print "Create a vertical buttonbar with up to 7 buttons"
+		print "that corespond to shells that are installed in Haiku"
+		print 
+		print "Usage: shellchoice"
+		print 
+		print " (c) Michel Clasquin-Johnson, 2025, WTFPL"
+		exit 0
+	endif
+end sub 
+
+
+// Setup the main window here
+sub OpenWindow()
+	window open Xstart,Ystart to Xstart + ButtonWidth,Ystart + 7 * ButtonDepth, "MainWindow", "Choose a shell"
+	Window set "MainWindow", "Look", "Floating"
+	window set "MainWindow", "flags", "Not-resizable"
+	window set "MainWindow", "flags", "Not-zoomable"
+	window set "MainWindow", "flags", "accept-first-click"
+	layout "none", "MainWindow"
+	return
+end sub
+
+// Close down the main window
+sub CloseWindow()
+	window close "MainWindow"
+	return
+end sub
+
+REM ===============================================
+REM ## FileExists()
+REM ===============================================
+REM
+REM Test for existence of a file.
+ REM **Usage**: FileExists(File$)
+REM Returns: 1 for yes, 0 for no
+ 
+ SUB FileExists(File$)
+	local TestExistence$
+	TestExistence$ = "if [ -e " + File$ + " ] ; then echo exists; else echo huh; fi"
+	TestExistence$ = system$(TestExistence$ )
+	If instr(TestExistence$,"exists") then
+		return 1
+	else
+		return 0
+	endif
+END SUB
+
+label defaultconfig
+data "/bin/bash"
+data "/bin/dash"
+data "/bin/es"
+data "/bin/fish"
+data "/bin/mksh"
+data "/bin/xonsh"
+data "/bin/zsh"

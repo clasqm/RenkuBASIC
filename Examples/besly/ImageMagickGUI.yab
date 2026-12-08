@@ -1,0 +1,5208 @@
+#!/boot/system/bin/yab
+REM Requires yab v 1.7
+REM Start of Creating 2019-12-01
+REM Build Date: 
+REM Copyright by Christian Albrecht, BeSly Software Solutions
+REM Developer: Christian Albrecht
+
+
+Version$="1.0"
+BuildDate$="2020-01-04"
+Developer$="Christian Albrecht (Lelldorin)"
+
+screenWidth = peek("desktopwidth")
+screenHeight = peek("desktopheight")
+
+ProgramName$="ImageMagick GUI"
+ProgramID$="ImageMagickGUI"
+
+BitmapSize=685
+undo=0
+redo=0
+
+ImageView25=0
+ImageView50=0
+ImageView100=1
+
+//Program directory
+if (peek("isbound")) then
+	ProgramFolder$ = peek$("directory")
+else
+	ProgramFolder$ = system$("pwd")
+	ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+fi
+
+if(IfExists("/boot/home/config/settings/.besly")) then
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly")
+endif
+if(IfExists("/boot/home/config/settings/imgui.cfg")) then
+	License$ = trim$(System$("catattr -d LICENSE /boot/home/config/settings/imgui.cfg"))
+	DisplayLicense$  = trim$(System$("catattr -d DLICENSE /boot/home/config/settings/imgui.cfg"))
+else
+	writefile = open("/boot/home/config/settings/imgui.cfg", "a")
+		License$=System$("addattr -t string LICENSE 0  /boot/home/config/settings/imgui.cfg")
+		DisplayLicense$=System$("addattr -t string DLICENSE 1  /boot/home/config/settings/imgui.cfg")
+		License$="0"
+		DisplayLicense$ = "1"		
+	close(writefile)
+endif
+
+if(IfExists("/boot/home/config/settings/.besly/ImageMagickGUI")) then
+	TempFolder$="/boot/home/config/settings/.besly/ImageMagickGUI/temp"
+	TempArrange$="/boot/home/config/settings/.besly/ImageMagickGUI/temp_arrange"
+	ClearTempFolders()
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly/ImageMagickGUI")
+	Output$=System$("mkdir /boot/home/config/settings/.besly/ImageMagickGUI/temp")
+	Output$=System$("mkdir /boot/home/config/settings/.besly/ImageMagickGUI/temp_arrange")
+	Output$=System$("mkdir /boot/home/config/settings/.besly/ImageMagickGUI/templates")
+	TempFolder$="/boot/home/config/settings/.besly/ImageMagickGUI/temp"	
+	TempArrange$="/boot/home/config/settings/.besly/ImageMagickGUI/temp_arrange"
+endif
+
+if(IfExists("/boot/home/config/settings/.besly/ImageMagickGUI/templates")) then
+	TemplatesFolder$="/boot/home/config/settings/.besly/ImageMagickGUI/templates"
+else
+	Output$=System$("mkdir /boot/home/config/settings/.besly/ImageMagickGUI/templates")
+	TemplatesFolder$="/boot/home/config/settings/.besly/ImageMagickGUI/templates"
+endif
+
+
+
+
+Previewfile$=TempFolder$+"/preview"
+undo=0
+
+//Program directory
+if (peek("isbound")) then
+	ProgramFolder$ = peek$("directory")
+else
+	ProgramFolder$ = system$("pwd")
+	ProgramFolder$ = left$(ProgramFolder$, len(ProgramFolder$)-1)
+fi
+
+if(DisplayLicense$="0")then
+	if(License$="1")then
+		Main()
+	else
+		LicenseWindow()
+	endif
+else
+	LicenseWindow()
+endif		
+
+//Main Loop
+dim part$(1)
+dim mouse$(1)
+inloop = true
+while(inloop)
+	//General Messages
+	msg$ = message$
+	if (split(msg$, part$(), ":|") > 2) then
+		PartOne$=part$(1)
+		PartTwo$ = part$(2)
+		PartThree$ = part$(3)
+	fi
+	if (split(msg$, part$(), ":|") > 3) then
+		PartFour$ = part$(4)
+	fi
+	if (split(msg$, part$(), ":|") > 4) then
+		PartFife$ = part$(5)
+	fi
+	if (msg$ <> "") print msg$
+	
+	switch msg$
+	
+	//Licenses
+	case "CBLicense:"+PartTwo$+"|"
+		if(PartTwo$="ON")then
+			option set "BT-CloseLicense", "enabled", true
+			Output$=System$("addattr -t string LICENSE 1  /boot/home/config/settings/imgui.cfg")
+		else
+			Output$=System$("addattr -t string LICENSE 0  /boot/home/config/settings/imgui.cfg")
+			option set "BT-CloseLicense", "enabled", false
+		endif
+		break
+	case "CBDisplayLicense:"+PartTwo$+"|"
+		if(PartTwo$="ON")then
+			Output$=System$("addattr -t string DLICENSE 1  /boot/home/config/settings/imgui.cfg")
+		else
+			Output$=System$("addattr -t string DLICENSE 0  /boot/home/config/settings/imgui.cfg")
+		endif
+		break
+	case "BT-CloseLicense|"
+		WINDOW CLOSE "WLicense"
+		Main()
+		break	
+
+	//Quit
+	case "IMGui2:_QuitRequested|"
+	case "IMGui2:App:Quit|"
+		WINDOW CLOSE "IMGui2"
+		break
+	
+	//Save
+	case "IMGui2:App:Save|"
+		AlertSelected = ALERT "Do you really want to overwrite original image file?", "yes", "no", "", "warning"
+		if(AlertSelected=1)then
+			Output$=System$("convert "+TempFolder$+"/temp "+OriginalImage$)
+		else
+		endif
+		break
+	
+	case  "IMGui2:App:Save As...|"
+		SaveFile$ = FILEPANEL "Save-File", "Save image", "/boot", "image.jpg"
+		if(SaveFile$="") then
+		
+		else
+			Output$=System$("convert "+TempFolder$+"/temp "+SaveFile$)
+		endif
+
+		break
+	
+	//Websites
+	case "IMGui2:Help:"+PartThree$+":"+PartFour$+"|"
+		if(PartThree$="Websites")then
+			if(PartFour$="ImageMagick")then
+				LAUNCH "http://www.imagemagick.org"
+			elseif(PartFour$="BeSly Software Solutions")then
+				LAUNCH "https://software.besly.de"
+			elseif(PartFour$="Fred's ImageMagick Scripts")then
+				LAUNCH "http://www.fmwconcepts.com/imagemagick/"
+			elseif(PartFour$="BeSly knowledge base")then	
+				LAUNCH "http://www.besly.de"
+			endif
+		elseif(PartThree$="Forums")then
+			if(PartFour$="ImageMagick")then
+				LAUNCH "https://www.imagemagick.org/discourse-server"
+			endif
+		endif
+		break
+	
+	
+	
+	//Icons
+	case "BTIconUndo|"
+		redo=0
+		Info$="Undo image..."
+		Info()
+		if(undo=1)then
+			Output$=System$("cp "+"\""+OriginalImage$+"\""+" "+TempFolder$+"/temp")
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()			
+			Output$=System$("rm  "+TempFolder$+"/undo1")
+			undo=undo-1
+		else
+			Output$=System$("cp "+TempFolder$+"/undo"+str$(undo)+" "+TempFolder$+"/temp")
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()			
+			Output$=System$("rm  "+TempFolder$+"/undo"+str$(undo))
+			undo=undo-1	
+		endif
+		Info$="Ready"
+		Info()
+		break
+	
+	case "BTIconRedo|"
+		SetSettingsZero()
+		Info$="Please wait. working in progress!"
+		undo=undo+1
+		Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+		Output$=System$(redo$)
+		Proceed$="EditImage"
+			DrawImage()	
+		break
+		
+	case "BTIconHome|"
+		ClearTempFolders()
+		SetSettingsZero()
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "
+		VIEW REMOVE "VSettings"
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		redo=0
+		STACKVIEW SET  "SVMenuLeft", 1
+		break
+	
+		
+	case "IMGui2:App:Open|"
+		ClearTempFolders()
+		redo=0
+		SetSettingsZero()
+		Settings$=""
+		Settings()
+		Info$="Loading image..."
+		Info()
+		LoadedImage$ = FILEPANEL "Load-File-and-Directory", "Select image to open", "/boot"
+		OpenImageFile()
+		DrawImage()		
+		Proceed$="LoadNewImage"
+		Info$="Ready"
+		Info()
+		break	
+	
+	
+	//DROPZONES - Open Image
+	case "VTargetPicture:_Dropped:"+PartThree$+"|"
+	case "BVSourcePicture:_Dropped:"+PartThree$+"|"
+		ClearTempFolders()
+		redo=0
+		SetSettingsZero()
+		Settings$=""
+		Settings()
+		STACKVIEW SET  "SVMenuLeft", 1
+		Info$="Loading image..."
+		Info()
+		LoadedImage$=PartThree$		
+		OpenImageFile()
+		ImageView25=0
+		ImageView50=0
+		ImageView100=1
+		SLIDER SET "SLZoom", 3
+		DrawImage()
+		EnableMenu()
+		//option set "BTIconMark", "enabled", true
+		Proceed$="LoadNewImage"
+		Info$="Ready"
+		Info()
+		break
+		
+		//Menu Align
+		
+		//auto-orient
+		case"VI_Menu2:Align:auto-orient|"
+			redo=0
+			SetSettingsZero()
+			Settings$="auto-orient"
+			Settings()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -auto-orient  "+TempFolder$+"/temp")
+			redo$="mogrify -auto-orient  "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+		
+		case "MVAlign:Align:flip|"
+			redo=0
+			Settings$="flip"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -flip "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -flip "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+		
+		case "MVAlign:Align:flop|"
+			redo=0
+			Settings$="flop"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -flop "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -flop "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()		
+			redo=1	
+			break
+			
+		//orient
+		case "MVAlign:Align:orient:"+PartFour$+"|"
+			redo=0
+			Settings$="orient:"+PartFour$
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("convert -orient "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -orient "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+		
+		//rotate		
+		case "MVAlign:Align:rotate:"+PartFour$+"|"
+			redo=0
+			Settings$="rotate:"+PartFour$
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("convert -rotate "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -rotate "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+		
+		//Menu Blurring
+		
+		//adaptive-blur
+		case"MVBlurring:Blurring:adaptive-blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			option set "BTIconInfo", "enabled", true
+			//print "here"			
+			Settings$="adaptive-blur"
+			Settings()
+			break
+			
+		case "Go-Adaptive-Blur|"
+			redo=0
+			SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "Go-Adaptive-Blur", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -adaptive-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -adaptive-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"			
+			Info()
+			redo=1	
+			break	
+		
+		//blur
+		case"MVBlurring:Blurring:blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="blur"
+			Settings()
+			break
+		
+		case "Go-Blur|"
+			redo=0
+			SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "Go-Blur", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break
+			
+		//gaussian-blur
+		case"MVBlurring:Blurring:gaussian-blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="gaussian-blur"
+			Settings()
+			break
+		
+		case "Go-Gaussian-Blur|"
+			//SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "Go-Gaussian-Blur", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -gaussian-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -gaussian-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$			
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break
+			
+		//motion-blur
+		case"MVBlurring:Blurring:motion-blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="motion-blur"
+			Settings()
+			break
+		
+		case "Go-Motion-Blur|"
+			//SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "SLAngle", "enabled", false
+			option set "Go-Motion-Blur", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -motion-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -motion-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//radial-blur
+		case"MVBlurring:Blurring:radial-blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="radial-blur"
+			Settings()
+			break
+		
+		case "Go-Radial-Blur|"
+			//SetSettingsZero()
+			option set "SLAngle", "enabled", false
+			option set "Go-Radial-Blur", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -radial-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -radial-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+		
+		//selective-blur
+		case"MVBlurring:Blurring:selective-blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="selective-blur"
+			Settings()
+			break
+		
+		case "Go-Selective-Blur|"
+			//SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "SLThreshold", "enabled", false
+			option set "Go-Selective-Blur", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -selective-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -selective-blur "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+		
+		//unsharp
+		case"MVBlurring:Blurring:unsharp|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="unsharp"
+			Settings()
+			break		
+		case "Go-Unsharp|"
+			//SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "SLAmount", "enabled", false
+			option set "SLThreshold", "enabled", false
+			option set "Go-Unsharp", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -unsharp "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ )
+			redo$="mogrify -unsharp "+str$(RadiusValue)+"x"+str$(SigmaValue)+" "+OpenImage$ 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Colors
+		
+		//auto-gamma
+		case"MVColors:Colors:auto-gamma|"
+			redo=0
+			Settings$="auto-gamma"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			Output$=System$("mogrify -auto-gamma  "+TempFolder$+"/temp")
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Info$="Ready"
+			Info()
+			break	
+			
+		case "MVColors:Colors:fill|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="fill"
+			Settings()
+			break
+		case "DBFill:"+PartTwo$+"|"
+			Fill$=PartTwo$
+			break
+		case "Go-Fill|"
+			option set "Go-Fill", "enabled", false
+			option set "DBFill", "enabled", false
+			option set "SLTint", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -fill "+Fill$+" -tint "+Tint$+" "+TempFolder$+"/temp" )
+			redo$="mogrify -fill "+Fill$+" -tint "+Tint$+" "+TempFolder$+"/temp" 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+			
+			
+			
+		//auto-level
+		case"MVColors:Colors:auto-level|"
+			redo=0
+			Settings$="auto-level"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -auto-level  "+TempFolder$+"/temp")
+			redo$="mogrify -auto-level  "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+			
+		//channel
+		case "MVColors:Colors:channel:"+PartFour$+"|"	
+			redo=0
+			Settings$="channel:"+PartFour$
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("convert -channel "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -channel "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//colorize
+		case "MVColors:Colors:colorize|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="colorize"
+			Settings()
+			break	
+		
+		case"Go-Colorize|"
+			option set "SLR", "enabled", false
+			option set "SLG", "enabled", false
+			option set "SLB", "enabled", false
+			option set "Go-Colorize", "enabled", false
+			//print R$
+			//print G$
+			//print B$
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -colorize "+R$+","+G$+","+B$+" "+OpenImage$ )
+			redo$="mogrify -colorize "+R$+","+G$+","+B$+" "+OpenImage$ 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			OPTION SET "Go-Colorize", "Enabled", true 	
+			Info$="Ready"
+			Info()
+			redo=1
+			break		
+			
+			
+		case "MVColors:Colors:colors:"+PartFour$+"|"
+			redo=0
+			Settings$="colors"
+			Settings()
+			SetSettingsZero()
+			if(PartFour$="user defined")then
+				Info$="Set up options"
+				Info()
+				undo=undo+1
+				Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))			
+			else
+				//print "in einzelfarben"
+				Info$="Please wait. working in progress!"
+				Info()
+				Colors$=PartFour$
+				//print "colors:"+Colors$
+				undo=undo+1
+				Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+				Output$=System$("convert -colors "+Colors$+" "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert -colors "+Colors$+" "+OpenImage$+" "+TempFolder$+"/temp"
+				OpenImage$=TempFolder$+"/temp"
+				Proceed$="EditImage"
+				DrawImage()	
+				Info$="Ready"
+				Info()	
+				redo=1
+			endif
+			break
+	
+		case "Go-Colors|"
+			Info$="Please wait. working in progress!"
+			Info()
+			option set "SLColors", "enabled", false
+			option set "Go-Colors", "enabled", false
+			Output$=System$("convert -colors "+Colors$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -colors "+Colors$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break			
+			
+			
+		//convert grayscale	
+		case "MVColors:Colors:colorspace:"+PartFour$+"|"
+			redo=0
+			Settings$="colorspace:"+PartFour$
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			Output$=System$("convert -colorspace "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -colorspace "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+					
+		//gamma
+		case "MVColors:Colors:gamma:"+PartFour$+"|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			GammaInfo$=PartFour$
+			Settings$="gamma"
+			Settings()
+			break		
+			
+			
+		case "Go-Gamma|"
+			Info$="Please wait. working in progress!"
+			Info()
+			if(GammaInfo$="All")then
+				option set "SLGammaAll", "enabled", false
+				option set "Go-Gamma", "enabled", false	
+				Output$=System$("convert -gamma "+Gamma$+" "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert -gamma "+Gamma$+" "+OpenImage$+" "+TempFolder$+"/temp"
+				OpenImage$=TempFolder$+"/temp"
+				Proceed$="EditImage"
+				DrawImage()
+				undo=undo+1
+				Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+				Info$="Ready"
+				Info()
+				redo=1
+			else
+				option set "SLGammaR", "enabled", false
+				option set "SLGammaG", "enabled", false
+				option set "SLGammaB", "enabled", false
+				option set "Go-Gamma", "enabled", false
+				Output$=System$("convert -gamma "+R$+","+G$+","+B$+" "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert -gamma "+R$+","+G$+","+B$+" "+OpenImage$+" "+TempFolder$+"/temp"
+				OpenImage$=TempFolder$+"/temp"
+				Proceed$="EditImage"
+				DrawImage()
+				undo=undo+1
+				Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+				Info$="Ready"
+				Info()	
+				redo=1			
+			endif
+			break
+			
+		//interlace		
+		case "MVColors:Colors:interlace:"+PartFour$+"|"
+			redo=0
+			Settings$="interlace:"+PartFour$
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("convert -interlace "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -interlace "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+			
+		//mean-shift
+		case"MVColors:Colors:mean-shift|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="mean-shift"
+			Settings()
+			break
+		
+		case"Go-Mean-Shift|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "Go-Mean-Shift", "Enabled", false 	
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -mean-shift "+Width$+"x"+Height$+"+"+Distance$+" "+OpenImage$)
+			redo$="mogrify -mean-shift "+Width$+"x"+Height$+"+"+Distance$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()	
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+			
+		//normalize		
+		case "MVColors:Colors:normalize|"
+			redo=0
+			Settings$="normalize"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert  -normalize "+OpenImage$+" "+TempFolder$+"/temp")	
+			redo$="convert  -normalize "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+			
+		//Contrast
+		
+		//contrast
+		case "MVContrast:Contrast:contrast:"+PartFour$+"|"	
+			redo=0
+			Settings$="contrast:"+PartFour$
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify "+PartFour$+"contrast "+OpenImage$ )
+			redo$="mogrify "+PartFour$+"contrast "+OpenImage$ 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()	
+			redo=1	
+			break
+		
+		//contrast-strech	
+		case "MVContrast:Contrast:contrast-stretch|"	
+			redo=0
+			SetSettingsZero()	
+			Info$="Set up options"
+			Info()
+			Settings$="contrast-stretch"
+			Settings()
+			break
+		case"Go-Contrast-Stretch|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "SLBlackPoint", "Enabled", false 
+			OPTION SET "SLWhitePoint", "Enabled", false 
+			OPTION SET "Go-Contrast-Stretch", "Enabled", false 	
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -contrast-stretch "+BlackPoint$+"%,"+Whitepoint$+"% "+OpenImage$)
+			redo$="mogrify -contrast-stretch "+BlackPoint$+"%,"+Whitepoint$+"% "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()		
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+		
+		//brightness-contrast	
+		case "MVContrast:Contrast:brightness-contrast|"		
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="brightness-contrast"
+			Settings()
+			break
+		case"Go-Brightness-Contrast|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "SLBrightness", "Enabled", false 
+			OPTION SET "SLContrast", "Enabled", false 
+			OPTION SET "Go-Brightness-Contrast", "Enabled", false 	
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("convert -brightness-contrast "+Brightness$+"x"+Contrast$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -brightness-contrast "+Brightness$+"x"+Contrast$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()		
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+		
+		//level	
+		case "MVContrast:Contrast:level|"		
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="level"
+			Settings()
+			break
+		case"Go-Level|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "SLBlackPoint", "Enabled", false 
+			OPTION SET "SLWhitePoint", "Enabled", false 
+			OPTION SET "Go-Level", "Enabled", false 	
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -level "+Whitepoint$+"%,"+BlackPoint$+"% "+OpenImage$)
+			redo$="mogrify -level "+Whitepoint$+"%,"+BlackPoint$+"% "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()		
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+			
+		//sigmodal-contrast
+		case "MVContrast:Contrast:sigmoidal-contrast:"+PartFour$+"|"
+			redo=0
+			SetSettingsZero()
+			negpos$=	PartFour$
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="sigmoidal-contrast"
+			Settings()
+			break
+		case "Go-Sigmoidal-Contrast|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "Go-Sigmoidal-Contrast", "Enabled", false 
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert "+negpos$+"sigmoidal-contrast "+Value$+"x"+Percent$+" "+OpenImage$+" "+TempFolder$+"/temp" )
+			redo$="convert "+negpos$+"sigmoidal-contrast "+Value$+"x"+Percent$+" "+OpenImage$+" "+TempFolder$+"/temp" 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()		
+			redo=1
+			break	
+			
+		
+		//Effects	
+		//border
+		case "MVEffects1:Effects A-M:border|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="border"
+			Settings()
+			break	
+		case "Go-Border|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "Go-Border", "Enabled", false 
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -border "+str$(WidthValue)+"x"+str$(HeightValue)+" -bordercolor "+Chr$(34)+"rgb("+Str$(ValueR)+","+Str$(ValueG)+","+Str$(ValueB)+")"+Chr$(34)+" "+OpenImage$ )
+			redo$="mogrify -border "+str$(WidthValue)+"x"+str$(HeightValue)+" -bordercolor "+Chr$(34)+"rgb("+Str$(ValueR)+","+Str$(ValueG)+","+Str$(ValueB)+")"+Chr$(34)+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()		
+			redo=1
+			break		
+			
+			
+		//Charcoal
+		case "MVEffects1:Effects A-M:charcoal|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="charcoal"
+			Settings()		
+			break
+		case "Go-Charcoal|"
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "Go-Charcoal", "Enabled", false 
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -charcoal "+Factor$+" "+OpenImage$ )
+			redo$="mogrify -charcoal "+Factor$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()	
+			redo=1	
+			break	
+			
+		//Chop
+		case "MVEffects1:Effects A-M:chop|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="chop"
+			Settings()		
+			break	
+		case "Go-Chop|"
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "SLX", "Enabled", false 
+			OPTION SET "SLY", "Enabled", false 
+			OPTION SET "SLColumn", "Enabled", false 
+			OPTION SET "SLRow", "Enabled", false 
+			OPTION SET "Go-Chop", "Enabled", false 
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -chop "+X$+"x"+Y$+"+"+Column$+"+"+Row$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -chop "+X$+"x"+Y$+"+"+Column$+"+"+Row$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()	
+			redo=1	
+			break		
+						
+		//Cycle
+		case "MVEffects1:Effects A-M:cycle|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="cycle"
+			Settings()		
+			break	
+		case "Go-Cycle|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "Go-Cycle", "Enabled", false 
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -cycle "+Amount$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -cycle "+Amount$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()
+			redo=1
+			break		
+		
+		//despeckle	
+		case "MVEffects1:Effects A-M:despeckle|"		
+			redo=0
+			Settings$="despeckle"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))			
+			Output$=System$("mogrify -despeckle "+OpenImage$ )	
+			redo$="mogrify -despeckle "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+			
+		//distort	
+		case  "MVEffects1:Effects A-M:distort:"+PartFour$+"|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="distort"+PartFour$
+			SettingsInfo$=PartFour$
+			Settings()					
+			break
+		case "DBDisortType:"+PartTwo$+"|"
+			DistortType$=PartTwo$
+			break
+		case "Go-Distort|"
+			Info$="Please wait. working in progress!"
+			Info()
+			OPTION SET "Go-Distort", "Enabled", false 
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			if(SettingsInfo$="Affine")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLX", "Enabled", false 
+				OPTION SET "SLY", "Enabled", false 
+				OPTION SET "SLScalX", "Enabled", false 
+				OPTION SET "SLScalY", "Enabled", false 
+				Output$=System$("convert "+DistortType$+" Affine "+"\""+X$+","+Y$+" "+ScaleX$+","+ScaleY$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert "+DistortType$+" Affine "+"\""+X$+","+Y$+" "+ScaleX$+","+ScaleY$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			elseif(SettingsInfo$="Arc")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLAngle", "Enabled", false 
+				OPTION SET "SLRotate", "Enabled", false 
+				Output$=System$("convert "+DistortType$+" Arc "+"\""+Angle$+" "+Rotate$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp")	
+				redo$="convert "+DistortType$+" Arc "+"\""+Angle$+" "+Rotate$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			elseif(SettingsInfo$="Barrel")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLAa", "Enabled", false 
+				OPTION SET "SLBb", "Enabled", false 
+				OPTION SET "SLCc", "Enabled", false 
+				OPTION SET "SLDd", "Enabled", false 
+				Output$=System$("convert "+DistortType$+" Barrel "+"\""+A$+" "+B$+" "+C$+" "+D$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp")	
+				redo$="convert "+DistortType$+" Barrel "+"\""+A$+" "+B$+" "+C$+" "+D$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			elseif(SettingsInfo$="Cylinder2Plan")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLAngle", "Enabled", false 				
+				Output$=System$("convert "+DistortType$+" Plane2Cylinder "+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp")	
+				redo$="convert "+DistortType$+" Plane2Cylinder "+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp"	
+			elseif(SettingsInfo$="DePolar")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLRadiusMax", "Enabled", false 
+				OPTION SET "SLRadiusMin", "Enabled", false 
+				OPTION SET "SLCenterX", "Enabled", false 
+				OPTION SET "SLCenterY", "Enabled", false 
+				OPTION SET "SLStartAngle", "Enabled", false 
+				OPTION SET "SLEndAngle", "Enabled", false 
+				Output$=System$("convert "+DistortType$+" DePolar '"+RadiusMax$+" "+RadiusMin$+" "+CenterX$+","+CenterY$+" "+StartAngle$+","+EndAngle$+"'  "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert "+DistortType$+" DePolar '"+RadiusMax$+" "+RadiusMin$+" "+CenterX$+","+CenterY$+" "+StartAngle$+","+EndAngle$+"'  "+OpenImage$+" "+TempFolder$+"/temp"
+			elseif(SettingsInfo$="Plan2Cylinder")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLAngle", "Enabled", false 				
+				Output$=System$("convert "+DistortType$+" Plane2Cylinder "+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp")	
+				redo$="convert "+DistortType$+" Plane2Cylinder "+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			elseif(SettingsInfo$="Polar")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLRadiusMax", "Enabled", false 
+				OPTION SET "SLRadiusMin", "Enabled", false 
+				OPTION SET "SLCenterX", "Enabled", false 
+				OPTION SET "SLCenterY", "Enabled", false 
+				OPTION SET "SLStartAngle", "Enabled", false 
+				OPTION SET "SLEndAngle", "Enabled", false 
+				Output$=System$("convert "+DistortType$+" Polar '"+RadiusMax$+" "+RadiusMin$+" "+CenterX$+","+CenterY$+" "+StartAngle$+","+EndAngle$+"'  "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert "+DistortType$+" Polar '"+RadiusMax$+" "+RadiusMin$+" "+CenterX$+","+CenterY$+" "+StartAngle$+","+EndAngle$+"'  "+OpenImage$+" "+TempFolder$+"/temp"
+			elseif(SettingsInfo$="Shepards")then
+				OPTION SET "DBDisortType", "Enabled", false 
+				OPTION SET "SLX", "Enabled", false 
+				OPTION SET "SLY", "Enabled", false 
+				OPTION SET "SLScalX", "Enabled", false 
+				OPTION SET "SLScalY", "Enabled", false 
+				OPTION SET "SLAngle", "Enabled", false 
+				OPTION SET "SLNewX", "Enabled", false 	
+				OPTION SET "SLNewY", "Enabled", false 
+				Output$=System$("convert "+DistortType$+" SRT "+"\""+X$+","+Y$+" "+ScalX$+","+ScalY$+" "+Angle$+" "+NewX$+","+NewY$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert "+DistortType$+" SRT "+"\""+X$+","+Y$+" "+ScalX$+","+ScalY$+" "+Angle$+" "+NewX$+","+NewY$+"\""+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			endif
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()
+			redo=1
+			break	
+			
+		//Edge
+		case "MVEffects1:Effects A-M:edge|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="edge"
+			Settings()		
+			break			
+		case "Go-Edge|"	
+			//SetSettingsZero()
+			option set "SLFactor", "enabled", false
+			option set "Go-Edge", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -edge "+Factor$+" "+OpenImage$)
+			redo$="mogrify -edge "+Factor$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			break	
+			break
+		
+		//Emboss
+		case "MVEffects1:Effects A-M:emboss|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="emboss"
+			Settings()		
+			break				
+		case "Go-Emboss|"
+			//SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "Go-Emboss", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -emboss "+Radius$+","+Sigma$+" "+OpenImage$)
+			redo$="mogrify -emboss "+Radius$+","+Sigma$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Equalize
+		case "MVEffects1:Effects A-M:equalize|"	
+			redo=0
+			Settings$="equalize"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -equalize "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -equalize "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()				
+			Info$="Ready"
+			Info()	
+			redo=1
+			break			
+			
+		//Implode
+		case "MVEffects1:Effects A-M:implode|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="implode"
+			Settings()		
+			break				
+		case "Go-Implode|"
+			//SetSettingsZero()
+			option set "SLAmount", "enabled", false
+			option set "Go-Implode", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("convert -implode "+Amount$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -implode "+Amount$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Kuwahara
+		case "MVEffects1:Effects A-M:kuwahara|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="kuwahara"
+			Settings()		
+			break				
+		case "Go-Kuwahara|"
+			//SetSettingsZero()
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "Go-Kuwahara", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -kuwahara "+Radius$+"x"+Sigma$+" "+OpenImage$)
+			redo$="mogrify -kuwahara "+Radius$+"x"+Sigma$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break			
+			
+		//Median
+		case "MVEffects1:Effects A-M:median|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="median"
+			Settings()		
+			break				
+		case "Go-Median|"
+			//SetSettingsZero()
+			option set "SLGeometry", "enabled", false
+			option set "Go-Median", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))	
+			Output$=System$("mogrify -median "+Geometry$+" "+OpenImage$)
+			redo$="mogrify -median "+Geometry$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+			
+		//Modulate
+		case "MVEffects1:Effects A-M:modulate:"+PartFour$+"|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			if(PartFour$="modulate")then
+				Settings$="modulate"
+			elseif(PartFour$="hue")then
+				Settings$="modulate-hue"
+			endif
+			Settings()		
+			break				
+		case "Go-Modulate|"
+			option set "Go-Modulate", "enabled", false
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			if(Settings$="modulate")then
+				option set "SLBrightness", "enabled", false
+				Output$=System$("mogrify -modulate "+Brightness$+" "+OpenImage$)
+				redo$="mogrify -modulate "+Brightness$+" "+OpenImage$
+			elseif(Settings$="modulate-hue")then
+				option set "SLBrightness", "enabled", false
+				option set "SLSaturation", "enabled", false
+				option set "SLHue", "enabled", false
+				Output$=System$("convert  -modulate "+trim$(Brightness$)+","+trim$(Saturation$)+","+trim$(Hue$)+"  "+OpenImage$+" "+TempFolder$+"/temp")
+				redo$="convert  -modulate "+trim$(Brightness$)+","+trim$(Saturation$)+","+trim$(Hue$)+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			endif					
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+		
+		//Monochrome
+		case  "MVEffects1:Effects A-M:monochrome|"	
+			redo=0
+			Settings$="monochrome"
+			Settings()		
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -monochrome "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -monochrome "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+			
+		//Negate
+		case  "MVEffects2:Effects N-Z:negate|"	
+			redo=0
+			Settings$="negate"
+			Settings()		
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()		
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -negate "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -negate "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+		
+		//Ordered-Dither
+		case "MVEffects2:Effects N-Z:ordered-dither|"	
+			redo=0
+			SetSettingsZero()
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="ordered-dither"
+			Settings()		
+			break		
+		case "DBThresholdMap:"+PartTwo$+"|"
+			ThresholdMap$=PartTwo$	
+			break
+		case "Go-OrderedDither|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "DBThresholdMap", "enabled", false
+			option set "Go-OrderedDither", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -ordered-dither "+ThresholdMap$+" "+OpenImage$)
+			redo$="mogrify -ordered-dither "+ThresholdMap$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Paint
+		case "MVEffects2:Effects N-Z:paint|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="paint"
+			Settings()		
+			break		
+		case "Go-Paint|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLRadius", "enabled", false
+			option set "Go-Paint", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -paint "+Radius$+" "+OpenImage$)
+			redo$="mogrify -paint "+Radius$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Paint
+		case "MVEffects2:Effects N-Z:polaroid|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="polaroid"
+			Settings()		
+			break		
+		case "Go-Polaroid|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLPoAngle", "enabled", false
+			option set "Go-Polaroid", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -polaroid "+Angle$+" "+OpenImage$)
+			redo$="mogrify -polaroid "+Angle$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+			
+		//Raise
+		case "MVEffects2:Effects N-Z:raise|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="raise"
+			Settings()		
+			break		
+		case "Go-Raise|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLX", "enabled", false
+			option set "SLY", "enabled", false
+			option set "Go-Raise", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -raise "+X$+"x"+Y$+"  "+OpenImage$)
+			redo$="mogrify -raise "+X$+"x"+Y$+"  "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Roll
+		case "MVEffects2:Effects N-Z:roll|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="roll"
+			Settings()		
+			break		
+		case "Go-Roll|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLX", "enabled", false
+			option set "SLY", "enabled", false
+			option set "Go-Roll", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -roll "+X$+"x"+Y$+"  "+OpenImage$)
+			redo$="mogrify -roll "+X$+"x"+Y$+"  "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break		
+		
+		//Segment
+		case "MVEffects2:Effects N-Z:segment|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="segment"
+			Settings()		
+			break		
+		case "Go-Segment|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLClusteringThreshold", "enabled", false
+			option set "SLSmoothingThreshold", "enabled", false
+			option set "Go-Segment", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -segment "+ClusteringThreshold$+"x"+SmoothingThreshold$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -segment "+ClusteringThreshold$+"x"+SmoothingThreshold$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Sepia-Tone
+		case "MVEffects2:Effects N-Z:sepia-tone|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="sepia-tone"
+			Settings()		
+			break		
+		case "Go-SepiaTone|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLPercent", "enabled", false
+			option set "SLThresholdPercent", "enabled", false
+			option set "Go-SepiaTone", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -sepia-tone "+Percent$+"%  - "+ThresholdPercent$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -sepia-tone "+Percent$+"%  - "+ThresholdPercent$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+			
+		//Shade
+		case "MVEffects2:Effects N-Z:shade|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="shade"
+			Settings()		
+			break		
+		case "Go-Shade|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLElevation", "enabled", false
+			option set "SLAzimuth", "enabled", false
+			option set "Go-Shade", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -shade "+Azimuth$+"x"+Elevation$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -shade "+Azimuth$+"x"+Elevation$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -shade "+Azimuth$+"x"+Elevation$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Shear
+		case "MVEffects2:Effects N-Z:shear|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="shear"
+			Settings()		
+			break		
+		case "Go-Shear|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLX", "enabled", false
+			option set "SLY", "enabled", false
+			option set "Go-Shear", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -shear "+X$+"x"+Y$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -shear "+X$+"x"+Y$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -shear "+X$+"x"+Y$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break	
+		
+		//Sketch
+		case "MVEffects2:Effects N-Z:sketch|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="sketch"
+			Settings()		
+			break		
+		case "Go-Sketch|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "SLAngle", "enabled", false
+			option set "Go-Sketch", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -colorspace gray -sketch "+Radius$+"x"+Sigma$+"+"+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -colorspace gray -sketch "+Radius$+"x"+Sigma$+"+"+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp" )
+			redo$="convert -colorspace gray -sketch "+Radius$+"x"+Sigma$+"+"+Angle$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break		
+			
+		//Solarize
+		case "MVEffects2:Effects N-Z:solarize|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="solarize"
+			Settings()		
+			break		
+		case "Go-Solarize|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLFactor", "enabled", false
+			option set "Go-Solarize", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -solarize "+Factor$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -solarize "+Factor$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -solarize "+Factor$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break	
+					
+		//Spread
+		case "MVEffects2:Effects N-Z:spread|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="spread"
+			Settings()		
+			break		
+		case "Go-Spread|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLAmount", "enabled", false
+			option set "Go-Spread", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -spread "+Amount$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -spread "+Amount$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -spread "+Amount$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+		
+		//Swirl
+		case "MVEffects2:Effects N-Z:swirl|"
+			redo=0	
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="swirl"
+			Settings()		
+			break		
+		case "Go-Swirl|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLDegree", "enabled", false
+			option set "Go-Swirl", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -spread "+Degree$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -spread "+Degree$+"  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -spread "+Degree$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+		
+		//Threshold
+		case "MVEffects2:Effects N-Z:threshold|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="threshold"
+			Settings()		
+			break		
+		case "Go-Threshold|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLPercent", "enabled", false
+			option set "Go-Threshold", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -threshold "+Percent$+"  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -threshold "+Percent$+"%  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -threshold "+Percent$+"%  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Vignette
+		case "MVEffects2:Effects N-Z:vignette|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="vignette"
+			Settings()		
+			break		
+		case "Go-Vignette|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLX", "enabled", false
+			option set "SLY", "enabled", false
+			option set "Go-Vignette", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -background "+Chr$(34)+"rgb("+Str$(ValueR)+","+Str$(ValueG)+","+Str$(ValueB)+")"+Chr$(34)+" -vignette "+X$+","+Y$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -background "+Chr$(34)+"rgb("+Str$(ValueR)+","+Str$(ValueG)+","+Str$(ValueB)+")"+Chr$(34)+" -vignette "+X$+","+Y$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -background "+Chr$(34)+"rgb("+Str$(ValueR)+","+Str$(ValueG)+","+Str$(ValueB)+")"+Chr$(34)+" -vignette "+X$+","+Y$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Wave
+		case "MVEffects2:Effects N-Z:wave|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="wave"
+			Settings()		
+			break		
+		case "Go-Wave|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLAmplitude", "enabled", false
+			option set "SLWavelength", "enabled", false
+			option set "Go-Wave", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "mogrify -wave "+Amplitude$+"x"+Wavelength$+"  "+OpenImage$
+			Output$=System$("mogrify -wave "+Amplitude$+"x"+Wavelength$+"  "+OpenImage$)
+			redo$="mogrify -wave "+Amplitude$+"x"+Wavelength$+"  "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Wave
+		case "MVEffects2:Effects N-Z:wavelet-denoise|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="wavelet-denoise"
+			Settings()		
+			break		
+		case "Go-WaveletDenoise|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLThreshold", "enabled", false
+			option set "SLSoftness", "enabled", false
+			option set "Go-WaveletDenoise", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "mogrify -wavelet-denoise "+Threshold$+"x"+Softness$+"  "+OpenImage$
+			Output$=System$("mogrify -wavelet-denoise "+Threshold$+"x"+Softness$+"  "+OpenImage$)
+			redo$="mogrify -wavelet-denoise "+Threshold$+"x"+Softness$+"  "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Sharpen
+		//Adaptive-Sharpen
+		case "MVSharping:Sharping:adaptive-sharpen|"	
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="adaptive-sharpen"
+			Settings()		
+			break		
+		case "Go-AdaptiveSharpen|"
+			Info$="Please wait. working in progress!"
+			Info()		
+			option set "SLRadius", "enabled", false
+			option set "SLSigma", "enabled", false
+			option set "Go-AdaptiveSharpen", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "mogrify -adaptive-sharpen "+Radius$+"x"+Sigma$+" "+OpenImage$ 
+			Output$=System$("mogrify -adaptive-sharpen "+Radius$+"x"+Sigma$+" "+OpenImage$ )
+			redo$="mogrify -adaptive-sharpen "+Radius$+"x"+Sigma$+" "+OpenImage$
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break
+			
+		//Enhance
+		case "MVSharping:Sharping:enhance|"	
+			redo=0
+			Settings$="enhance"
+			Settings()	
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("convert -enhance "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -enhance "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+				
+		//Gaussian-Noise
+		case "MVSharping:Sharping:gaussian-noise|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="gaussian-noise"
+			Settings()		
+			break		
+		case "Go-GaussianNoise|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			option set "SLValue", "enabled", false
+			option set "Go-GaussianNoise", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -gaussian-noise "+Value$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -gaussian-noise "+Value$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -gaussian-noise "+Value$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Noise
+		case "MVSharping:Sharping:noise|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="noise"
+			Settings()		
+			break		
+		case "Go-Noise|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			option set "SLValue", "enabled", false
+			option set "Go-Noise", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -noise "+Value$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -noise "+Value$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -noise "+Value$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+			
+		//Sharpen
+		case "MVSharping:Sharping:sharpen|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="sharpen"
+			Settings()		
+			break		
+		case "Go-Sharpen|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			option set "SLFactor", "enabled", false
+			option set "Go-Sharpen", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -sharpen "+Factor$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -sharpen "+Factor$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -sharpen "+Factor$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break	
+		
+		//Size
+		//Compress
+		case "MVSize:Size:compress:"+PartFour$+"|"
+			redo=0
+			Settings$="compress:"+PartFour$
+			Settings()	
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -compress "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -compress "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -compress "+PartFour$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1
+			break
+			
+		//Crop
+		case "MVSize:Size:crop:"+PartFour$+"|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			if(PartFour$="percent")then
+				Settings$="crop-percent"
+			elseif(PartFour$="width x height")then
+				Settings$="crop-width-height"
+			endif
+			Settings()		
+			break		
+		case "Go-CropPercent|"	
+			Info$="Please wait. working in progress!"
+			Info()
+			option set "SLPercent", "enabled", false
+			option set "Go-CropPercent", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -crop "+Percent$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -crop "+Percent$+"% "+OpenImage$+" "+TempFolder$+"/temp")
+			Output$=System$("mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp")
+			redo$="convert -crop "+Percent$+"% "+OpenImage$+" "+TempFolder$+"/temp;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp"
+			wait 0.5
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+		case "Go-CropWidthHeight|"	
+			redo=0
+			Info$="Please wait. working in progress!"
+			Info()
+			option set "SLPercentWidth", "enabled", false
+			option set "SLPercentHeight", "enabled", false
+			option set "SLX", "enabled", false
+			option set "SLY", "enabled", false
+			option set "Go-CropWidthHeight", "enabled", false
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -crop "+PercentWidth$+"% x "+PercentHeight$+"%"+X$+Y$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -crop "+PercentWidth$+"%x"+PercentHeight$+"%"+X$+Y$+" "+OpenImage$+" "+TempFolder$+"/temp")
+			Output$=System$("mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp")
+			redo$="convert -crop "+PercentWidth$+"%x"+PercentHeight$+"%"+X$+Y$+" "+OpenImage$+" "+TempFolder$+"/temp;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp"
+			wait 0.5
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//magnify
+		case "MVSize:Size:magnify|"
+			redo=0
+			Settings$="magnify"
+			Settings()		
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -magnify  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -magnify  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -magnify  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Resample
+		case "MVSize:Size:resample|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="resample"
+			Settings()		
+			break
+		case "Go-Resample|"
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -resample "+X$+"x"+Y$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -resample "+X$+"x"+Y$+" "+OpenImage$+" "+TempFolder$+"/temp" )
+			redo$="convert -resample "+X$+"x"+Y$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			wait 0.5
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Resize
+		case "MVSize:Size:resize|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="resize"
+			Settings()		
+			break
+		case "Go-Resize|"
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -resize "+Width$+"x"+Height$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -resize "+Width$+"x"+Height$+" "+OpenImage$+" "+TempFolder$+"/temp" )
+			redo$="convert -resize "+Width$+"x"+Height$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//scale
+		case"MVSize:Size:scale|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="scale"
+			Settings()		
+			break
+		case "Go-Scale|"
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -scale "+Width$+"x"+Height$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -scale "+Width$+"x"+Height$+" "+OpenImage$+" "+TempFolder$+"/temp" )
+			redo$="convert -scale "+Width$+"x"+Height$+" "+OpenImage$+" "+TempFolder$+"/temp" 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//trim
+		case "MVSize:Size:trim|"
+			redo=0
+			Settings$="trim"
+			Settings()	
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -trim  "+OpenImage$+" "+TempFolder$+"/temp"
+			Output$=System$("convert -trim  "+OpenImage$+" "+TempFolder$+"/temp")
+			redo$="convert -trim  "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()
+			redo=1	
+			break
+			
+		//shave
+		case"MVSize:Size:shave|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="shave"
+			Settings()		
+			break
+		case "Go-Shave|"
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -shave "+trim$(X$)+"x"+trim$(Y$)+" "+OpenImage$+" "+TempFolder$+"/temp" 
+			Output$=System$("convert -shave "+X$+"x"+Y$+" "+OpenImage$+" "+TempFolder$+"/temp" )
+			redo$="convert -shave "+X$+"x"+Y$+" "+OpenImage$+" "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+		
+		//size
+		case"MVSize:Size:size|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="size"
+			Settings()		
+			break
+		case "Go-Size|"
+			//print "in size"
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -size "+trim$(SizeWidth$)+"x"+trim$(SizeHeight$)+"+"+trim$(ColorDepth$)+" "+OpenImage$+" "+TempFolder$+"/temp" 
+			Output$=System$("convert -size "+trim$(SizeWidth$)+"x"+trim$(SizeHeight$)+"+"+trim$(ColorDepth$)+" "+OpenImage$+" "+TempFolder$+"/temp2" )
+			redo$="convert -size "+trim$(SizeWidth$)+"x"+trim$(SizeHeight$)+"+"+trim$(ColorDepth$)+" "+OpenImage$+" "+TempFolder$+"/temp2"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+		
+		//Export image metadata
+		case "MVOther:Other:Export image metadata|"
+			redo=0
+			Settings$="Export image metadata"
+			Settings()	
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			ExportFile$ = FILEPANEL "Save-File", "Export image metadata",  "/boot/home", "*.txt"
+			Output$=System$("identify -verbose "+TempFolder$+"/temp > "+ExportFile$)
+			//No redo here
+			LAUNCH ExportFile$
+			Info$="Ready"
+			Info()	
+			break
+		
+		//Export histogram
+		case "MVOther:Other:Generate Histogram|"
+			redo=0
+			Settings$="Generate Histogram"
+			Settings()	
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			//print "convert "+OpenImage$+".jpg -define histogram:unique-colors=false  histogram:/boot/home/histogram.gif"
+			Output$=System$("convert "+OpenImage$+" -define histogram:unique-colors=false   histogram:"+OpenImage$+".gif")
+			Output$=System$("mv "+OpenImage$+".gif "+OpenImage$)
+			//No redo here
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			redo=1
+			break
+			
+		//Split image file
+		case "MVArrange:Arrange:Split image into tiles|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="splitimageintotiles"
+			Settings()	
+			break
+		case "Go-SplitImageIntoTiles|"
+			Info$="Please wait. working in progress!"
+			Info()
+			//print "cd "+TempFolder$+";convert -crop "+PercentX$+"%x"+PercentY$+"% +repage "+TempFolder$+"/temp  "+TempFolder$+"/temp.jpg"
+			Output$=System$("cd "+TempFolder$+";convert -crop "+PercentX$+"%x"+PercentY$+"% +repage "+TempFolder$+"/temp  "+TempFolder$+"/temp.jpg")
+			ReadoutFiles$=system$("ls -G -1 /boot/home/config/settings/.besly/ImageMagickGUI/temp")
+			//No redo here
+			dim SplitDir$(1)
+				countfiles= split(ReadoutFiles$, SplitDir$(), "\n")
+				countfiles=countfiles-1
+				//print countfiles
+				for i = 1 to countfiles
+					if(left$(SplitDir$(i), 5)="temp-")then
+						LISTBOX ADD "LBImages", SplitDir$(i)
+					endif
+				next i
+			STACKVIEW SET  "SVMenuLeft", 2
+			//OpenWindowSplitImage()
+			Info$="Ready"
+			Info()	
+			option set "BTIconHome", "enabled", true	
+			option set "Go-ExportImageTiles", "enabled", true
+			break
+		case "LBImages:_Select:"+PartThree$+"|"
+			LBPart$ = LISTBOX GET$ "LBImages", val(PartThree$)				
+			OpenImage$=TempFolder$+"/"+LBPart$
+			Proceed$="EditImage"
+			DrawImage()
+		break
+		case "Go-ExportImageTiles|"
+			OPTION SET "Go-ExportImageTiles", "Enabled", false
+			ExportfolderImages$ = FILEPANEL "Load-Directory", "Select export folder", "/boot"
+			if(ExportfolderImages$="")then
+			
+			else
+				valueLB = LISTBOX COUNT "LBImages"
+				i=0
+				for i = 1 to valueLB
+					ExportImageFile$ = LISTBOX GET$ "LBImages", i
+					Output$=System$("cp "+TempFolder$+"/"+ExportImageFile$+" "+ExportfolderImages$)
+				next i
+			endif
+			Info$="Please wait. working in progress!"
+			Info()
+			LAUNCH ExportfolderImages$
+			STACKVIEW SET  "SVMenuLeft", 1
+			Info$="Ready"
+			Info()	
+			OPTION SET "Go-ExportImageTiles", "Enabled", true			
+			break	
+			
+		//Create Collage
+		case "MVArrange:Arrange:Create Collage|"
+			ClearTempFolders()
+			redo=0
+			SetSettingsZero()
+			 LISTBOX CLEAR "LBImages"
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="create collage"
+			Settings()
+			STACKVIEW SET  "SVMenuLeft", 2
+			option set "BTIconHome", "enabled", true
+			break	
+		case "BVFilesCollage:_Dropped:"+PartThree$+"|"
+			x=0
+			dim DroppedFile$(1)
+				x = split(PartThree$, DroppedFile$(), "/")
+				if(right$(DroppedFile$(x),3)="avi")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="AVI")then		
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="mp3")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="MP3")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="mp4")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="MP4")then	
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="wmv")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="WMV")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="3gp")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="3GP")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="mov")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="MOV")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="exe")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="EXE")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="pdf")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),3)="PDF")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),4)="hpkg")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),4)="HPKG")then
+					ALERT "Not supported format", "Ok", "stop"
+				elseif(right$(DroppedFile$(x),4)=".gif" or right$(DroppedFile$(x),4)=".bmp" or right$(DroppedFile$(x),4)=".jpg" or right$(DroppedFile$(x),4)=".JPG"  or right$(DroppedFile$(x),5)=".jpeg" or right$(DroppedFile$(x),4)=".tif" or right$(DroppedFile$(x),4)=".png")then
+					ValueArrangeOutputFile=LISTBOX COUNT "LBImages"
+					//print ValueArrangeOutputFile
+					if(ValueArrangeOutputFile<10)then
+						ArrangeOutputFile$="Collage_Image_00"+str$(ValueArrangeOutputFile)
+					elseif(ValueArrangeOutputFile>9 and ValueArrangeOutputFiley<100)then
+						ArrangeOutputFile$="Collage_Image_0"+str$(ValueArrangeOutputFile)
+					else
+						ArrangeOutputFile$="Collage_Image_"+str$(ValueArrangeOutputFile)
+					endif
+					//print "cp "+"\""+PartThree$+"\""+" "+TempArrange$+"/"+ArrangeOutputFile$
+					Output$=System$("cp "+"\""+PartThree$+"\""+" "+TempArrange$+"/"+ArrangeOutputFile$)
+					LAUNCH TempArrange$
+					
+					LISTBOX ADD "LBImages", ArrangeOutputFile$
+					LBValueListCollage = LISTBOX COUNT "LBImages"
+					if(Settings$="create collage")then
+						VIEW REMOVE "VSliderCollageX"
+						VIEW REMOVE "VSliderCollageY"
+						VIEW 15,130 TO 220,185, "VSliderCollageX", "VSettings2"
+							SLIDER 0,0 TO 205,LBValueListCollage, "SLTilesCollageX", "how many rows x", 0, LBValueListCollage , "VSliderCollageX"
+						VIEW 15,190 TO 220,245, "VSliderCollageY", "VSettings2"
+							SLIDER 0,0 TO 205,LBValueListCollage, "SLTilesCollageY", "how many images per row", 0, LBValueListCollage , "VSliderCollageY"
+						OPTION SET "Go-CreateCollage", "Enabled", true
+					elseif(Settings$="image at image")then
+						OPTION SET "Go-ImageAtImage", "Enabled", true
+					endif
+					
+				else
+				endif
+			break		
+		case "Go-CreateCollage|"
+			redo=0
+			SetSettingsZero()
+			OPTION SET "Go-CreateCollage", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			ValueArrangeOutputFile=LISTBOX COUNT "LBImages"
+			i=0
+			for i = 1 to ValueArrangeOutputFile
+				CollageEntry$ = LISTBOX GET$ "LBImages", i
+				SourcePictures$=SourcePictures$+" "+CollageEntry$
+				//print SourcePictures$
+			next i
+			//undo=undo+1
+			//Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("cd "+TempArrange$+";montage -geometry "+GeometryX$+"x"+GeometryY$+" -tile "+TilesCollageX$+"x"+TilesCollageY$+" "+SourcePictures$+" "+TempFolder$+"/temp.jpg" )
+			if(IfExists(TempFolder$+"/temp.jpg")) then
+				Output$=System$("mv "+TempFolder$+"/temp.jpg "+TempFolder$+"/temp" )
+			else
+				Output$=System$("mv "+TempFolder$+"/temp-0.jpg "+TempFolder$+"/temp" )
+			endif
+			
+			//No redo here
+			i=0
+			for i =1 to 10
+				if(IfExists(TempFolder$+"/temp")) then
+					OpenImage$=TempFolder$+"/temp"
+					Proceed$="EditImage"
+					DrawImage()
+					STACKVIEW SET  "SVMenuLeft", 1
+					Info$="Ready"
+					Info()
+					OPTION SET "Go-CreateCollage", "Enabled", true
+					break
+				else
+					i=i-1
+				endif
+			next i			
+			break
+			
+		//Create Image on Image combination
+		case "MVArrange:Arrange:Image at image|"
+			ClearTempFolders()
+			redo=0
+			SetSettingsZero()
+			LISTBOX CLEAR "LBImages"
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="image at image"
+			Settings()
+			STACKVIEW SET  "SVMenuLeft", 2
+			option set "BTIconHome", "enabled", true
+			break	
+			
+		case "DBImageAtImageAppend:"+PartTwo$+"|"
+			CheckDBEntry$=DROPBOX GET$  "DBImageAtImageAppend", val(PartTwo$)
+			if(CheckDBEntry$="horizontal")then
+				Append$="+append"
+			elsif(CheckDBEntry$="vertical")then
+				Append$="-append"
+			endif
+			break	
+		
+		case "Go-ImageAtImage|"	
+			if(Append$="")then
+				Append$="+append"
+			endif
+			OPTION SET "Go-ImageAtImage", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert "+Append$+" "+TempArrange$+"/* "+TempFolder$+"/temp"
+			Output$=System$("convert "+Append$+" "+TempArrange$+"/* "+TempFolder$+"/temp" )
+			//No redo here
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()	
+			break
+			
+		//Create gif animation
+		case "MVArrange:Arrange:Create GIF animation|"
+			redo=0
+			SetSettingsZero()
+			LISTBOX CLEAR "LBImages"
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="create gif animation"
+			Settings()
+			STACKVIEW SET  "SVMenuLeft", 2
+			option set "BTIconHome", "enabled", true
+			break	
+			
+		case "DBLoopTimes:"+PartTwo$+"|"
+			CheckDBEntry$=DROPBOX GET$  "DBLoopTimes", val(PartTwo$)
+			if(CheckDBEntry$="0 endless")then
+				Loop$="0"
+			elsif(CheckDBEntry$="1 time")then
+				Loop$="1"
+			elsif(CheckDBEntry$="2 times")then
+				Loop$="2"
+			elsif(CheckDBEntry$="3 times")then
+				Loop$="3"
+			elsif(CheckDBEntry$="4 times")then
+				Loop$="4"
+			elsif(CheckDBEntry$="5 times")then
+				Loop$="5"
+			elsif(CheckDBEntry$="6 times")then
+				Loop$="6"
+			elsif(CheckDBEntry$="7 times")then
+				Loop$="7"
+			elsif(CheckDBEntry$="8 times")then
+				Loop$="8"
+			elsif(CheckDBEntry$="9 times")then
+				Loop$="9"
+			elsif(CheckDBEntry$="10 times")then
+				Loop$="10"
+			endif
+			break	
+			
+		case "Go-CreateGifAnimation|"
+			if(Loop$="")then
+				Loop$="0"
+			endif
+			OPTION SET "Go-CreateGifAnimation", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			//print "convert -loop "+Loop$+" "+"\""+SourceFolder$+"\""+"/"+"\""+SourcePicture$+"\""+" "+TempFolder$+"/animation.gif"
+			OutputFolderAnimation$ = FILEPANEL "Load-Directory", "Select output diectory and filename.gif", "/boot"
+			Output$=System$("convert -loop "+Loop$+" "+TempArrange$+"/* "+OutputFolderAnimation$+"/animation.gif")
+			//No redo here
+			LAUNCH OutputFolderAnimation$
+			Info$="Ready"
+			Info()	
+			break	
+			
+			
+		//Images to PDF
+		case "MVPDF:PDF:Images to PDF|"
+			redo=0
+			SetSettingsZero()
+			LISTBOX CLEAR "LBImages"
+			Info$="Set up options"
+			Info()
+			Settings$="Image2PDF"
+			Settings()
+			STACKVIEW SET  "SVMenuLeft", 2
+			option set "BTIconHome", "enabled", true
+			break		
+		case "Go-Images2pdf|"
+			OPTION SET "Go-Images2pdf", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			ValueArrangeOutputFile=LISTBOX COUNT "LBImages"
+			i=0
+			SourcePictures$=""
+			for i = 1 to ValueArrangeOutputFile
+				PDFEntry$ = LISTBOX GET$ "LBImages", i
+				SourcePictures$=SourcePictures$+" "+PDFEntry$
+				//print SourcePictures$
+			next i
+			
+			
+			//print "convert "+SourcePictures$+" "+OutputFolderPDF$
+			OutputFilePDF$ =FILEPANEL "Save-File", "Select output file and directory", "/boot/", "output.pdf"
+			Output$=System$("cd "+TempArrange$+";convert "+SourcePictures$+" "+OutputFilePDF$)
+			//No redo here
+			LAUNCH OutputFilePDF$
+			Info$="Ready"
+			Info()	
+			break
+				
+		//PDF 2 image
+		case "MVPDF:PDF:PDF to image|"
+			ClearTempFolders()
+			redo=0
+			SetSettingsZero()
+			LISTBOX CLEAR "LBImages"
+			Info$="Set up options"
+			Info()
+			Settings$="PDF2Image"
+			PDFFile$ = FILEPANEL "Load-File", "Select PDF file", "/boot"
+			Settings()
+			option set "BTIconHome", "enabled", true
+			break	
+		case "Go-PDF2Image|"	
+			OPTION SET "Go-ExportPDF", "Enabled", false
+			OPTION SET "Go-PDF2Image", "Enabled", false
+			OPTION SET "SLQuality", "Focus", 1
+			LISTBOX CLEAR "LBImages"
+			SCStartPageValue = SPINCONTROL GET "SCStartPage"
+				PDFStartPage$=str$(SCStartPageValue)
+			SCEndPageValue = SPINCONTROL GET "SCEndPage"
+				PDFEndPage$=str$(SCEndPageValue)
+
+			//PDFOutputFormat$ = DROPBOX GET$ "PDFOutputFormat", Position
+			launch TempFolder$
+			Info$="Please wait. working in progress!"
+			Info()
+			//print "cd "+TempFolder$+";convert -density "+PDFDensity$+" "+PDFFile$+"["+PDFStartPage$+"-"+PDFEndPage$+"]  -quality "+PDFQuality$+"  "+TempFolder$+"/temp-.jpg"
+			if(PDFStartPage$=PDFEndPage$)then
+				Output$=System$("cd "+TempFolder$+";convert -density "+PDFDensity$+" "+PDFFile$+"["+PDFStartPage$+"]  -quality "+PDFQuality$+"  "+TempFolder$+"/temp-"+PDFStartPage$+".jpg")
+			else
+				Output$=System$("cd "+TempFolder$+";convert -density "+PDFDensity$+" "+PDFFile$+"["+PDFStartPage$+"-"+PDFEndPage$+"]  -quality "+PDFQuality$+"  "+TempFolder$+"/temp-.jpg")
+			endif
+			//print "ls -G -1 /boot/home/config/settings/.besly/ImageMagickGUI/temp"
+			ReadoutFiles$=system$("ls -G -1 /boot/home/config/settings/.besly/ImageMagickGUI/temp")
+			//print ReadoutFiles$
+			//No redo here
+			dim SplitDir$(1)
+				countfiles= split(ReadoutFiles$, SplitDir$(), "\n")
+				countfiles=countfiles-1
+				//print countfiles
+				for i = 1 to countfiles
+					if(left$(SplitDir$(i), 5)="temp-")then
+						LISTBOX ADD "LBImages", SplitDir$(i)
+					endif
+				next i
+			STACKVIEW SET  "SVMenuLeft", 2
+			Info$="Ready"
+			Info()	
+			OPTION SET "Go-ExportPDF", "Enabled", true
+			break
+		case "Go-ExportPDF|"
+			OPTION SET "Go-ExportPDF", "Enabled", false
+			ExportfolderImages$ = FILEPANEL "Load-Directory", "Select export folder", "/boot"
+			if(ExportfolderImages$="")then
+			
+			else
+				valueLB = LISTBOX COUNT "LBImages"
+				i=0
+				for i = 1 to valueLB
+					ExportImageFile$ = LISTBOX GET$ "LBImages", i
+					Output$=System$("cp "+TempFolder$+"/"+ExportImageFile$+" "+ExportfolderImages$)
+				next i
+			endif
+			Info$="Please wait. working in progress!"
+			Info()
+			LAUNCH ExportfolderImages$
+			STACKVIEW SET  "SVMenuLeft", 1
+			Info$="Ready"
+			Info()	
+			//OPTION SET "Go-ExportPDF", "Enabled", true
+			break
+
+			
+		case "MVBlurring:Blurring:rotational-blur|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="rotational-blur"
+			Settings()
+			break
+		case "Go-RotationalBlur|"	
+			OPTION SET "Go-RotationalBlur", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -rotational-blur "+Angle$+" "+TempFolder$+"/temp "+TempFolder$+"/temp-0;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp"
+			Output$=System$("convert -rotational-blur "+Angle$+" "+TempFolder$+"/temp "+TempFolder$+"/temp-0;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp")
+			redo$="convert -rotational-blur "+Angle$+" "+TempFolder$+"/temp "+TempFolder$+"/temp-0;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			redo=1
+			Info$="Ready"
+			Info()
+			break						
+						
+		//convert_video-to-gif
+		case "MVVideo:Video:Convert Video to GIF|"
+			redo=0
+			Settings$="Video2Gif"
+			Settings()
+			SetSettingsZero()
+			VideoLoad$ = FILEPANEL "Load-File-and-Directory", "Select AVI or MP4 movie file", "/boot"
+			VideoSave$ = FILEPANEL "Save-File", "Select output diectory and filename.gif", "/boot", "*.gif"
+			Info$="Please wait. working in progress!"
+			Info()
+			//print "convert -quiet -delay 1 "+VideoLoad$+" "+VideoSave$
+			Output$=System$("convert -quiet -delay 1 "+VideoLoad$+" "+VideoSave$)
+			if(IfExists(VideoSave$)) then
+				dim DOutputFile$(1)
+					splitting = split(VideoSave$, DOutputFile$(), "/")
+					ToOpenFolder$=""
+					tox=0
+					toi=0
+					for toi = 1 to splitting-1
+						tox=tox+1
+						ToOpenFolder$=ToOpenFolder$+"/"+DOutputFile$(tox)
+					next toi
+					LAUNCH ToOpenFolder$
+			else
+				ALERT "Could not create video", "Ok", "stop"		
+			endif
+			Info$="Ready"
+			Info()	
+			break		
+			
+		//Slider Zoom
+		case "SLZoom:"+PartTwo$+"|"
+			if(PartTwo$="1")then
+				ImageView25=1
+				DRAW FLUSH "VTargetPicture"	
+				Err = DRAW IMAGE 0,0 TO OpenImageX/3,OpenImageY/3, OpenImage$, "VTargetPicture"				
+				SLIDER LABEL "SLZoom", "25%", "100%"
+			elseif(PartTwo$="2")then
+				ImageView50=1
+				DRAW FLUSH "VTargetPicture"	
+				Err = DRAW IMAGE 0,0 TO OpenImageX/2,OpenImageY/2, OpenImage$, "VTargetPicture"				
+				SLIDER LABEL "SLZoom", "50%", "100%"
+			elseif(PartTwo$="3")then
+				ImageView100=1
+				DRAW FLUSH "VTargetPicture"	
+				Err = DRAW IMAGE 0,0 TO OpenImageX,OpenImageY, OpenImage$, "VTargetPicture"				
+				SLIDER LABEL "SLZoom", "100%", "100%"
+			endif
+			break
+			
+		
+		//New options 01.2020
+		case "MVColors:Colors:alpha off|"	
+			redo=0
+			Settings$="alpha off"
+			Settings()
+			SetSettingsZero()
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -alpha deactivate "+TempFolder$+"/temp")
+			redo$="mogrify -alpha deactivate "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			Info()		
+			redo=1	
+			break
+		
+		//Blue-Shift - Moonlightning feeling
+		case "MVColors:Colors:blue-shift|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="blue-shift"
+			Settings()
+			break	
+		case "Go-BlueShift|"	
+			OPTION SET "Go-BlueShift", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			Output$=System$("mogrify -blue-shift "+Factor$+" "+TempFolder$+"/temp" )
+			redo$="mogrify -blue-shift "+Factor$+" "+TempFolder$+"/temp" 
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			Info$="Ready"
+			redo=1
+			Info$="Ready"
+			Info()
+			break	
+			
+		//local-adaptive-thresholding
+		case "MVEffects1:Effects A-M:local-adaptive-thresholding|"
+			redo=0
+			SetSettingsZero()
+			Info$="Set up options"
+			Info()
+			Settings$="local-adaptive-thresholding"
+			Settings()
+			break	
+		case "Go-LocalAdaptiveThresholding|"	
+			OPTION SET "Go-LocalAdaptiveThresholding", "Enabled", false
+			Info$="Please wait. working in progress!"
+			Info()
+			undo=undo+1
+			Output$=System$("cp "+TempFolder$+"/temp "+TempFolder$+"/undo"+str$(undo))
+			//print "convert -lat "+GeometryX$+"x"+GeometryY$+" "+TempFolder$+"/temp "+TempFolder$+"/temp-0;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp"
+			Output$=System$("convert -lat "+GeometryX$+"x"+GeometryY$+" "+TempFolder$+"/temp "+TempFolder$+"/temp-0;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp")
+			redo$="convert -lat "+GeometryX$+"x"+GeometryY$+" "+TempFolder$+"/temp "+TempFolder$+"/temp-0;mv "+TempFolder$+"/temp-0 "+TempFolder$+"/temp"
+			OpenImage$=TempFolder$+"/temp"
+			Proceed$="EditImage"
+			DrawImage()
+			redo=1
+			Info$="Ready"
+			Info()
+			break
+		
+				
+			
+	
+				
+	break
+			
+	default:
+
+	end switch
+	
+	
+	if(Main=1)then
+		if(IfExists(TempFolder$+"/undo1")) then
+			option set "BTIconUndo", "enabled", true
+		else	
+			option set "BTIconUndo", "enabled", false
+		endif
+	
+		if(redo=1)then
+			option set "BTIconRedo", "enabled", true
+		elseif(redo=0)then
+			option set "BTIconRedo", "enabled", false
+		endif
+	
+		if(SLRadius=1)then
+			RadiusValue = SLIDER GET "SLRadius"
+			SLIDER LABEL "SLRadius", str$(RadiusValue), str$(BitmapSize/2)
+			Radius$=str$(RadiusValue)
+		endif
+		if(SLSigma=1)then
+			SigmaValue = SLIDER GET "SLSigma"
+			SLIDER LABEL "SLSigma", str$(SigmaValue), "100"
+			Sigma$=str$(SigmaValue)
+		endif
+		if(SLAmount=1)then
+			AmountValue = SLIDER GET "SLAmount"
+			if(Settings$="cycle")then
+				SLIDER LABEL "SLAmount", str$(AmountValue), "99999"
+			else
+				SLIDER LABEL "SLAmount", str$(AmountValue), "100"
+			endif
+			Amount$=str$(AmountValue)
+		endif
+		if(SLAngle=1)then
+			if(Settings$="rotational-blur")then
+				AngleValue = SLIDER GET "SLAngle"
+				SLIDER LABEL "SLAngle", str$(AngleValue), "180"
+				Angle$=str$(AngleValue)
+			else
+				AngleValue = SLIDER GET "SLAngle"
+				SLIDER LABEL "SLAngle", str$(AngleValue), "100"
+				Angle$=str$(AngleValue)
+			endif
+		endif
+		if(SLThreshold=1)then
+			ThresholdValue = SLIDER GET "SLThreshold"
+			SLIDER LABEL "SLThreshold", str$(ThresholdValue/100), "1,0"
+			Threshold$=str$(ThresholdValue)
+		endif
+	
+		if(SLR=1)then
+			RValue = SLIDER GET "SLR"
+			R$=str$(RValue)
+			SLIDER LABEL "SLR", str$(RValue), "256"
+		endif
+	
+		if(SLG=1)then
+			GValue = SLIDER GET "SLG"
+			G$=str$(GValue)
+			SLIDER LABEL "SLG", str$(GValue), "256"
+		endif
+	
+		if(SLB=1)then
+			BValue = SLIDER GET "SLB"
+			B$=str$(BValue)
+			SLIDER LABEL "SLB", str$(BValue), "256"
+		endif
+	
+		if(SLColors=1)then
+			ColorsValue = SLIDER GET "SLColors"
+			Colors$=str$(ColorsValue)
+			SLIDER LABEL "SLColors", str$(ColorsValue), "256"
+		endif
+	
+		//Colors/gamma
+		if(SLGammaAll=1)then
+			GammaValue = SLIDER GET "SLGammaAll"
+			Gamma$=str$(GammaValue*0.023)
+			SLIDER LABEL "SLGammaAll", str$(GammaValue*0.023), str$(230/100)
+		endif	
+		if(SLGammaR=1)then
+			GammaValue = SLIDER GET "SLGammaR"
+			SLIDER LABEL "SLGammaR", str$(GammaValue*0.023), str$(230/100)
+			R$=str$(GammaValue*0.023)
+		endif	
+		if(SLGammaG=1)then
+			GammaValue = SLIDER GET "SLGammaG"
+			SLIDER LABEL "SLGammaG", str$(GammaValue*0.023), str$(230/100)
+			G$=str$(GammaValue*0.023)
+		endif
+		if(SLGammaB=1)then
+			GammaValue = SLIDER GET "SLGammaB"
+			SLIDER LABEL "SLGammaB", str$(GammaValue*0.023), str$(230/100)
+			B$=str$(GammaValue*0.023)
+		endif
+	
+		if(SLTint=1)then
+			TintValue = SLIDER GET "SLTint"
+			SLIDER LABEL "SLTint", str$(TintValue), str$(100)
+			Tint$=str$(TintValue)
+		endif
+	
+		if(SLWidth=1)then
+			WidthValue = SLIDER GET "SLWidth"
+			if(Settings$="freds_accentedges")then
+				SLIDER LABEL "SLWidth", str$(WidthValue), "20"
+			else
+				SLIDER LABEL "SLWidth", str$(WidthValue), str$(OpenImageX)
+			endif
+			Width$=str$(WidthValue)
+		endif
+		if(SLHeight=1)then
+			HeightValue = SLIDER GET "SLHeight"
+			SLIDER LABEL "SLHeight", str$(HeightValue), str$(OpenImageY)
+			Height$=str$(HeightValue)
+		endif
+		if(SLPercent=1)then
+			PercentValue = SLIDER GET "SLPercent"
+			SLIDER LABEL "SLPercent", str$(PercentValue), str$(100)
+			Distance$=str$(PercentValue)
+			Percent$=str$(PercentValue)
+		endif
+	
+		//Contrast-Stretch
+		if(SLBlackPoint=1)then
+			BlackPointValue = SLIDER GET "SLBlackPoint"
+			SLIDER LABEL "SLBlackPoint", str$(BlackPointValue), str$(100)
+			BlackPoint$=str$(BlackPointValue)
+		endif
+		if(SLWhitePoint=1)then
+			WhitePointValue = SLIDER GET "SLWhitePoint"
+			SLIDER LABEL "SLWhitePoint", str$(WhitePointValue), str$(100)
+			BlackPoint$=str$(WhitePointValue)
+		endif
+	
+		//Brightness-Contrast
+		if(SLBrightness=1)then
+			BrightnessValue = SLIDER GET "SLBrightness"
+			SLIDER LABEL "SLBrightness", str$(BrightnessValue), str$(100)
+			Brightness$=str$(BrightnessValue)
+		endif
+		if(SLContrast=1)then
+			ContrastValue = SLIDER GET "SLContrast"
+			SLIDER LABEL "SLContrast", str$(ContrastValue), str$(100)
+			Contrast$=str$(ContrastValue)
+		endif
+	
+		//Sigmoildal-Contrast
+		if(SLValue=1)then
+			ValueValue = SLIDER GET "SLValue"
+			SLIDER LABEL "SLValue", str$(ValueValue), str$(100)
+			Value$=str$(ValueValue)
+		endif
+	
+	
+		//Border
+		if(CCBorder=1)then
+			ValueR = COLORCONTROL GET "CCBorder", "Red"
+			ValueG = COLORCONTROL GET "CCBorder", "Green"
+			ValueB = COLORCONTROL GET "CCBorder", "Blue"
+			DRAW SET "HighColor", ValueR,ValueG,ValueB, "VSettings"
+			DRAW RECT 5,0, 240,5, "VSettings"
+		endif
+	
+		//Charcoal
+		if(SLFactor=1)then
+			if(Settings$="blue-shift")then
+				//print "blue shift"
+				FactorValue=SLIDER GET "SLFactor"
+				SLIDER LABEL "SLFactor", str$(FactorValue/10),  str$(80/10)
+				Factor$=str$(FactorValue/10)
+				//print Factor$
+			else
+				FactorValue=SLIDER GET "SLFactor"
+				SLIDER LABEL "SLFactor", str$(FactorValue), str$(50)
+				Factor$=str$(FactorValue)
+			endif
+		endif
+	
+		//Chop
+		if(SLX=1)then
+			XValue=SLIDER GET "SLX"
+			SLIDER LABEL "SLX", str$(XValue), str$(OpenImageX)
+			X$=str$(XValue)
+		endif
+		if(SLY=1)then
+			YValue=SLIDER GET "SLY"
+			SLIDER LABEL "SLY", str$(YValue), str$(OpenImageY)
+			Y$=str$(YValue)
+		endif
+		if(SLColumn=1)then
+			ColumnValue=SLIDER GET "SLColumn"
+			SLIDER LABEL "SLColumn", str$(ColumnValue), str$(OpenImageX)
+			Column$=str$(ColumnValue)
+		endif
+		if(SLRow=1)then
+			RowValue=SLIDER GET "SLRow"
+			SLIDER LABEL "SLRow", str$(RowValue), str$(OpenImageY)
+			Row$=str$(RowValue)
+		endif
+	
+		//distort
+		if(SLScalX=1)then
+			ScalXValue=SLIDER GET "SLScalX"	
+			SLIDER LABEL "SLScalX", str$(ScalXValue), str$(OpenImageY)
+			ScalX$=str$(ScalXValue)
+		endif
+		if(SLScalY=1)then
+			ScalYValue=SLIDER GET "SLScalY"
+			SLIDER LABEL "SLScalY", str$(ScalYValue), str$(OpenImageY)
+			ScalY$=str$(ScalYValue)
+		endif
+		if(SLRotate=1)then
+			RotateValue=SLIDER GET "SLRotate"
+			SLIDER LABEL "SLRotate", str$(RotateValue), str$(360)
+			Rotate$=str$(RotateValue)
+		endif
+		if(SLAa=1)then
+			AValue=SLIDER GET "SLAa"
+			SLIDER LABEL "SLAa", str$(AValue/1000), str$(1)
+			A$=str$(AValue)
+		endif
+		if(SLBb=1)then
+			BValue=SLIDER GET "SLBb"
+			SLIDER LABEL "SLBb", str$(BValue/1000), str$(1)
+			B$=str$(BValue)
+		endif
+		if(SLCc=1)then
+			CValue=SLIDER GET "SLCc"
+			SLIDER LABEL "SLCc", str$(CValue/1000), str$(1)
+			C$=str$(CValue)
+		endif
+		if(SLDd=1)then
+			DValue=SLIDER GET "SLDd"
+			SLIDER LABEL "SLDd", str$(DValue/1000), str$(1)
+			D$=str$(DValue)
+		endif
+		if(SLRadiusMax=1)then
+			RadiusMaxValue=SLIDER GET "SLRadiusMax"
+			if(OpenImageX>OpenImageY)then	
+				SLIDER LABEL "SLRadiusMax", str$(RadiusMaxValue),  str$(OpenImageX/2)
+			else
+				SLIDER LABEL "SLRadiusMax", str$(RadiusMaxValue),  str$(OpenImageY/2)	
+			endif
+			RadiusMax$=str$(RadiusMaxValue)
+		endif	
+		if(SLRadiusMin=1)then
+			RadiusMinValue=SLIDER GET "SLRadiusMin"
+			if(OpenImageX>OpenImageY)then	
+				SLIDER LABEL "SLRadiusMin", str$(RadiusMinValue),  str$(OpenImageY/4)
+			else
+				SLIDER LABEL "SLRadiusMin", str$(RadiusMinValue),  str$(OpenImageX/4)	
+			endif
+			RadiusMin$=str$(RadiusMinValue)
+		endif
+		if(SLCenterX=1)then
+			CenterXValue=SLIDER GET "SLCenterX"
+			SLIDER LABEL "SLCenterX", str$(CenterXValue),  str$(OpenImageX/2)	
+			CenterX$=str$(CenterXValue)
+		endif
+		if(SLCenterY=1)then
+			CenterYValue=SLIDER GET "SLCenterY"
+			SLIDER LABEL "SLCenterY", str$(CenterYValue),  str$(OpenImageY/2)	
+			CenterY$=str$(CenterYValue)
+		endif
+		if(SLStartAngle=1)then
+			StartAngleValue=SLIDER GET "SLStartAngle"
+			SLIDER LABEL "SLStartAngle", str$(StartAngleValue),  str$(100)	
+			StartAngle$=str$(StartAngleValue)
+		endif
+		if(SLEndAngle=1)then
+			EndAngleValue=SLIDER GET "SLEndAngle"
+			SLIDER LABEL "SLEndAngle", str$(EndAngleValue),  str$(100)	
+			EndAngle$=str$(EndAngleValue)
+		endif
+		if(SLNewX=1)then
+			NewXValue=SLIDER GET "SLNewX"
+			SLIDER LABEL "SLNewX", str$(NewXValue),  str$(OpenImageX)	
+			NewX$=str$(NewXValue)
+		endif
+		if(SLNewY=1)then
+			NewYValue=SLIDER GET "SLNewY"
+			SLIDER LABEL "SLNewY", str$(NewYValue),  str$(OpenImageY)	
+			NewY$=str$(NewYValue)
+		endif
+		if(SLGeometry=1)then
+			GeometryValue=SLIDER GET "SLGeometry"
+			SLIDER LABEL "SLGeometry", str$(GeometryValue),  "50"	
+			Geometry$=str$(GeometryValue)
+		endif
+		//Modulate
+		if(SLBrightness=1)then
+			BrightnessValue=SLIDER GET "SLBrightness"
+			SLIDER LABEL "SLBrightness", str$(BrightnessValue),  "200"	
+			Brightness$=str$(BrightnessValue)
+		endif
+		if(SLSaturation=1)then
+			SaturationValue=SLIDER GET "SLSaturation"
+			SLIDER LABEL "SLSaturation", str$(SaturationValue),  "200"	
+			Saturation$=str$(SaturationValue)
+		endif
+		if(SLHue=1)then
+			HueValue=SLIDER GET "SLHue"
+			SLIDER LABEL "SLHue", str$(HueValue),  "360"	
+			Hue$=str$(HueValue)
+		endif
+		if(SLPoAngle=1)then
+			AngleValue=SLIDER GET "SLPoAngle"
+			if(AngleValue=15)then
+				SLIDER LABEL "SLPoAngle", "-15",  "+15"	
+				Angle$="0"
+			elseif(AngleValue<15)then
+				SLIDER LABEL "SLPoAngle", "-15",  "+15"
+				Value=15-AngleValue
+				SLIDER LABEL "SLPoAngle", "-"+str$(Value),  "+15"
+				Angle$=str$(Value)
+			elseif(AngleValue>15)then
+				SLIDER LABEL "SLPoAngle", "-15",  "+15"
+				Value=AngleValue-15
+				SLIDER LABEL "SLPoAngle", "-15",  "+"+Angle$
+				Angle$=str$(Value)
+			endif		
+		endif
+		if(SLRX=1)then
+			XValue=SLIDER GET "SLX"
+			if(XValue=OpenImageX)then
+				SLIDER LABEL "SLX", "-"+str$(OpenImageX),  "+"+str$(OpenImageX)
+				X$="0"
+			elseif(XValue<OpenImageX)then
+				SLIDER LABEL "SLX", "-"+str$(OpenImageX),  "+"+str$(OpenImageX)
+				Value=OpenImageX-XValue
+				SLIDER LABEL "SLX", "-"+str$(Value),  "+"+str$(OpenImageX)
+				X$="-"+str$(Value)
+			elseif(XValue>OpenImageX)then
+				SLIDER LABEL "SLX", "-"+str$(OpenImageX),  "+"+str$(OpenImageX)
+				Value=XValue-OpenImageX
+				SLIDER LABEL "SLX", "-"+str$(OpenImageX),  "+"+str$(Value)
+				X$="+"+str$(Value)
+			endif		
+		endif
+		if(SLRY=1)then
+			YValue=SLIDER GET "SLY"
+			if(XValue=OpenImageX)then
+				SLIDER LABEL "SLY", "-"+str$(OpenImageY),  "+"+str$(OpenImageY)
+				Y$="0"
+			elseif(YValue<OpenImageX)then
+				SLIDER LABEL "SLY", "-"+str$(OpenImageY),  "+"+str$(OpenImageY)
+				Value=OpenImageX-YValue
+				SLIDER LABEL "SLY", "-"+str$(Value),  "+"+str$(OpenImageY)
+				Y$="-"+str$(Value)
+			elseif(YValue>OpenImageX)then
+				SLIDER LABEL "SLY", "-"+str$(OpenImageY),  "+"+str$(OpenImageY)
+				Value=YValue-OpenImageY
+				SLIDER LABEL "SLY", "-"+str$(OpenImageY),  "+"+str$(Value)
+				Y$="+"+str$(Value)
+			endif		
+		endif
+
+		if(SLClusteringThreshold=1)then
+			ClusteringThreshold=SLIDER GET "SLClusteringThreshold"
+			SLIDER LABEL "SLClusteringThreshold", str$(ClusteringThreshold/2),  str$(20/2)
+			ClusteringThreshold$=str$(ClusteringThreshold/2)
+		endif
+		if(SLSmoothingThreshold=1)then
+			SmoothingThreshold=SLIDER GET "SLSmoothingThreshold"
+			SLIDER LABEL "SLSmoothingThreshold", str$(SmoothingThreshold/2),  str$(20/2)
+			SmoothingThreshold$=str$(SmoothingThreshold/2)
+		endif
+	
+		//Sepia-Tone
+		if(SLThresholdPercent=1)then
+			ValueThresholdPercent=SLIDER GET "SLThresholdPercent"
+			SLIDER LABEL "SLThresholdPercent", str$(ValueThresholdPercent),  "100"
+				ThresholdPercent$=str$(ValueThresholdPercent)
+		endif
+	
+		//Shade
+		if(SLAzimuth=1)then
+			ValueAzimuth=SLIDER GET "SLAzimuth"
+			SLIDER LABEL "SLAzimuth", str$(ValueAzimuth),  "100"
+				Azimuth$=str$(ValueAzimuth)
+		endif
+	
+		if(SLElevation=1)then
+			ValueElevation=SLIDER GET "SLElevation"
+			SLIDER LABEL "SLElevation", str$(ValueElevation),  "100"
+				Elevation$=str$(ValueElevation)
+		endif
+		if(SLDegree=1)then
+			DegreeValue=SLIDER GET "SLDegree"
+			SLIDER LABEL "SLDegree", str$(DegreeValue), str$(360)
+			Degree$=str$(DegreeValue)
+		endif
+	
+		if(SLAmplitude=1)then
+			AmplitudeValue=SLIDER GET "SLAmplitude"
+			SLIDER LABEL "SLAmplitude", str$(AmplitudeValue), "100"
+			Amplitude$=str$(AmplitudeValue)
+		endif
+	
+		if(SLWavelength=1)then
+			WavelengthValue=SLIDER GET "SLWavelength"
+			SLIDER LABEL "SLWavelength", str$(WavelengthValue), "100"
+			Wavelength$=str$(WavelengthValue)
+		endif
+	
+		if(SLSoftness=1)then
+			SoftnessValue=SLIDER GET "SLSoftness"
+			SLIDER LABEL "SLSoftness", str$(SoftnessValue), "100"
+			Softness$=str$(SoftnessValue)
+		endif
+	
+		//Crop
+		if(SLPercentHeight=1)then
+			PercentHeightValue=SLIDER GET "SLPercentHeight"
+			SLIDER LABEL "SLPercentHeight", str$(PercentHeightValue), "100"
+			PercentHeight$=str$(PercentHeightValue)
+		endif
+		if(SLPercentWidth=1)then
+			PercentWidthValue=SLIDER GET "SLPercentWidth"
+			SLIDER LABEL "SLPercentWidth", str$(PercentWidthValue), "100"
+			PercentWidth$=str$(PercentWidthValue)
+		endif
+	
+		//Size
+		if(SLSizeWidth=1)then
+			SizeWidthValue=SLIDER GET "SLSizeWidth"
+			SLIDER LABEL "SLSizeWidth", str$(SizeWidthValue), "8000"
+			SizeWidth$=str$(SizeWidthValue)
+		endif
+		if(SLSizeHeight=1)then
+			SizeHeightValue=SLIDER GET "SLSizeHeight"
+			SLIDER LABEL "SLSizeHeight", str$(SizeHeightValue), "8000"
+			SizeHeight$=str$(SizeHeightValue)
+		endif
+		if(SLColorDepth=1)then
+			ColorDepthValue=SLIDER GET "SLColorDepth"
+			SLIDER LABEL "SLColorDepth", str$(ColorDepthValue), "16000"
+			ColorDepth$=str$(ColorDepthValue)
+		endif
+		//SplitImageIntiTiles
+		if(SLPercentX=1)then
+			PercentXValue=SLIDER GET "SLPercentX"
+			SLIDER LABEL "SLPercentX", str$(PercentXValue), "100"
+			PercentX$=str$(PercentXValue)
+		endif
+		if(SLPercentY=1)then
+			SLPercentYValue=SLIDER GET "SLPercentY"
+			SLIDER LABEL "SLPercentY", str$(SLPercentYValue), "100"
+			PercentY$=str$(SLPercentYValue)
+		endif
+		//Collage
+		if(SLGeometryX=1)then
+			SLGeometryXValue=SLIDER GET "SLGeometryX"		
+			SLIDER LABEL "SLGeometryX", str$(SLGeometryXValue), str$(3000)
+			 GeometryX$=str$(SLGeometryXValue)
+		endif
+		if(SLGeometryY=1)then
+			SLGeometryYValue=SLIDER GET "SLGeometryY"
+			SLIDER LABEL "SLGeometryY", str$(SLGeometryYValue), str$(3000)
+			GeometryY$=str$(SLGeometryYValue)
+		endif
+		if(SLTilesCollageX=1)then
+			SLTilesCollageValueX=SLIDER GET "SLTilesCollageX"
+			SLIDER LABEL "SLTilesCollageX", str$(SLTilesCollageValueX), str$(LBValueListCollage)
+			TilesCollageX$=str$(SLTilesCollageValueX)
+		endif
+		if(SLTilesCollageY=1)then
+			SLTilesCollageValueY=SLIDER GET "SLTilesCollageY"
+			SLIDER LABEL "SLTilesCollageY", str$(SLTilesCollageValueY), str$(LBValueListCollage)
+			TilesCollageY$=str$(SLTilesCollageValueY)
+		endif
+		//PDF Export
+		if(SLQuality=1)then
+			SLQualityValue=SLIDER GET "SLQuality"
+			SLIDER LABEL "SLQuality", str$(SLQualityValue), "100"
+			PDFQuality$=str$(SLQualityValue)
+		endif
+		if(SLDensity=1)then
+			SLDensityValue=SLIDER GET "SLDensity"
+			SLIDER LABEL "SLDensity", str$(SLDensityValue), "6400"
+			PDFDensity$=str$(SLDensityValue)
+		endif
+	
+		if(SCStartPage=1)then
+			SCStartPageValue = SPINCONTROL GET "SCStartPage"
+			PDFStartPage$=str$(SCStartPageValue)
+		endif
+		if(SCEndPage=1)then
+			SCEndPageValue = SPINCONTROL GET "SCEndPage"
+			PDFEndPage$=str$(SCEndPageValue)
+		endif	
+	endif
+		
+	if(window count<1) inloop = false
+
+	sleep 0.1
+	
+	mmsg$ = MOUSE MESSAGE$
+	if (mmsg$<>"" and mmsg$<>old_mmsg$) then
+		//print mmsg$
+		old_mmsg$= mmsg$ 
+		nx = split(mmsg$, mouse$(), ":")
+		Viewname$=mouse$(1)
+		Xmouse	= val(mouse$(2))
+		Ymouse	= val(mouse$(3))
+		BLmouse	= val(mouse$(4))
+		BCmouse= val(mouse$(5))
+		BRmouse= val(mouse$(6))	
+		casestring$=Viewname$+":"+str$(BLmouse)+":"+str$(BRmouse)+":"+str$(Xmouse)+":"+str$(Ymouse)
+	endif
+	mmsg$=""
+	
+	if(MarkLoop=1)then
+		if(Viewname$="VTargetPicture")then
+		//print casestring$
+		if(BLmouse=1)then
+			if(mousestart=1)then
+			else
+				XmouseStart=Xmouse
+				YmouseStart=Ymouse
+				//print casestring$
+				//print Xmouse
+				//print Ymouse
+				mousestart=1
+			endif
+			//print "left mouse"
+			BITMAP Xmouse-XmouseStart,Ymouse-YmouseStart, "BM_Mark"
+				Err = DRAW IMAGE 0,0, ProgramFolder$+"/data/gfx/marker.gif", "BM_Mark"
+			DRAW FLUSH "VTargetPicture"			
+			DRAW BITMAP 0,0 TO OpenImageX,OpenImageY, "BM_ImageTarget", "copy", "VTargetPicture"
+			DRAW BITMAP XmouseStart,YmouseStart TO Xmouse,Ymouse, "BM_Mark", "alpha", "VTargetPicture"
+		elseif(RLmouse=1)then
+			mousestart=0
+		endif
+		
+		endif
+	endif
+	
+	
+	switch (casestring$)
+	
+	end switch
+wend
+
+//Readout menus
+sub LoadMenu()
+	fileload$=ProgramFolder$+"/data/menu"
+	readout=open(fileload$, "r")
+	x=0
+	while (not EOF(readout))
+		x=x+1
+		line input #readout b$
+		dim d$(x)
+			d$(x)=b$
+			dim elements$(1)
+				numElements = split(d$(x), elements$(),"|")
+				for i = 1 to readout
+					if(elements$(1)="Align")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Align", elements$(2),  elements$(3),"",  "MVAlign"
+							else
+								MENU "Align", elements$(2),  "",  "MVAlign"
+							endif
+						endif
+					endif
+					if(elements$(1)="Blurring")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Blurring", elements$(2),  elements$(3),"",  "MVBlurring"
+							else
+								MENU "Blurring", elements$(2),  "",  "MVBlurring"
+							endif
+						endif
+					endif
+					if(elements$(1)="Colors")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Colors", elements$(2),  elements$(3),"",  "MVColors"
+							else
+								MENU "Colors", elements$(2),  "",  "MVColors"
+							endif
+						endif
+					endif
+					if(elements$(1)="Contrast")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Contrast", elements$(2),  elements$(3),"",  "MVContrast"
+							else
+								MENU "Contrast", elements$(2),  "",  "MVContrast"
+							endif
+						endif
+					endif
+					if(elements$(1)="Effects1")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Effects A-M", elements$(2),  elements$(3),"",  "MVEffects1"
+							else
+								MENU "Effects A-M", elements$(2),  "",  "MVEffects1"
+							endif
+						endif
+					endif
+					if(elements$(1)="Effects2")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Effects N-Z", elements$(2),  elements$(3),"",  "MVEffects2"
+							else
+								MENU "Effects N-Z", elements$(2),  "",  "MVEffects2"
+							endif
+						endif
+					endif
+					if(elements$(1)="Sharping")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Sharping", elements$(2),  elements$(3),"",  "MVSharping"
+							else
+								MENU "Sharping", elements$(2),  "",  "MVSharping"
+							endif
+						endif
+					endif
+					if(elements$(1)="Size")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Size", elements$(2),  elements$(3),"",  "MVSize"
+							else
+								MENU "Size", elements$(2),  "",  "MVSize"
+							endif
+						endif
+					endif
+					if(elements$(1)="Arrange")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Arrange", elements$(2),  elements$(3),"",  "MVArrange"
+							else
+								MENU "Arrange", elements$(2),  "",  "MVArrange"
+							endif
+						endif
+					endif
+					if(elements$(1)="Other")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Other", elements$(2),  elements$(3),"",  "MVOther"
+							else
+								MENU "Other", elements$(2),  "",  "MVOther"
+							endif
+						endif
+					endif
+					if(elements$(1)="PDF")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "PDF", elements$(2),  elements$(3),"",  "MVPDF"
+							else
+								MENU "PDF", elements$(2),  "",  "MVPDF"
+							endif
+						endif
+					endif
+					if(elements$(1)="Video")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Video", elements$(2),  elements$(3),"",  "MVVideo"
+							else
+								MENU "Video", elements$(2),  "",  "MVVideo"
+							endif
+						endif
+					endif
+					if(elements$(1)="Fred's Scripts")then
+						if(trim$(elements$(2))="")then
+						else
+							if(numElements=3)then
+								SUBMENU "Fred's Scripts", elements$(2),  elements$(3),"",  "MVFredsScripts"
+							else
+								MENU "Fred's Scripts", elements$(2),  "",  "MVFredsScripts"
+							endif
+						endif
+					endif
+				next i
+	wend
+	close(readout)
+end sub
+
+//Open  Image
+sub OpenImageFile()
+	redo=0
+	if(right$(LoadedImage$,3)="avi")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="AVI")then		
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="mp3")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="MP3")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="mp4")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="MP4")then	
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="wmv")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="WMV")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="3gp")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="3GP")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="mov")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="MOV")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="exe")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="EXE")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="pdf")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,3)="PDF")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,4)="hpkg")then
+		ALERT "Not supported format", "Ok", "stop"
+	elseif(right$(LoadedImage$,4)="HPKG")then
+		ALERT "Not supported format", "Ok", "stop"
+	else
+		if(undo=0)then
+		else
+			i=0
+			for i = 1 to undo
+				Output$=System$("rm -r  "+TempFolder$+"/undo"+str$(i))
+			next i
+			undo=0
+		endif
+		n=0
+		i=0
+		File$=""
+		File$=LoadedImage$
+		SaveFileInfo()			
+		OriginalImage$=LoadedImage$
+		//	BOXVIEW SET  "BVSourcePicture", "Label", OriginalImage$
+		Output$=System$("cp "+"\""+LoadedImage$+"\""+" "+TempFolder$+"/temp")
+		OpenImage$=TempFolder$+"/temp"
+		//print OriginalImage$
+		//wait 0.5
+	endif
+end sub
+
+//Image display
+sub DrawImage()
+	if(Proceed$="EditImage")then
+	else
+		BITMAP REMOVE "BM_ImageSource"	
+	endif
+	BITMAP REMOVE "BM_ImageTarget"
+	dim ImageInfo$(1)
+		Output$=System$("mogrify -auto-orient "+OpenImage$)
+		
+		FormatTPInfo$=trim$(System$("identify -verbose "+OpenImage$+"|grep "+Chr$(34)+"Format:"+Chr$(34)))
+		GeometryTPInfo$=trim$(System$("identify -verbose "+OpenImage$+"|grep "+Chr$(34)+"Geometry:"+Chr$(34)))
+		DepthTPInfo$=trim$(System$("identify -verbose "+OpenImage$+"|grep "+Chr$(34)+"Depth:"+Chr$(34)))
+		ColorsTPInfo$=trim$(System$("identify -verbose "+OpenImage$+"|grep "+Chr$(34)+"Colors:"+Chr$(34)))
+		TransparentTPInfo$=trim$(System$("identify -verbose "+OpenImage$+"|grep "+Chr$(34)+"Transparent color:"+Chr$(34)))
+		
+		dim ImageInfoSplit$(1)
+			Identify$=System$("identify "+OpenImage$)
+			splitting=split(Identify$, ImageInfoSplit$(), " ")
+	
+		dim ImageSizeSplittedImage$(1)
+			splitting=split(ImageInfoSplit$(3), ImageSizeSplittedImage$(), "x ")
+			SplitImageX=val(ImageSizeSplittedImage$(1))
+			SplitImageY=val(ImageSizeSplittedImage$(2))
+			i=0
+			x=0
+			for i = 1 to splitting
+				print str$(i)+":"+ ImageSizeSplittedImage$(i)
+			next i
+		
+			OpenImageX=SplitImageX
+			OpenImageY=SplitImageY
+			if(OpenImageX>OpenImageY)then
+				BitmapSize=OpenImageX
+			else
+				BitmapSize=OpenImageY
+			endif
+					
+			if(Proceed$="EditImage")then
+			else
+				if(OpenImageX>OpenImageY)then
+					wert1=OpenImageX/100		//10%
+					wert2=OpenImageY/wert1		//Wie oft passt es dahinein
+					BITMAP 250,250, "BM_ImageSource"
+					Err = DRAW IMAGE 0,0 TO  250,250-wert2, OpenImage$, "BM_ImageSource"
+				elseif(OpenImageY>OpenImageX)then
+					wert1=OpenImageY/100		//10%
+					wert2=OpenImageX/wert1		//Wie oft passt es dahinein
+					BITMAP 250,250, "BM_ImageSource"
+					Err = DRAW IMAGE 0,0 TO  250-wert2,250, OpenImage$, "BM_ImageSource"
+				elseif(OpenImageX=OpenImageY)then
+					BITMAP 250,250, "BM_ImageSource"
+					Err = DRAW IMAGE 0,0 TO 250,250, OpenImage$, "BM_ImageSource"
+				endif	
+			endif
+			
+			//Err = DRAW IMAGE 0,0 TO 250,250, OpenImage$, "BM_ImageSource"
+			SCROLLBAR SET "SBEditor", "Horizontal Range", 0, OpenImageX/2
+			SCROLLBAR SET "SBEditor", "Vertical Range", 0, OpenImageY/2
+			BITMAP OpenImageX,OpenImageY, "BM_ImageTarget"
+			BITMAP OpenImageX/4,OpenImageY/4, "BM_ImageTarget2"
+			BITMAP OpenImageX/6,OpenImageY/6, "BM_ImageTarget3"
+			option set "SLZoom", "enabled", true
+			SLIDER LABEL "SLZoom", "25%", "100%"
+			Err = DRAW IMAGE 0,0 TO OpenImageX,OpenImageY, OpenImage$, "BM_ImageTarget"
+			
+			if(Proceed$="EditImage")then
+			else
+				DRAW FLUSH "BVSourcePicture"	
+				DRAW BITMAP 0,0, "BM_ImageSource", "copy", "BVSourcePicture"
+			endif
+			
+			DRAW FLUSH "VTargetPicture"
+			if(ImageView25=1)then
+				DRAW FLUSH "VTargetPicture"
+				Err = DRAW IMAGE 0,0 TO OpenImageX/3,OpenImageY/3, OpenImage$, "VTargetPicture"
+			elseif(ImageView50=1)then
+				DRAW FLUSH "VTargetPicture"
+				Err = DRAW IMAGE 0,0 TO OpenImageX/2,OpenImageY/2, OpenImage$, "VTargetPicture"	
+			elseif(ImageView100=1)then
+				DRAW FLUSH "VTargetPicture"
+				Err = DRAW IMAGE 0,0 TO OpenImageX,OpenImageY, OpenImage$, "VTargetPicture"
+			endif				
+			//DRAW BITMAP 0,0 TO OpenImageX,OpenImageY, "BM_ImageTarget", "copy", "VTargetPicture"
+			
+			TOOLTIP "BVTargetPicture", OriginalImage$+"\n"+FormatTPInfo$+"\n"+GeometryTPInfo$+"\n"+DepthTPInfo$+"\n"+ColorsTPInfo$+"\n"+TransparentTPInfo$			
+end sub
+
+sub SaveFileInfo()
+	SaveFilePath$=""
+	SaveFile$=""
+	dim SplitDir$(1)
+		n = split(File$, SplitDir$(), "/")
+		for i = 1 to n-1
+			if(i=1)then
+				SaveFilePath$=SaveFilePath$
+			else
+				SaveFilePath$=SaveFilePath$+"/"+SplitDir$(i)
+			endif
+		next i
+		SaveFile$=SplitDir$(n)
+end sub
+
+sub Info()
+	DRAW FLUSH "VInfo"
+	if(Info$="Ready")then
+		DRAW SET "BGColor", 166, 250, 1, "VInfo"
+	else
+		DRAW SET "BGColor", 249, 149, 149, "VInfo"
+	endif	
+	DRAW TEXT 7,15, Info$, "VInfo"
+end sub
+
+sub Settings()
+	if(VIEW GET "VSettings", "Exists")then
+		print "exisits"
+		VIEW REMOVE "VSettings"
+	else
+		print "not exisits"
+	endif
+	//wait 0.5
+	if(Settings$="adaptive-blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		
+		BUTTON 15,200 TO 230,220, "Go-Adaptive-Blur", "proceed", "VSettings"
+	elseif(Settings$="blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		
+		BUTTON 15,200 TO 230,220, "Go-Blur", "proceed", "VSettings"
+	elseif(Settings$="gaussian-blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		
+		BUTTON 15,200 TO 230,220, "Go-Gaussian-Blur", "proceed", "VSettings"
+	elseif(Settings$="motion-blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		SLAngle=1
+		SLIDER 15,130 TO 230,150, "SLAngle", "angle", 0, 100, "VSettings"
+			SLIDER LABEL "SLAngle", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Motion-Blur", "proceed", "VSettings"
+	elseif(Settings$="radial-blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAngle=1
+		SLIDER 15,10 TO 230,30, "SLAngle", "angle", 0, 100, "VSettings"
+			SLIDER LABEL "SLAngle", "0", str$(BitmapSize/2)
+		
+		BUTTON 15,200 TO 230,220, "Go-Radial-Blur", "proceed", "VSettings"
+	elseif(Settings$="selective-blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		SLThreshold=1
+		SLIDER 15,130 TO 230,150, "SLThreshold", "threshold", 0, 100, "VSettings"
+			SLIDER LABEL "SLThreshold", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Selective-Blur", "proceed", "VSettings"
+	elseif(Settings$="unsharp")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 60
+		SLRadius=1
+		SLIDER 15,10 TO 215,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings2"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 215,90, "SLSigma", "sigma", 0, 100, "VSettings2"
+			SLIDER LABEL "SLSigma", "0", "100"
+		SLAmount=1
+		SLIDER 15,130 TO 215,150, "SLAmount", "amount", 0, 100, "VSettings2"
+			SLIDER LABEL "SLAmount", "0", "100"
+		SLThreshold=1
+		SLIDER 15,190 TO 215,210, "SLThreshold", "threshold", 0, 100, "VSettings2"
+			SLIDER LABEL "SLThreshold", "0,0", "1,0"
+		BUTTON 15,260 TO 215,280, "Go-Unsharp", "proceed", "VSettings2"
+	elseif(Settings$="colorize")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLR=1
+		SLIDER 15,10 TO 230,30, "SLR", "red", 0, 256, "VSettings"
+			SLIDER LABEL "SLR", "0", "256"
+		SLG=1
+		SLIDER 15,70 TO 230,90, "SLG", "green", 0, 256, "VSettings"
+			SLIDER LABEL "SLG", "0", "256"
+		SLB=1
+		SLIDER 15,130 TO 230,150, "SLB", "blue", 0, 256, "VSettings"
+			SLIDER LABEL "SLB", "0", "256"
+		BUTTON 15,200 TO 230,220, "Go-Colorize", "proceed", "VSettings"
+	elseif(Settings$="colors")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLColors=1
+		SLIDER 15,10 TO 230,30, "SLColors", "colors", 2, 256, "VSettings"
+			SLIDER LABEL "SLColors", "2", "256"
+			
+		BUTTON 15,200 TO 230,220, "Go-Colors", "proceed", "VSettings"
+	elseif(Settings$="gamma")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		if(GammaInfo$="All")then
+			SLGammaAll=1
+			SLIDER 15,10 TO 230,30, "SLGammaAll", "gamma", 0, 100, "VSettings"
+				SLIDER LABEL "SLGammaAll", str$(80/100), str$(230/100)
+		else
+			SLGammaR=1
+			SLIDER 15,10 TO 230,30, "SLGammaR", "red", 0, 100, "VSettings"
+				SLIDER LABEL "SLGammaR", str$(80/100), str$(230/100)
+			SLGammaG=1
+			SLIDER 15,70 TO 230,90, "SLGammaG", "green", 0, 100, "VSettings"
+				SLIDER LABEL "SLGammaG", str$(80/100), str$(230/100)
+			SLGammaB=1
+			SLIDER 15,130 TO 230,150, "SLGammaB", "blue", 0, 100, "VSettings"
+				SLIDER LABEL "SLGammaB", str$(80/100), str$(230/100)
+		endif
+			
+		BUTTON 15,200 TO 230,220, "Go-Gamma", "proceed", "VSettings"
+	elseif(Settings$="fill")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		DROPBOX 15,10 TO 225,30, "DBFill", "color:", "VSettings"
+			Fill$="red"
+			DROPBOX ADD "DBFill", "red"
+			DROPBOX ADD "DBFill", "green"
+			DROPBOX ADD "DBFill", "blue"
+		SLTint=1
+		SLIDER 15,40 TO 230,60, "SLTint", "tint %", 0, 100, "VSettings"
+			SLIDER LABEL "SLTint", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Fill", "proceed", "VSettings"
+	elseif(Settings$="mean-shift")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLWidth=1
+		SLIDER 15,10 TO 230,30, "SLWidth", "width", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLWidth", "0", str$(OpenImageX)
+		SLHeight=1
+		SLIDER 15,70 TO 230,90, "SLHeight", "right", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLHeight", "0", str$(OpenImageY)
+		SLPercent=1
+		SLIDER 15,130 TO 230,150, "SLPercent", "distance %", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercent", str$(0), str$(100)
+		BUTTON 15,200 TO 230,220, "Go-Mean-Shift", "proceed", "VSettings"
+	elseif(Settings$="contrast-stretch")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLBlackPoint=1
+		SLIDER 15,10 TO 230,30, "SLBlackPoint", "blackpoint %", 0, 100, "VSettings"
+			SLIDER LABEL "SLBlackPoint", "0", "100"
+		SLWhitePoint=1
+		SLIDER 15,70 TO 230,90, "SLWhitePoint", "whitepoint %", 0, 100, "VSettings"
+			SLIDER LABEL "SLWhitePoint", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Contrast-Stretch", "proceed", "VSettings"
+	elseif(Settings$="brightness-contrast")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLBrightness=1
+		SLIDER 15,10 TO 230,30, "SLBrightness", "brightness", 0, 100, "VSettings"
+			SLIDER LABEL "SLBrightness", "0", "100"
+		SLContrast=1
+		SLIDER 15,70 TO 230,90, "SLContrast", "contrast", 0, 100, "VSettings"
+			SLIDER LABEL "SLContrast", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Brightness-Contrast", "proceed", "VSettings"
+	elseif(Settings$="level")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLBlackPoint=1
+		SLIDER 15,10 TO 230,30, "SLBlackPoint", "blackpoint %", 0, 100, "VSettings"
+			SLIDER LABEL "SLBlackPoint", "0", "100"
+		SLWhitePoint=1
+		SLIDER 15,70 TO 230,90, "SLWhitePoint", "whitepoint %", 0, 100, "VSettings"
+			SLIDER LABEL "SLWhitePoint", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Level", "proceed", "VSettings"
+	elseif(Settings$="sigmoidal-contrast")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLValue=1
+		SLIDER 15,10 TO 230,30, "SLValue", "value", 0, 100, "VSettings"
+			SLIDER LABEL "SLValue", "0", "100"
+		SLPercent=1
+		SLIDER 15,70 TO 230,90, "SLPercent", "percent  %", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercent", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Sigmoidal-Contrast", "proceed", "VSettings"
+	elseif(Settings$="border")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLWidth=1
+		SLIDER 15,10 TO 230,30, "SLWidth", "width", 0, 100, "VSettings"
+			SLIDER LABEL "SLWidth", "0", "100"
+		SLHeight=1
+		SLIDER 15,70 TO 230,90, "SLHeight", "height", 0, 100, "VSettings"
+			SLIDER LABEL "SLHeight", "0", "100"
+		CCBorder=1
+		COLORCONTROL 2,130, "CCBorder", "VSettings"		
+			COLORCONTROL SET "CCBorder", 216,216,216	
+		BUTTON 15,200 TO 230,220, "Go-Border", "proceed", "VSettings"
+	elseif(Settings$="charcoal")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLFactor=1
+		SLIDER 15,10 TO 230,30, "SLFactor", "factor", 0, 50, "VSettings"
+			SLIDER LABEL "SLFactor", "0", "50"
+		BUTTON 15,200 TO 230,220, "Go-Charcoal", "proceed", "VSettings"
+	elseif(Settings$="chop")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 60
+		SLX=1
+		SLIDER 15,10 TO 215,30, "SLX", "x", 0, OpenImageX, "VSettings2"
+			SLIDER LABEL "SLX", "0", str$(OpenImageX)
+		SLY=1
+		SLIDER 15,70 TO 215,90, "SLY", "y", 0, OpenImageY, "VSettings2"
+			SLIDER LABEL "SLY", "0", str$(OpenImageY)
+		SLColumn=1
+		SLIDER 15,130 TO 215,150, "SLColumn", "column", 0, OpenImageX, "VSettings2"
+			SLIDER LABEL "SLColumn", "0", str$(OpenImageX)
+		SLRow=1
+		SLIDER 15,190 TO 215,210, "SLRow", "row", 0, OpenImageY, "VSettings2"
+			SLIDER LABEL "SLRow", "0", str$(OpenImageY)
+		BUTTON 15,260 TO 215,280, "Go-Chop", "proceed", "VSettings2"	
+	elseif(Settings$="cycle")then		
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAmount=1
+		SLIDER 15,10 TO 230,30, "SLAmount", "amount", 0, 99999, "VSettings"
+			SLIDER LABEL "SLAmount", "0", "99999"
+		BUTTON 15,200 TO 230,220, "Go-Cycle", "proceed", "VSettings"
+	elseif(Settings$="distort")then	
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$+" - "+SettingsInfo$
+		VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+		if(SettingsInfo$="Affine")then
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 90
+			DBDistortType=1
+			DROPBOX 5,10 TO 215,30, "DBDisortType", "", "VSettings2"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLX=1
+			SLIDER 15,40 TO 215,60, "SLX", "x", 0, OpenImageX, "VSettings2"
+				SLIDER LABEL "SLX", "0", str$(OpenImageX)
+			SLY=1
+			SLIDER 15,100 TO 215,120, "SLY", "y", 0, OpenImageY, "VSettings2"
+				SLIDER LABEL "SLY", "0", str$(OpenImageY)
+			SLScalX=1
+			SLIDER 15,160 TO 215,180, "SLScalX", "scal x", 0, OpenImageX, "VSettings2"
+				SLIDER LABEL "SLScalX", "0", str$(OpenImageX)
+			SLScalY=1
+			SLIDER 15,220 TO 215,240, "SLScalY", "scal y", 0, OpenImageY, "VSettings2"
+				SLIDER LABEL "SLScalY", "0", str$(OpenImageY)
+			BUTTON 15,290 TO 215,310, "Go-Distort", "proceed", "VSettings2"	
+		elseif(SettingsInfo$="Arc")then
+			DBDistortType=1
+			DROPBOX 5,10 TO 230,30, "DBDisortType", "", "VSettings"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLAngle=1
+			SLIDER 15,40 TO 230,60, "SLAngle", "angle", 0, 100, "VSettings"
+				SLIDER LABEL "SLAngle", "0", "100"
+			SLRotate=1
+			SLIDER 15,100 TO 230,120, "SLRotate", "rotate", 0, 360, "VSettings"
+				SLIDER LABEL "SLRotate", "0", "360"
+			BUTTON 15,200 TO 230,220, "Go-Distort", "proceed", "VSettings"
+		elseif(SettingsInfo$="Barrel")then
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 90
+			DBDistortType=1
+			DROPBOX 5,10 TO 215,30, "DBDisortType", "", "VSettings2"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLAa=1
+			SLIDER 15,40 TO 215,60, "SLAa", "A", 0, 1000, "VSettings2"
+				SLIDER LABEL "SLA", "0", "1"
+			SLBb=1
+			SLIDER 15,100 TO 215,120, "SLBb", "B", 0, 1000, "VSettings2"
+				SLIDER LABEL "SLB", "0", "1"
+			SLCc=1
+			SLIDER 15,160 TO 215,180, "SLCc", "C",  0, 1000, "VSettings2"
+				SLIDER LABEL "SLC", "0", "1"
+			SLDd=1
+			SLIDER 15,220 TO 215,240, "SLDd", "D", 0, 1000, "VSettings2"
+				SLIDER LABEL "SLD", "0", "1"
+			BUTTON 15,290 TO 215,310, "Go-Distort", "proceed", "VSettings2"
+		elseif(SettingsInfo$="Cylinder2Plane")then
+			DBDistortType=1
+			DROPBOX 5,10 TO 230,30, "DBDisortType", "", "VSettings"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLAngle=1
+			SLIDER 15,40 TO 230,60, "SLAngle", "angle", 0, 100, "VSettings"
+				SLIDER LABEL "SLAngle", "0", "100"
+			BUTTON 15,200 TO 230,220, "Go-Distort", "proceed", "VSettings"
+		elseif(SettingsInfo$="DePolar")then
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 200
+			DBDistortType=1
+			DROPBOX 5,10 TO 215,30, "DBDisortType", "", "VSettings2"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLRadiusMax=1
+			if(OpenImageX>OpenImageY)then
+				SLIDER 15,40 TO 215,60, "SLRadiusMax", "radius - max", 0, OpenImageX/2, "VSettings2"
+					SLIDER LABEL "SLRadiusMax", "0", str$(OpenImageX)
+			else
+				SLIDER 15,40 TO 215,60, "SLRadiusMax", "radius - max", 0, OpenImageY/2, "VSettings2"
+					SLIDER LABEL "SLRadiusMax", "0", str$(OpenImageY)
+			endif
+			SLRadiusMin=1
+			if(OpenImageX>OpenImageY)then				
+				SLIDER 15,100 TO 215,120, "SLRadiusMin", "radius - min", 0, OpenImageY/4, "VSettings2"
+					SLIDER LABEL "SLRadiusMin", "0", str$(OpenImageY)
+			else			
+				SLIDER 15,100 TO 215,120, "SLRadiusMin", "radius - min", 0, OpenImageX/4, "VSettings2"
+					SLIDER LABEL "SLRadiusMin", "0", str$(OpenImageX)
+			endif
+			SLCenterX=1
+			SLIDER 15,160 TO 215,180, "SLCenterX", "center X",  0, OpenImageX/2, "VSettings2"
+				SLIDER LABEL "SLCenterX", "0", str$(OpenImageX/2)
+			SLCenterY=1
+			SLIDER 15,220 TO 215,240, "SLCenterY", "center Y", 0, OpenImageY/2, "VSettings2"
+				SLIDER LABEL "SLCenterY", "0",  str$(OpenImageY/2)
+			SLStartAngle=1
+			SLIDER 15,280 TO 215,300, "SLStartAngle", "start angle",  0, 100, "VSettings2"
+				SLIDER LABEL "SLStartAngle", "0", "100"
+			SLEndAngle=1
+			SLIDER 15,340 TO 215,380, "SLEndAngle", "end angle", 0, 100, "VSettings2"
+				SLIDER LABEL "SLEndAngle", "0", "100"	
+			BUTTON 15,400 TO 215,420, "Go-Distort", "proceed", "VSettings2"
+		elseif(SettingsInfo$="Plane2Cylinder")then
+			DBDistortType=1
+			DROPBOX 5,10 TO 230,30, "DBDisortType", "", "VSettings"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLAngle=1
+			SLIDER 15,40 TO 230,60, "SLAngle", "angle", 0, 100, "VSettings"
+				SLIDER LABEL "SLAngle", "0", "100"
+			BUTTON 15,200 TO 230,220, "Go-Distort", "proceed", "VSettings"
+		elseif(SettingsInfo$="Polar")then
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 200
+			DBDistortType=1
+			DROPBOX 5,10 TO 215,30, "DBDisortType", "", "VSettings2"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLRadiusMax=1
+			if(OpenImageX>OpenImageY)then
+				SLIDER 15,40 TO 215,60, "SLRadiusMax", "radius - max", 0, OpenImageX/2, "VSettings2"
+					SLIDER LABEL "SLRadiusMax", "0", str$(OpenImageX/2)
+			else
+				SLIDER 15,40 TO 215,60, "SLRadiusMax", "radius - max", 0, OpenImageY/2, "VSettings2"
+					SLIDER LABEL "SLRadiusMax", "0", str$(OpenImageY/2)
+			endif
+			SLRadiusMin=1
+			if(OpenImageX>OpenImageY)then				
+				SLIDER 15,100 TO 215,120, "SLRadiusMin", "radius - min", 0, OpenImageY/4, "VSettings2"
+					SLIDER LABEL "SLRadiusMin", "0", str$(OpenImageY/4)
+			else			
+				SLIDER 15,100 TO 215,120, "SLRadiusMin", "radius - min", 0, OpenImageX/4, "VSettings2"
+					SLIDER LABEL "SLRadiusMin", "0", str$(OpenImageX/4)
+			endif
+			SLCenterX=1
+			SLIDER 15,160 TO 215,180, "SLCenterX", "center X",  0, OpenImageX/2, "VSettings2"
+				SLIDER LABEL "SLCenterX", "0", str$(OpenImageX/2)
+			SLCenterY=1
+			SLIDER 15,220 TO 215,240, "SLCenterY", "center Y", 0, OpenImageY/2, "VSettings2"
+				SLIDER LABEL "SLCenterY", "0",  str$(OpenImageY/2)
+			SLStartAngle=1
+			SLIDER 15,280 TO 215,300, "SLStartAngle", "start angle",  0, 100, "VSettings2"
+				SLIDER LABEL "SLStartAngle", "0", "100"
+			SLEndAngle=1
+			SLIDER 15,340 TO 215,380, "SLEndAngle", "end angle", 0, 100, "VSettings2"
+				SLIDER LABEL "SLEndAngle", "0", "100"	
+			BUTTON 15,400 TO 215,420, "Go-Distort", "proceed", "VSettings2"
+		elseif(SettingsInfo$="Shepards")then
+			BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+				VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+					VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+						SCROLLBAR "SBSettings", 1, "VSettings2"
+							SCROLLBAR SET "SBSettings", "Vertical Range", 0, 290
+			DBDistortType=1
+			DROPBOX 5,10 TO 215,30, "DBDisortType", "", "VSettings2"
+				DROPBOX ADD "DBDisortType", "+distort"
+				DROPBOX ADD "DBDisortType", "-distort"
+			SLX=1
+			SLIDER 15,40 TO 215,60, "SLX", "x", 0, OpenImageX, "VSettings2"
+					SLIDER LABEL "SLX", "0", str$(OpenImageX)
+			SLY=1
+			SLIDER 15,100 TO 215,120, "SLY", "y ", 0, OpenImageY, "VSettings2"
+					SLIDER LABEL "SLY", "0", str$(OpenImageY)
+			SLScalX=1
+			SLIDER 15,160 TO 215,180, "SLScalX", "scale X",  0, OpenImageX, "VSettings2"
+				SLIDER LABEL "SLScalX", "0", str$(OpenImageX)
+			SLScalY=1
+			SLIDER 15,220 TO 215,240, "SLScalY", "scale Y", 0, OpenImageY, "VSettings2"
+				SLIDER LABEL "SLScalY", "0",  str$(OpenImageY)
+			SLAngle=1
+			SLIDER 15,280 TO 215,300, "SLAngle", "angle",  0, 100, "VSettings2"
+				SLIDER LABEL "SLAngle", "0", "100"
+			SLNewX=1
+			SLIDER 15,340 TO 215,360, "SLNewX", "new X", 0, OpenImageX, "VSettings2"
+				SLIDER LABEL "SLNewX", "0", str$(OpenImageX)
+			SLNewY=1
+			SLIDER 15,420 TO 215,440, "SLNewY", "new Y", 0, OpenImageY, "VSettings2"
+				SLIDER LABEL "SLNewY", "0", str$(OpenImageY)
+			BUTTON 15,490 TO 215,510, "Go-Distort", "proceed", "VSettings2"
+		endif
+	elseif(Settings$="edge")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLFactor=1
+		SLIDER 15,10 TO 230,30, "SLFactor", "factor", 0, 50, "VSettings"
+			SLIDER LABEL "SLFactor", "0", "50"
+		BUTTON 15,200 TO 230,220, "Go-Edge", "proceed", "VSettings"
+	elseif(Settings$="emboss")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Emboss", "proceed", "VSettings"
+	elseif(Settings$="implode")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAmount=1
+		SLIDER 15,10 TO 215,30, "SLAmount", "amount", 0, 100, "VSettings"
+			SLIDER LABEL "SLAmount", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Implode", "proceed", "VSettings"
+	elseif(Settings$="kuwahara")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Kuwahara", "proceed", "VSettings"
+	elseif(Settings$="median")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLGeometry=1
+		SLIDER 15,10 TO 230,30, "SLGeometry", "geometry", 0, 50, "VSettings"
+			SLIDER LABEL "SLGeometry", "0", "50"
+		BUTTON 15,200 TO 230,220, "Go-Median", "proceed", "VSettings"
+	elseif(Settings$="modulate")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLBrightness=1
+		SLIDER 15,10 TO 230,30, "SLBrightness", "brightness", 0, 200, "VSettings"
+			SLIDER LABEL "SLBrightness", "0", "200"
+		BUTTON 15,200 TO 230,220, "Go-Modulate", "proceed", "VSettings"
+	elseif(Settings$="modulate-hue")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLBrightness=1
+		SLIDER 15,10 TO 230,30, "SLBrightness", "brightness", 0, 200, "VSettings"
+			SLIDER LABEL "SLBrightness", "0", "200"
+		SLSaturation=1
+		SLIDER 15,70 TO 230,90, "SLSaturation", "saturation", 0, 200, "VSettings"
+			SLIDER LABEL "SLSaturation", "0", "200"		
+		SLHue=1
+		SLIDER 15,130 TO 230,150, "SLHue", "hue", 0, 360, "VSettings"
+			SLIDER LABEL "SLHue", "0", "360"
+		BUTTON 15,200 TO 230,220, "Go-Modulate", "proceed", "VSettings"
+	elseif(Settings$="ordered-dither")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		DBThresholdMap=1
+		DROPBOX 15,10 TO 230,30, "DBThresholdMap", "", "VSettings"
+			DROPBOX ADD "DBThresholdMap", "threshold"
+			DROPBOX ADD "DBThresholdMap", "checks"
+			DROPBOX ADD "DBThresholdMap", "o2x2"
+			DROPBOX ADD "DBThresholdMap", "o3x3"
+			DROPBOX ADD "DBThresholdMap", "o4x4"
+			DROPBOX ADD "DBThresholdMap", "o8x8"
+			DROPBOX ADD "DBThresholdMap", "h3x4a"
+			DROPBOX ADD "DBThresholdMap", "h6x6a"
+			DROPBOX ADD "DBThresholdMap", "h8x8a"
+			DROPBOX ADD "DBThresholdMap", "h3x4o"
+			DROPBOX ADD "DBThresholdMap", "h6x6o"
+			DROPBOX ADD "DBThresholdMap", "h8x8o"
+			DROPBOX ADD "DBThresholdMap", "h16x16o"
+			DROPBOX ADD "DBThresholdMap", "c5x5b"
+			DROPBOX ADD "DBThresholdMap", "c5x5w"
+			DROPBOX ADD "DBThresholdMap", "c6x6b"
+			DROPBOX ADD "DBThresholdMap", "c6x6w"
+			DROPBOX ADD "DBThresholdMap", "c7x7b"
+			DROPBOX ADD "DBThresholdMap", "c7x7w"
+		BUTTON 15,200 TO 230,220, "Go-OrderedDither", "proceed", "VSettings"
+	elseif(Settings$="paint")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		if(OpenImageX>OpenImageY)then
+			SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, OpenImageX/2, "VSettings"
+				SLIDER LABEL "SLRadius", "0", str$(OpenImageX)
+		else
+			SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, OpenImageY/2, "VSettings"
+				SLIDER LABEL "SLRadius", "0", str$(OpenImageY)
+		endif
+		BUTTON 15,200 TO 230,220, "Go-Paint", "proceed", "VSettings"
+	elseif(Settings$="polaroid")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLPoAngle=1
+		SLIDER 15,10 TO 230,30, "SLPoAngle", "angle", 0, 30, "VSettings"
+			SLIDER LABEL "SLPoAngle", "-15", "+15"
+			SLIDER SET "SLPoAngle", 15
+		BUTTON 15,200 TO 230,220, "Go-Polaroid", "proceed", "VSettings"
+	elseif(Settings$="raise")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLX=1
+		SLIDER 15,10 TO 230,30, "SLX", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLX", "0", str$(OpenImageX)
+		SLY=1
+		SLIDER 15,70 TO 230,90, "SLY", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLY", "0", str$(OpenImageY)		
+		BUTTON 15,200 TO 230,220, "Go-Raise", "proceed", "VSettings"	
+	elseif(Settings$="roll")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRX=1
+		SLIDER 15,10 TO 230,30, "SLX", "x", 0, OpenImageX*2, "VSettings"
+			SLIDER LABEL "SLX", "-"+str$(OpenImageX), "+"+str$(OpenImageX)
+			SLIDER SET "SLX", OpenImageX
+		SLRY=1
+		SLIDER 15,70 TO 230,90, "SLY", "y", 0, OpenImageY*2, "VSettings"
+			SLIDER LABEL "SLY", "-"+str$(OpenImageY), "+"+str$(OpenImageY)		
+			SLIDER SET "SLY", OpenImageY	
+		BUTTON 15,200 TO 230,220, "Go-Roll", "proceed", "VSettings"	
+	elseif(Settings$="segment")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLClusteringThreshold=1
+		SLIDER 15,10 TO 230,30, "SLClusteringThreshold", "clustering threshold", 0, 20, "VSettings"
+			SLIDER LABEL "SLClusteringThreshold", "0", "+"+str$(20/2)
+		SLSmoothingThreshold=1
+		SLIDER 15,70 TO 230,90, "SLSmoothingThreshold", "smoothing threshold", 0, 20, "VSettings"
+			SLIDER LABEL "SLSmoothingThreshold", "0", "+"+str$(20/2)		
+		BUTTON 15,200 TO 230,220, "Go-Segment", "proceed", "VSettings"			
+	elseif(Settings$="sepia-tone")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLPercent=1
+		SLIDER 15,10 TO 230,30, "SLPercent", "percent", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercent", "0%", "100%"
+		SLThresholdPercent=1
+		SLIDER 15,70 TO 230,90, "SLThresholdPercent", "threshold", 0, 100, "VSettings"
+			SLIDER LABEL "SLThresholdPercent", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-SepiaTone", "proceed", "VSettings"	
+	elseif(Settings$="shade")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAzimuth=1
+		SLIDER 15,10 TO 230,30, "SLAzimuth", "azimuth", 0, 100, "VSettings"
+			SLIDER LABEL "SLAzimuth", "0", "100"
+		SLElevation=1
+		SLIDER 15,70 TO 230,90, "SLElevation", "elevation", 0, 100, "VSettings"
+			SLIDER LABEL "SLElevation", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Shade", "proceed", "VSettings"	
+	elseif(Settings$="shear")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLX=1
+		SLIDER 15,10 TO 230,30, "SLX", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLX", "0", "100"
+		SLY=1
+		SLIDER 15,70 TO 230,90, "SLY", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLY", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Shear", "proceed", "VSettings"		
+	elseif(Settings$="sketch")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 215,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 215,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		SLAngle=1
+		SLIDER 15,130 TO 215,150, "SLAngle", "angle", 0, 100, "VSettings"
+			SLIDER LABEL "SLAngle", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Sketch", "proceed", "VSettings"
+	elseif(Settings$="solarize")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLFactor=1
+		SLIDER 15,10 TO 230,30, "SLFactor", "factor", 0, 50, "VSettings"
+			SLIDER LABEL "SLFactor", "0", "50"
+		BUTTON 15,200 TO 230,220, "Go-Solarize", "proceed", "VSettings"
+	elseif(Settings$="spread")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAmount=1
+		SLIDER 15,10 TO 230,30, "SLAmount", "amount", 0, 100, "VSettings"
+			SLIDER LABEL "SLAmount", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Spread", "proceed", "VSettings"
+	elseif(Settings$="swirl")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLDegree=1
+		SLIDER 15,10 TO 230,30, "SLDegree", "degree", 0, 360, "VSettings"
+			SLIDER LABEL "SLDegree", "0", "360"
+		BUTTON 15,200 TO 230,220, "Go-Swirl", "proceed", "VSettings"
+	elseif(Settings$="threshold")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLPercent=1
+		SLIDER 15,10 TO 230,30,  "SLPercent", "percent %", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercent", str$(0), str$(100)
+		BUTTON 15,200 TO 230,220, "Go-Threshold", "proceed", "VSettings"
+	elseif(Settings$="vignette")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLX=1
+		SLIDER 15,10 TO 230,30, "SLX", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLX", "0", str$(OpenImageX)
+		SLY=1
+		SLIDER 15,70 TO 230,90, "SLY", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLY", "0",  str$(OpenImageY)
+		CCBorder=1
+		COLORCONTROL 2,130, "CCBorder", "VSettings"		
+			COLORCONTROL SET "CCBorder", 216,216,216	
+		BUTTON 15,200 TO 230,220, "Go-Vignette", "proceed", "VSettings"
+	elseif(Settings$="wave")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAmplitude=1
+		SLIDER 15,10 TO 230,30, "SLAmplitude", "amplitude", 0, 100, "VSettings"
+			SLIDER LABEL "SLAmplitude", "0", "100"
+		SLWavelength=1
+		SLIDER 15,70 TO 230,90, "SLWavelength", "wavelength", 0, 100, "VSettings"
+			SLIDER LABEL "SLWavelength", "0",  "100"
+		BUTTON 15,200 TO 230,220, "Go-Wave", "proceed", "VSettings"
+	elseif(Settings$="wavelet-denoise")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLThreshold=1
+		SLIDER 15,10 TO 230,30, "SLThreshold", "threshold", 0, 100, "VSettings"
+			SLIDER LABEL "SLThreshold", "0", "100"
+		SLSoftness=1
+		SLIDER 15,70 TO 230,90, "SLSoftness", "softness", 0, 100, "VSettings"
+			SLIDER LABEL "SLSoftness", "0",  "100"
+		BUTTON 15,200 TO 230,220, "Go-WaveletDenoise", "proceed", "VSettings"
+	//Sharping
+	elseif(Settings$="adaptive-sharpen")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLRadius=1
+		SLIDER 15,10 TO 230,30, "SLRadius", "radius", 0, BitmapSize/2, "VSettings"
+			SLIDER LABEL "SLRadius", "0", str$(BitmapSize/2)
+		SLSigma=1
+		SLIDER 15,70 TO 230,90, "SLSigma", "sigma", 0, 100, "VSettings"
+			SLIDER LABEL "SLSigma", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-AdaptiveSharpen", "proceed", "VSettings"	
+	elseif(Settings$="gaussian-noise")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLValue=1
+		SLIDER 15,10 TO 230,30, "SLValue", "value", 0, 100, "VSettings"
+			SLIDER LABEL "SLValue", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-GaussianNoise", "proceed", "VSettings"	
+	elseif(Settings$="noise")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLValue=1
+		SLIDER 15,10 TO 230,30, "SLValue", "value", 0, 100, "VSettings"
+			SLIDER LABEL "SLValue", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-Noise", "proceed", "VSettings"	
+	elseif(Settings$="sharpen")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLFactor=1
+		SLIDER 15,10 TO 230,30, "SLFactor", "factor", 0, 50, "VSettings"
+			SLIDER LABEL "SLFactor", "0", "50"
+		BUTTON 15,200 TO 230,220, "Go-Sharpen", "proceed", "VSettings"	
+	//Size
+	elseif(Settings$="crop-percent")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLPercent=1
+		SLIDER 15,10 TO 230,30, "SLPercent", "percent", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercent", "0", "100"
+		BUTTON 15,200 TO 230,220, "Go-CropPercent", "proceed", "VSettings"
+	elseif(Settings$="crop-width-height")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+			VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 60
+		SLPercentWidth=1
+		SLIDER 15,10 TO 210,30, "SLPercentWidth", "width %", 0, 100, "VSettings2"
+			SLIDER LABEL "SLPercentWidth", "0", "100"
+		SLPercentHeight=1
+		SLIDER 15,70 TO 210,90, "SLPercentHeight", "height %", 0, 100, "VSettings2"
+			SLIDER LABEL "SLPercentHeight", "0", "100"
+		SLX=1
+		SLIDER 15,130 TO 210,150, "SLX", "height %", 0, OpenImageX, "VSettings2"
+			SLIDER LABEL "SLX", "0", str$(OpenImageX)
+		SLY=1
+		SLIDER 15,190 TO 210,210, "SLY", "height %", 0, OpenImageY, "VSettings2"
+			SLIDER LABEL "SLY", "0", str$(OpenImageY)
+		BUTTON 15,260 TO 210,280, "Go-CropWidthHeight", "proceed", "VSettings2"
+	elseif(Settings$="resample")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLX=1
+		SLIDER 15,10 TO 230,30, "SLX", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLX", "0", str$(OpenImageX)
+		SLY=1
+		SLIDER 15,70 TO 230,90, "SLY", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLY", "0",  str$(OpenImageY)
+		BUTTON 15,200 TO 230,220, "Go-Resample", "proceed", "VSettings"
+	elseif(Settings$="resize")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLWidth=1
+		SLIDER 15,10 TO 230,30, "SLWidth", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLWidth", "0", str$(OpenImageX)
+		SLHeight=1
+		SLIDER 15,70 TO 230,90, "SLHeight", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLHeight", "0",  str$(OpenImageY)
+		BUTTON 15,200 TO 230,220, "Go-Resize", "proceed", "VSettings"
+	elseif(Settings$="scale")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLWidth=1
+		SLIDER 15,10 TO 230,30, "SLWidth", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLWidth", "0", str$(OpenImageX)
+		SLHeight=1
+		SLIDER 15,70 TO 230,90, "SLHeight", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLHeight", "0",  str$(OpenImageY)
+		BUTTON 15,200 TO 230,220, "Go-Scale", "proceed", "VSettings"
+	elseif(Settings$="shave")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLX=1
+		SLIDER 15,10 TO 230,30, "SLX", "x", 0, OpenImageX, "VSettings"
+			SLIDER LABEL "SLX", "0", str$(OpenImageX)
+		SLY=1
+		SLIDER 15,70 TO 230,90, "SLY", "y", 0, OpenImageY, "VSettings"
+			SLIDER LABEL "SLY", "0",  str$(OpenImageY)
+		BUTTON 15,200 TO 230,220, "Go-Shave", "proceed", "VSettings"
+	elseif(Settings$="size")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLSizeWidth=1
+		SLIDER 15,10 TO 230,30, "SLSizeWidth", "width", 0, 8000, "VSettings"
+			SLIDER LABEL "SLSizeWidth", "0", "8000"
+		SLSizeHeight=1
+		SLIDER 15,70 TO 230,90, "SLSizeHeight", "height", 0, 8000, "VSettings"
+			SLIDER LABEL "SLSizeHeight", "0",  "8000"
+		SLColorDepth=1
+		SLIDER 15,130 TO 230,150, "SLColorDepth", "colordeph",2, 16000, "VSettings"
+			SLIDER LABEL "SLColorDepth", "2",  "16000"	
+		BUTTON 15,200 TO 230,220, "Go-Size", "proceed", "VSettings"
+	elseif(Settings$="splitimageintotiles")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLPercentX=1
+		SLIDER 15,10 TO 230,30, "SLPercentX", "X (%)", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercentX", "0", "100"
+		SLPercentY=1
+		SLIDER 15,70 TO 230,90, "SLPercentY", "Y (%)", 0, 100, "VSettings"
+			SLIDER LABEL "SLPercentY", "0",  "100"
+		BUTTON 15,170 TO 230,190, "Go-SplitImageIntoTiles", "proceed", "VSettings"
+		BUTTON 15,200 TO 230,220, "Go-ExportImageTiles", "export", "VSettings"
+			OPTION SET "Go-ExportImageTiles", "Enabled", false
+	elseif(Settings$="create collage")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+			VIEW 0,0 TO 230,240, "VSettings2", "VSettings"
+			SCROLLBAR "SBSettings", 1, "VSettings2"
+				SCROLLBAR SET "SBSettings", "Vertical Range", 0, 50	
+		SLGeometryX=1
+		SLIDER 15,10 TO 210,30, "SLGeometryX", "image size x", 1, 3000, "VSettings2"
+		SLGeometryY=1
+		SLIDER 15,70 TO 210,90, "SLGeometryY", "image size  y", 1, 3000, "VSettings2"
+		SLTilesCollageX=1
+		VIEW 15,130 TO 220,185, "VSliderCollageX", "VSettings2"
+			//DRAW SET "BGColor", 10,20,10, "VSliderCollageX"
+			SLIDER 0,0 TO 195,20, "SLTilesCollageX", "how many images per row", 0, 0, "VSliderCollageX"
+				SLIDER LABEL "SLTilesCollageX", "1",  "10"
+		SLTilesCollageY=1
+		VIEW 15,190 TO 220,245, "VSliderCollageY", "VSettings2"
+			SLIDER 0,0 TO 195,20, "SLTilesCollageY", "how many rows x", 0, 0, "VSliderCollageY"
+				SLIDER LABEL "SLTilesCollageY", "1",  "10"
+		BUTTON 15,255 TO 210,275, "Go-CreateCollage", "proceed", "VSettings2"
+	elseif(Settings$="image at image")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		DBThresholdMap=1
+		DROPBOX 15,10 TO 230,30, "DBImageAtImageAppend", "", "VSettings"
+			DROPBOX ADD "DBImageAtImageAppend", "horizontal"
+			DROPBOX ADD "DBImageAtImageAppend", "vertical"
+		BUTTON 15,200 TO 230,220, "Go-ImageAtImage", "proceed", "VSettings"
+	elseif(Settings$="create gif animation")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		DROPBOX 15,10 TO 230,30, "DBLoopTimes", "loop times", "VSettings"
+			DROPBOX ADD "DBLoopTimes", "0 endless"
+			DROPBOX ADD "DBLoopTimes", "1 time"
+			DROPBOX ADD "DBLoopTimes", "2 times"
+			DROPBOX ADD "DBLoopTimes", "3 times"
+			DROPBOX ADD "DBLoopTimes", "4 times"
+			DROPBOX ADD "DBLoopTimes", "5 times"
+			DROPBOX ADD "DBLoopTimes", "6 times"
+			DROPBOX ADD "DBLoopTimes", "7 times"
+			DROPBOX ADD "DBLoopTimes", "8 times"
+			DROPBOX ADD "DBLoopTimes", "9 times"
+			DROPBOX ADD "DBLoopTimes", "10 times"
+		BUTTON 15,200 TO 230,220, "Go-CreateGifAnimation", "proceed", "VSettings"
+	elseif(Settings$="PDF2Image")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+			VIEW 0,0 TO 250,240, "VSettings", "BVPictureSettings"
+				VIEW 0,0 TO 230,230, "VSettings2", "VSettings"
+					SCROLLBAR "SBSettings", 1, "VSettings2"
+						SCROLLBAR SET "SBSettings", "Vertical Range", 0, 55
+
+
+		local pdfx
+		CountSites$=System$("pdfinfo "+"\""+PDFFile$+"\""+"|grep Pages")
+		dim SplitPDFSites$(1)
+			pdfx = split(CountSites$, SplitPDFSites$(), ":")
+			PDFSites$= trim$(SplitPDFSites$(pdfx))					
+			SLQuality=1
+			SLIDER 15,10 TO 210,30, "SLQuality", "quality %", 10, 100, "VSettings2"
+				SLIDER LABEL "SLQuality", "70",  "100"
+				SLIDER SET "SLQuality", 70
+				PDFQuality$="70"
+			SLDensity=1
+			SLIDER 15,70 TO 210,90, "SLDensity", "dpi", 10, 6400, "VSettings2"
+				SLIDER LABEL "SLDensity", "300",  "6400"
+				SLIDER SET "SLDensity", 300
+				PDFDensity$="300"
+			
+			SCStartPage=1
+			SPINCONTROL 15,135, "SCStartPage", "start page", 0, val(PDFSites$), 1, "VSettings2"	
+				SPINCONTROL SET "SCStartPage", 0
+				TOOLTIP "SCStartPage", "Set start and end page with the same value to export 1 site"		
+				SCEndPage=1
+				SPINCONTROL 15,170, "SCEndPage", "end page", 0, val(PDFSites$), 1, "VSettings2"
+					SPINCONTROL SET "SCEndPage", val(PDFSites$)
+					TOOLTIP "SCEndPage", "Set start and end page with the same value to export 1 site"		
+			BUTTON 15,200 TO 210,220, "Go-PDF2Image", "proceed", "VSettings2"
+			BUTTON 15,230 TO 210,250, "Go-ExportPDF", "export", "VSettings2"
+				OPTION SET "Go-ExportPDF", "Enabled", false
+	elseif(Settings$="Image2PDF")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+			BUTTON 15,200 TO 230,220, "Go-Images2pdf", "proceed", "VSettings"
+	elseif(Settings$="blue-shift")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLFactor=1
+		SLIDER 15,10 TO 230,30, "SLFactor", "factor", 1, 80, "VSettings"
+			SLIDER LABEL "SLFactor", str$(1/10),  str$(80/10)
+		BUTTON 15,200 TO 230,220, "Go-BlueShift", "proceed", "VSettings"
+	elseif(Settings$="local-adaptive-thresholding")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLGeometryX=1
+		SLIDER 15,10 TO 230,30, "SLGeometryX", "geometry X", 1, 3000, "VSettings"
+			SLIDER LABEL "SLGeometryX", str$(1),  str$(3000)
+		SLGeometryY=1
+		SLIDER 15,70 TO 230,90, "SLGeometryY", "geometry Y", 1, 3000, "VSettings"
+			SLIDER LABEL "SLGeometryY", str$(1),  str$(3000)
+		BUTTON 15,200 TO 230,220, "Go-LocalAdaptiveThresholding", "proceed", "VSettings"
+	elseif(Settings$="rotational-blur")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+		SLAngle=1
+		SLIDER 15,10 TO 230,30, "SLAngle", "angle", 1, 180, "VSettings"
+			SLIDER LABEL "SLAngle", str$(1),  str$(180)
+		BUTTON 15,200 TO 230,220, "Go-RotationalBlur", "proceed", "VSettings"
+	elseif(Settings$="Video2Gif")then
+		BOXVIEW SET "BVPictureSettings", "Label" , "Settings: "+Settings$	
+		
+		
+		
+		
+		
+		
+	else
+		VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+	endif	
+	CommandInfo()
+end sub
+
+sub SetSettingsZero()
+	CCBorder=0
+	B$="0"
+	G$="0"
+	R$="0"
+	SLAmount=0
+	SLAmplitude=0
+	SLAmplitude=0
+	SLAngle=0
+	SLAzimuth=0
+	SLB=0
+	SLBlackPoint=0
+	SLBrightness=0
+	SLBrightness=0
+	SLCenterX=0
+	SLCenterY=0
+	SLClusteringThreshold=0
+	SLColorDepth=0
+	SLColumn=0
+	SLContrast=0
+	SLDegree=0
+	SLElevation=0
+	SLEndAngle=0
+	SLFactor=0
+	SLG=0
+	SLGammaAll=0
+	SLGammaB=0
+	SLGammaG=0
+	SLGammaR=0
+	SLGeometry=0
+	SLGeometryX=0
+	SLGeometryY=0
+	SLHeight=0
+	SLHue=0
+	SLNewX=0
+	SLNewY=0
+	SLPercent=0
+	SLPercentHeight=0
+	SLPercentWidht=0
+	SLPercentX=0
+	SLPercentY=0
+	SLPoAngle=0
+	SLR=0
+	SLRadius=0
+	SLRadiusMax=0
+	SLRadiusMin=0
+	SLRotate=0
+	SLRow=0
+	SLRX=0
+	SLRY=0
+	SLSaturation=0
+	SLScalX=0
+	SLScalY=0
+	SLSigma=0
+	SLSizeHeight=0
+	SLSizeWidth=0
+	SLSmoothingThreshold=0
+	SLSoftness=0
+	SLStartAngle=0
+	SLThreshold=0
+	SLThresholdPercent=0
+	SLTilesCollageX=0
+	SLTilesCollageY=0
+	SLValue=0
+	SLWavelength=0
+	SLWavelength=0
+	SLWhitePoint=0
+	SLWidth=0
+	SLX=0
+	SLY=0
+	SLQuality=0
+	SLDensity=0
+	SCStartPage=0
+	SCEndPage=0
+	DBPDFOutputFormat=0
+	SLAa=0
+	SLBb=0
+	SLCc=0
+	SLDd=0
+	SLStrength=0
+	SLBlur=0
+end sub
+
+sub DisableMenu()
+	MENU SET "Align", "auto-orient", "Disable", "MVAlign"
+	MENU SET "Align", "flip", "Disable", "MVAlign"
+	MENU SET "Align", "flop", "Disable", "MVAlign"
+	MENU SET "Align", "orient", "Disable", "MVAlign"
+	MENU SET "Align", "rotate", "Disable", "MVAlign"
+	
+	MENU SET "Blurring", "adaptive-blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "gaussian-blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "motion-blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "radial-blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "rotational-blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "selective-blur", "Disable", "MVBlurring"
+	MENU SET "Blurring", "unsharp", "Disable", "MVBlurring"
+	
+	MENU SET "Colors", "alpha off", "Disable", "MVColors"
+	MENU SET "Colors", "auto-gamma", "Disable", "MVColors"
+	MENU SET "Colors", "auto-level", "Disable", "MVColors"
+	MENU SET "Colors", "blue-shift", "Disable", "MVColors"
+	MENU SET "Colors", "channel", "Disable", "MVColors"
+	MENU SET "Colors", "colorize", "Disable", "MVColors"
+	MENU SET "Colors", "colors", "Disable", "MVColors"
+	MENU SET "Colors", "colorspace", "Disable", "MVColors"
+	MENU SET "Colors", "fill", "Disable", "MVColors"
+	MENU SET "Colors", "gamma", "Disable", "MVColors"
+	MENU SET "Colors", "interlace", "Disable", "MVColors"
+	MENU SET "Colors", "mean-shift", "Disable", "MVColors"
+	MENU SET "Colors", "normalize", "Disable", "MVColors"
+	
+	MENU SET "Contrast", "contrast", "Disable", "MVContrast"
+	MENU SET "Contrast", "contrast-stretch", "Disable", "MVContrast"
+	MENU SET "Contrast", "brightness-contrast", "Disable", "MVContrast"
+	MENU SET "Contrast", "level", "Disable", "MVContrast"
+	MENU SET "Contrast", "sigmoidal-contrast", "Disable", "MVContrast"
+	
+	MENU SET "Effects A-M", "border", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "charcoal", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "chop", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "cycle", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "despeckle", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "distort", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "edge", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "emboss", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "equalize", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "implode", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "kuwahara", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "local-adaptive-thresholding", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "median", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "modulate", "Disable", "MVEffects1"
+	MENU SET "Effects A-M", "monochrome", "Disable", "MVEffects1"
+	MENU SET "Effects N-Z", "negate", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "ordered-dither", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "paint", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "polaroid", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "raise", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "roll", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "segment", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "sepia-tone", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "shade", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "shear", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "sketch", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "solarize", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "spread", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "swirl", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "threshold", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "vignette", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "wave", "Disable", "MVEffects2"
+	MENU SET "Effects N-Z", "wavelet-denoise", "Disable", "MVEffects2"
+	
+	MENU SET "Sharping", "adaptive-sharpen", "Disable", "MVSharping"
+	MENU SET "Sharping", "enhance", "Disable", "MVSharping"
+	MENU SET "Sharping", "gaussian-noise", "Disable", "MVSharping"
+	MENU SET "Sharping", "noise", "Disable", "MVSharping"
+	MENU SET "Sharping", "sharpen", "Disable", "MVSharping"
+	
+	MENU SET "Size", "compress", "Disable", "MVSize"
+	MENU SET "Size", "crop", "Disable", "MVSize"
+	MENU SET "Size", "magnify", "Disable", "MVSize"
+	MENU SET "Size", "resample", "Disable", "MVSize"
+	MENU SET "Size", "resize", "Disable", "MVSize"
+	MENU SET "Size", "trim", "Disable", "MVSize"
+	MENU SET "Size", "scale", "Disable", "MVSize"
+	MENU SET "Size", "shave", "Disable", "MVSize"
+	MENU SET "Size", "size", "Disable", "MVSize"
+	
+	MENU SET "Arrange", "Split image into tiles", "Disable", "MVArrange"
+	
+	MENU SET "Other", "Export image metadata", "Disable", "MVOther"
+	MENU SET "Other", "Generate Histogram", "Disable", "MVOther"	
+
+end sub
+
+sub EnableMenu()
+	MENU SET "Align", "auto-orient", "Enable", "MVAlign"
+	MENU SET "Align", "flip", "Enable", "MVAlign"
+	MENU SET "Align", "flop", "Enable", "MVAlign"
+	MENU SET "Align", "orient", "Enable", "MVAlign"
+	MENU SET "Align", "rotate", "Enable", "MVAlign"
+	
+	MENU SET "Blurring", "adaptive-blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "gaussian-blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "motion-blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "radial-blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "rotational-blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "selective-blur", "Enable", "MVBlurring"
+	MENU SET "Blurring", "unsharp", "Enable", "MVBlurring"
+	
+	MENU SET "Colors", "alpha off", "Enable", "MVColors"
+	MENU SET "Colors", "auto-gamma", "Enable", "MVColors"
+	MENU SET "Colors", "auto-level", "Enable", "MVColors"
+	MENU SET "Colors", "blue-shift", "Enable", "MVColors"
+	MENU SET "Colors", "channel", "Enable", "MVColors"
+	MENU SET "Colors", "colorize", "Enable", "MVColors"
+	MENU SET "Colors", "colors", "Enable", "MVColors"
+	MENU SET "Colors", "colorspace", "Enable", "MVColors"
+	MENU SET "Colors", "fill", "Enable", "MVColors"
+	MENU SET "Colors", "gamma", "Enable", "MVColors"
+	MENU SET "Colors", "interlace", "Enable", "MVColors"
+	MENU SET "Colors", "mean-shift", "Enable", "MVColors"
+	MENU SET "Colors", "normalize", "Enable", "MVColors"
+	
+	MENU SET "Contrast", "contrast", "Enable", "MVContrast"
+	MENU SET "Contrast", "contrast-stretch", "Enable", "MVContrast"
+	MENU SET "Contrast", "brightness-contrast", "Enable", "MVContrast"
+	MENU SET "Contrast", "level", "Enable", "MVContrast"
+	MENU SET "Contrast", "sigmoidal-contrast", "Enable", "MVContrast"
+	
+	MENU SET "Effects A-M", "border", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "charcoal", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "chop", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "cycle", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "despeckle", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "distort", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "edge", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "emboss", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "equalize", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "implode", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "kuwahara", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "local-adaptive-thresholding", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "median", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "modulate", "Enable", "MVEffects1"
+	MENU SET "Effects A-M", "monochrome", "Enable", "MVEffects1"
+	MENU SET "Effects N-Z", "negate", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "ordered-dither", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "paint", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "polaroid", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "raise", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "roll", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "segment", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "sepia-tone", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "shade", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "shear", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "sketch", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "solarize", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "spread", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "swirl", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "threshold", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "vignette", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "wave", "Enable", "MVEffects2"
+	MENU SET "Effects N-Z", "wavelet-denoise", "Enable", "MVEffects2"
+	
+	MENU SET "Sharping", "adaptive-sharpen", "Enable", "MVSharping"
+	MENU SET "Sharping", "enhance", "Enable", "MVSharping"
+	MENU SET "Sharping", "gaussian-noise", "Enable", "MVSharping"
+	MENU SET "Sharping", "noise", "Enable", "MVSharping"
+	MENU SET "Sharping", "sharpen", "Enable", "MVSharping"
+	
+	MENU SET "Size", "compress", "Enable", "MVSize"
+	MENU SET "Size", "crop", "Enable", "MVSize"
+	MENU SET "Size", "magnify", "Enable", "MVSize"
+	MENU SET "Size", "resample", "Enable", "MVSize"
+	MENU SET "Size", "resize", "Enable", "MVSize"
+	MENU SET "Size", "trim", "Enable", "MVSize"
+	MENU SET "Size", "scale", "Enable", "MVSize"
+	MENU SET "Size", "shave", "Enable", "MVSize"
+	MENU SET "Size", "size", "Enable", "MVSize"
+	
+	MENU SET "Arrange", "Split image into tiles", "Enable", "MVArrange"
+	
+	MENU SET "Other", "Export image metadata", "Enable", "MVOther"
+	MENU SET "Other", "Generate Histogram", "Enable", "MVOther"	
+	
+end sub
+
+sub CommandInfo()
+	VIEW REMOVE "VCommandInfo"
+	VIEW 440,0 TO 480,40, "VCommandInfo", "VMenuIcons"
+		BUTTON IMAGE 0,0, "BTIconInfo", ProgramFolder$+"/data/icons/infoA.gif", ProgramFolder$ +"/data/icons/infoA.gif", ProgramFolder$ +"/data/icons/infoC.gif", "VCommandInfo"
+		TooltipInfo$=""
+		if(IfExists(ProgramFolder$+"/data/descriptions/"+Settings$)) then				
+			readout=open(ProgramFolder$+"/data/descriptions/"+Settings$, "r")
+			x=0
+			i=0
+			while (not EOF(readout))
+				x=x+1
+				dim Description$(x)
+					line input #readout b$		
+					Description$(x)=b$	
+			wend
+			for i= 1 to x
+				TooltipInfo$=TooltipInfo$+""+Description$(i)+"\n"
+			next i
+			TOOLTIP "BTIconInfo", TooltipInfo$
+			close(readout)	
+		else
+			titlelen=len(Settings$)
+			if(IfExists(ProgramFolder$+"/data/descriptions/"+right$(Settings$, titlelen-6))) then	
+				readout=open(ProgramFolder$+"/data/descriptions/"+right$(Settings$, titlelen-6), "r")
+				x=0
+				i=0
+				while (not EOF(readout))
+					x=x+1
+					dim Description$(x)
+						line input #readout b$		
+						Description$(x)=b$	
+				wend
+				for i= 1 to x
+					TooltipInfo$=TooltipInfo$+""+Description$(i)+"\n"
+				next i
+				TOOLTIP "BTIconInfo", TooltipInfo$
+				close(readout)	
+			endif
+		endif
+		
+end sub
+
+sub Main()
+	Main=1
+	WINDOW OPEN screenWidth/2-512,screenHeight/2-380 TO screenWidth/2+512,screenHeight/2+380, "IMGui2", "ImageMagick GUI" 	
+	WINDOW SET  "IMGui2", "MinimumTo", 1024,760
+	
+	
+	MENU "App", "Open", "o", "IMGui2"
+	MENU "App", "--", "", "IMGui2"
+	MENU "App", "Save", "s", "IMGui2"
+	MENU "App", "Save As...", "strg+s", "IMGui2"
+	MENU "App", "--", "", "IMGui2"
+	MENU "App", "Quit", "q", "IMGui2"
+	
+	SUBMENU "Help", "Websites", "ImageMagick", "",  "IMGui2"
+	SUBMENU "Help", "Websites", "BeSly knowledge base", "",  "IMGui2"	
+	SUBMENU "Help", "Websites", "--", "",  "IMGui2"
+	SUBMENU "Help", "Websites", "BeSly Software Solutions", "",  "IMGui2"
+	SUBMENU "Help", "Forums", "ImageMagick", "",  "IMGui2"
+
+	// Left
+	LAYOUT "Top, Left, bottom", "IMGui2"
+	VIEW 5,25 TO 255,770, "VMenuLeft", "IMGui2"
+		//DRAW SET "BGColor", 100,100,100, "VMenuLeft"
+		LAYOUT "Top, Left", "VMenuLeft"
+		STACKVIEW 0,0 TO 251,425, "SVMenuLeft", 3, "VMenuLeft"
+		LAYOUT "Top, Left", "SVMenuLeft1"
+		VIEW 0,0 TO 250,250, "VSourcePicture", "SVMenuLeft1"
+			BOXVIEW 0,0 TO 250,250, "BVSourcePicture", "Input file", 2, "VSourcePicture"
+			VIEW DROPZONE "BVSourcePicture"
+			
+			BITMAP 250,250, "BM_ImageSource"
+			BITMAP 680,680, "BM_ImageTarget"
+		LAYOUT "Top, Left", "SVMenuLeft1"
+		VIEW 0,255 TO 250,425, "VOptionsIM", "SVMenuLeft1"
+			BOXVIEW 0,0 TO 250,170, "BVOptionsIM", "Options/Functions", 2, "VOptionsIM"	
+				VIEW 0,0 TO 125,20, "MVAlign", "BVOptionsIM"
+					VIEW 126,0 TO 250,20, "MVSharping", "BVOptionsIM"
+				VIEW 0,21 TO 125,41, "MVBlurring", "BVOptionsIM"
+					VIEW 126,21 TO 250,41, "MVArrange", "BVOptionsIM"				
+				VIEW 0,42 TO 125,62, "MVColors", "BVOptionsIM"
+					VIEW 126,42 TO 250,62, "MVOther", "BVOptionsIM"	
+				VIEW 0,63 TO 125,83, "MVContrast", "BVOptionsIM"	
+					VIEW 126,63 TO 250,83, "MVPDF", "BVOptionsIM"
+				VIEW 0,84 TO 125,104, "MVEffects1", "BVOptionsIM"
+					VIEW 126,84 TO 250,104, "MVVideo", "BVOptionsIM"
+				VIEW 0,105 TO 125,125, "MVEffects2", "BVOptionsIM"	
+					
+				VIEW 0,126 TO 125,146, "MVSize", "BVOptionsIM"	
+		
+		//Stack 2
+		BOXVIEW 0,0 TO 250,425, "BVFilesCollage", "Files", 3, "SVMenuLeft2"		
+			VIEW DROPZONE "BVFilesCollage"
+			LISTBOX 5,5 TO 240,400, "LBImages", 1, "BVFilesCollage"
+			LBValueListCollage = LISTBOX COUNT "LBImages"
+				
+				LoadMenu()
+		LAYOUT "Top, Left", "VMenuLeft"	
+		VIEW 0,430 TO 250,680, "VPictureSettings", "VMenuLeft"
+			BOXVIEW 0,0 TO 250,250, "BVPictureSettings", "Settings", 2, "VPictureSettings"	
+				VIEW 0,0 TO 250,250, "VSettings", "BVPictureSettings"
+				
+		LAYOUT "Top, Left", "VMenuLeft"		
+		BOXVIEW 0,685 TO 250,730, "BVInfo", "Status", 2, "VMenuLeft"	
+			VIEW 0,5 TO 250,45, "VInfo", "BVInfo"	
+				//DRAW SET "BGColor", 100,100,100, "VInfo"
+
+	//Right
+	LAYOUT "Top, Left, bottom, right", "IMGui2"
+	VIEW 260,25 TO 1019,705, "VRight", "IMGui2"
+		//DRAW SET "BGColor", 100,100,100, "VRight"
+		BOXVIEW 0,0 TO 759,680, "BVTargetPicture", "Resut", 2, "VRight"	
+			VIEW 5,5 TO 733,640, "VTargetPicture", "BVTargetPicture"
+				//DRAW SET "BGColor", 100,100,100, "VTargetPicture"
+				VIEW DROPZONE "VTargetPicture"
+				SCROLLBAR "SBEditor", 3, "VTargetPicture"
+		
+	LAYOUT "Top, Left, bottom, right", "IMGui2"	
+	//print "program folder:"+ ProgramFolder$
+	VIEW 262,716 TO 740,755, "VMenuIcons", "IMGui2"
+		LAYOUT "Left, bottom", "VMenuIcons"
+		BUTTON IMAGE 0,0, "BTIconHome", ProgramFolder$+"/data/icons/homeB.gif", ProgramFolder$+"/data/icons/homeA.gif", ProgramFolder$+"/data/icons/homeC.gif", "VMenuIcons"
+			TOOLTIP "BTIconHome", "back to main menu"	
+			option set "BTIconHome", "enabled", false
+		BUTTON IMAGE 45,0, "BTIconUndo", ProgramFolder$+"/data/icons/undoB.gif", ProgramFolder$ +"/data/icons/undoA.gif", ProgramFolder$ +"/data/icons/undoC.gif", "VMenuIcons"
+			TOOLTIP "BTIconUndo", "undo last step"
+			option set "BTIconUndo", "enabled", false
+		BUTTON IMAGE 90,0, "BTIconRedo", ProgramFolder$+"/data/icons/redoB.gif", ProgramFolder$ +"/data/icons/redoA.gif", ProgramFolder$ +"/data/icons/redoC.gif", "VMenuIcons"
+			TOOLTIP "BTIconRedo", "redo last function"
+			option set "BTIconRedo", "enabled", false
+
+		VIEW 440,0 TO 480,40, "VCommandInfo", "VMenuIcons"
+		BUTTON IMAGE 0,0, "BTIconInfo", ProgramFolder$+"/data/icons/infoB.gif", ProgramFolder$ +"/data/icons/infoA.gif", ProgramFolder$ +"/data/icons/infoC.gif", "VCommandInfo"
+			TOOLTIP "BTIconInfo", "info about the selected image magick function/option"	
+			option set "BTIconInfo", "enabled", false
+	LAYOUT "Bottom, Right", "VMenuLeft"	
+	SLIDER 750,715 TO 1000,735, "SLZoom", "", 1, 3, "IMGui2"
+		SLIDER SET "SLZoom", 3
+		option set "SLZoom", "enabled", false
+		
+		
+	DisableMenu()
+	
+	BITMAP 40,40, "BM_Mark"
+		Err = DRAW IMAGE 0,0 TO  40,40, ProgramFolder$+"/data/gfx/marker.gif", "BM_Mark"
+end sub
+
+sub LicenseWindow()
+	WINDOW OPEN screenWidth/2-300,screenHeight/2-200 TO screenWidth/2+300,screenHeight/2+200, "WLicense", "License"
+		WINDOW SET "WLicense", "flags", "not-resizable, not-zoomable"
+		WINDOW SET "WLicense", "look", "modal"
+		TABVIEW 5,5 TO 595,340, "TVLicense", "bottom", "WLicense"
+			TABVIEW ADD "TVLicense", "IMGui"
+				TEXTEDIT 2,2 TO 582,302, "TELicenseIMGui", 1, "TVLicense1"
+				ToOpenLicense$="imgui"
+				 ReadLicenses()
+			TABVIEW ADD "TVLicense", "ImageMagick"
+				TEXTEDIT 2,2 TO 582,302, "TELicenseIM", 1, "TVLicense2"
+				ToOpenLicense$="im"
+				 ReadLicenses()
+			TABVIEW ADD "TVLicense", "Ghostscript"
+				TEXTEDIT 2,2 TO 582,302, "TELicenseGS", 1, "TVLicense3"
+				ToOpenLicense$="gs"
+				 ReadLicenses()
+				
+				
+				CHECKBOX 5,350, "CBLicense", "I agree the license of all included apps", 0,   "WLicense"
+					if(License$="1")then
+						CHECKBOX SET "CBLicense", 1
+					else
+						CHECKBOX SET "CBLicense", 0
+					endif
+				CHECKBOX 5,370, "CBDisplayLicense", "Display this License information at startup",0,   "WLicense"
+					if(DisplayLicense$="1")then
+						CHECKBOX SET "CBDisplayLicense", 1
+					else
+						CHECKBOX SET "CBDisplayLicense", 0
+					endif
+				BUTTON 490,370 TO 590,390, "BT-CloseLicense", "close", "WLicense"
+					if(License$="1")then
+						option set "BT-CloseLicense", "enabled", true
+					else
+						option set "BT-CloseLicense", "enabled", false
+					endif
+					
+end sub
+
+sub ReadLicenses()
+	local x
+	local i
+	if(ToOpenLicense$="imgui")then
+		LoadLicense$=ProgramFolder$+"/data/licenses/imgui.license"
+	elseif(ToOpenLicense$="im")then
+		LoadLicense$=ProgramFolder$+"/data/licenses/imagemagick.license"
+	elseif(ToOpenLicense$="gs")then
+		LoadLicense$=ProgramFolder$+"/data/licenses/ghostscript.license"
+	endif
+	readout=open(LoadLicense$, "r")
+		x=0
+		i=0
+		while (not EOF(readout))
+			x=x+1
+			dim LicenseText$(x)
+				line input #readout b$
+				LicenseText$(x)=b$
+				if(ToOpenLicense$="imgui")then
+					TEXTEDIT ADD "TELicenseIMGui", LicenseText$(x)+"\n"
+				elseif(ToOpenLicense$="im")then
+					TEXTEDIT ADD "TELicenseIM", LicenseText$(x)+"\n"
+				elseif(ToOpenLicense$="gs")then
+					TEXTEDIT ADD "TELicenseGS", LicenseText$(x)+"\n"
+				endif
+					
+		wend
+	close(readout)	
+end sub
+
+sub ClearTempFolders()
+	x=0
+	i=0
+	Readtempfolder$=system$("ls -G -1 /boot/home/config/settings/.besly/ImageMagickGUI/temp")
+		dim SplitDirEntries$(1)
+			x = split(Readtempfolder$, SplitDirEntries$(), "\n")
+			for i = i to x-1
+				if(SplitDirEntries$(i)="")then
+				else
+					Output$=System$("rm -r  /boot/home/config/settings/.besly/ImageMagickGUI/temp/"+trim$(SplitDirEntries$(i)))
+				endif
+			next i
+			//wait 0.5
+	x=0
+	i=0
+	Readtempfolder$=system$("ls -G -1 /boot/home/config/settings/.besly/ImageMagickGUI/temp_arrange")
+		dim SplitDirEntries$(1)
+			x = split(Readtempfolder$, SplitDirEntries$(), "\n")
+			for i = i to x-1
+				if(SplitDirEntries$(i)="")then
+				else
+					Output$=System$("rm -r  /boot/home/config/settings/.besly/ImageMagickGUI/temp_arrange/"+trim$(SplitDirEntries$(i)))
+				endif
+			next i
+			//wait 0.5
+end sub
+
+
+//Check if a file or folder already exisits
+sub IfExists(filename$)
+     return not system("test -e "+filename$)
+end sub
