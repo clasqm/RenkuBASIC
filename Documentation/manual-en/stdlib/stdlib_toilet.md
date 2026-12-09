@@ -57,7 +57,7 @@ To use this library put the following command early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -277,5 +277,5 @@ LLLLL EEEEE   T     T   EEEEE R   R
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

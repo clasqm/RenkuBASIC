@@ -22,7 +22,7 @@ To use this library put the following command early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -167,5 +167,5 @@ endif
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

@@ -20,7 +20,7 @@ To use this library put the following commands early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -150,5 +150,5 @@ Move the cursor up 1 row
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

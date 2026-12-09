@@ -11,7 +11,7 @@ To use this library put the following command early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -61,5 +61,5 @@ Toggle Underline mode ON and OFF
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

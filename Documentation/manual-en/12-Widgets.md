@@ -47,7 +47,7 @@ its id when pressed.
 window open 100, 100 to 300, 200, "Main", "Main"
 button 20, 40 to 180, 60, "Ok", "OK", "Main"
 ```
-### ![button](../manual-images/12.0.png)
+![button](../manual-images/12.0.png)
 
 **button image**
 
@@ -75,7 +75,7 @@ window open 100, 100 to 400, 200, "Main", "Main"
 checkbox 10, 10, "Check", "Select me", false, "Main"
 if (message$ = "Check:ON|") print "selected"
 ```
-### ![checkbox](../manual-images/12.1.png)
+![checkbox](../manual-images/12.1.png)
 
 **checkbox image**
 
@@ -106,7 +106,7 @@ window open 100, 100 to 200, 200, "Main", "Main"
 radiobutton 10, 10, "Radio1", "Classic", true, "Main"
 radiobutton 10, 30, "Radio2", "Jazz", false, "Main"
 ```
-### ![radiobutton](../manual-images/12.3.png)
+![radiobutton](../manual-images/12.3.png)
 
 **radiobutton set**
 
@@ -175,7 +175,7 @@ with up and down arrows.
 window open 100, 100 to 300, 160, "Main", "Main"
 spincontrol 10, 10, "Spin", "Count", 0, 100, 5, "Main"
 ```
-### ![spin control](../manual-images/12.5.png)
+![spin control](../manual-images/12.5.png)
 
 **spincontrol get and spincontrol set**
 
@@ -198,7 +198,7 @@ window open 100, 100 to 300, 150, "Main", "Main"
 statusbar 10, 10 to 190, 40, "Bar", "Start", "End", "Main"
 statusbar set "Bar", "Start", "End", 40
 ```
-### ![status bar](../manual-images/12.6.png)
+![status bar](../manual-images/12.6.png)
 
 **statusbar set**
 
@@ -222,7 +222,7 @@ text, not the baseline.
 window open 100, 100 to 300, 160, "Main", "Main"
 text 10, 10, "Label", "Hello World", "Main"
 ```
-### ![text](../manual-images/12.7.png)
+![text](../manual-images/12.7.png)
 
 **text set**
 
@@ -245,7 +245,7 @@ window open 100, 100 to 400, 160, "Main", "Main"
 textcontrol 10, 10 to 190, 35, "Name", "Name:", "", "Main"
 if (instr(message$, "Name")) print textcontrol get$ "Name"
 ```
-### ![textcontrol](../manual-images/12.8.png)
+![textcontrol](../manual-images/12.8.png)
 
 **textcontrol get$**
 
@@ -289,7 +289,7 @@ window open 100, 100 to 400, 300, "Main", "Main"
 textedit 10, 10 to 290, 190, "Edit", 3, "Main"
 textedit add "Edit", "first line"
 ```
-### ![textedit](../manual-images/12.9.png)
+![textedit](../manual-images/12.9.png)
 
 **textedit add**
 
@@ -401,7 +401,7 @@ calendar sends no messages.
 window open 100, 100 to 300, 200, "Main", "Main"
 calendar 10, 10, "Cal", "DDMMYYYY.", "", "Main"
 ```
-### ![calendar](../manual-images/12.12.png)
+![calendar](../manual-images/12.12.png)
 
 **calendar get$ and calendar set**
 

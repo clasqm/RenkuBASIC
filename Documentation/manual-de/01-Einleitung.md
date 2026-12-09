@@ -195,7 +195,7 @@ rem This whole line is a comment
 print "comments do not run" // trailing comment
 print "they are for your eyes only" rem trailing comment
 ```
-## ![Kommentare](../manual-images/1.5.png)
+![Kommentare](../manual-images/1.5.png)
 
 **Variablen**
 

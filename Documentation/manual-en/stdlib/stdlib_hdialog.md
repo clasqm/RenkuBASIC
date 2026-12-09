@@ -21,7 +21,7 @@ To use this library put the following commands early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -164,5 +164,5 @@ print HD_YesNo(1, "Do you really, really like  RenkuBASIC?","RenkuBASIC customer
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

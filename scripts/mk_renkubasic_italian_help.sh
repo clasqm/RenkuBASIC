@@ -1,9 +1,5 @@
 #!/bin/sh
-mkdir -p ~/Desktop/RenkuBASIC_documentation/manual-it/stdlib/imgs
-mkdir -p ~/Desktop/RenkuBASIC_documentation/manual-images
-mkdir -p ~/Desktop/RenkuBASIC_documentation/
-cp -f ~/Nextcloud2/development/RenkuBASIC/Documentation/manual-images/*.png ~/Desktop/RenkuBASIC_documentation/manual-images/
-cp -f ~/Nextcloud2/development/RenkuBASIC/Documentation/stdlib-images/*.png ~/Desktop/RenkuBASIC_documentation/manual-it/stdlib/imgs/
+mkdir -p ~/Desktop/RenkuBASIC_documentation/manual-it/stdlib/
 cd ~/Nextcloud2/development/RenkuBASIC/Documentation/manual-it
 for i in *.md; do
 	html_name="/boot/home/Desktop/RenkuBASIC_documentation/manual-it/$(basename -s .md $i).html"

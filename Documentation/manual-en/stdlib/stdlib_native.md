@@ -16,7 +16,7 @@ To use this library put the following commands early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 ## ArraySort()
@@ -545,5 +545,5 @@ inkey$
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

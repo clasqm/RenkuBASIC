@@ -296,7 +296,7 @@ next i
 window open 100, 100 to 400, 300, "Main", "Main"
 draw line 10, 10 to 280, 180, "Main"
 ```
-### ![draw line](../manual-images/11.6.png)
+![draw line](../manual-images/11.6.png)
 
 ### draw rect e draw roundrect
 
@@ -308,7 +308,7 @@ window open 100, 100 to 400, 300, "Main", "Main"
 draw rect 10, 10 to 100, 60, "Main"
 draw roundrect 120, 10 to 220, 60, 10, 10, "Main"
 ```
-### ![draw rect](../manual-images/11.7.png)
+![draw rect](../manual-images/11.7.png)
 
 ### draw circle e draw ellipse
 
@@ -320,7 +320,7 @@ window open 100, 100 to 400, 300, "Main", "Main"
 draw circle 80, 100, 50, "Main"
 draw ellipse 200, 100, 60, 30, "Main"
 ```
-### ![draw circle](../manual-images/11.8.png)
+![draw circle](../manual-images/11.8.png)
 
 ### **draw arc**
 
@@ -331,7 +331,7 @@ un'ellisse. Gli angoli sono in gradi, in senso antiorario, con 0 a destra.
 window open 100, 100 to 400, 300, "Main", "Main"
 draw arc 140, 100, 80, 80, 270, 90, "Main"
 ```
-### ![draw arc](../manual-images/11.9.png)
+![draw arc](../manual-images/11.9.png)
 
 ### draw curve
 
@@ -342,7 +342,7 @@ attraverso quattro punti di controllo.
 window open 100, 100 to 400, 300, "Main", "Main"
 draw curve 10, 150, 75, 60, 150, 20, 250, 140, "Main"
 ```
-### ![draw curve](../manual-images/11.10.png)
+![draw curve](../manual-images/11.10.png)
 
 ### draw triangle e draw polygon
 
@@ -355,7 +355,7 @@ window open 100, 100 to 400, 300, "Main", "Main"
 draw triangle 40, 60, 80, 20, 120, 60, "Main"
 draw polygon 150, 60, 190, 20, 230, 60, 190, 100, "Main"
 ```
-### ![draw triangle](../manual-images/11.11.png)
+![draw triangle](../manual-images/11.11.png)
 
 ### draw text
 
@@ -370,7 +370,7 @@ draw set "lowcolor", 255, 200, 200, "Main"
 draw set "highcolor", 0, 0, 0, "Main"
 draw text 20, 50, "Drawn text", "Main"
 ```
-### ![draw text](../manual-images/11.12.png)
+![draw text](../manual-images/11.12.png)
 
 ### draw get e draw get$
 
@@ -411,7 +411,7 @@ window open 100, 100 to 400, 300, "Main", "Main"
 err = draw image 10, 10 to 290,190, "engl_003.jpg", "Main"
 if (err) print "could not load the picture: ", err
 ```
-### ![draw image](../manual-images/11.13.png)
+![draw image](../manual-images/11.13.png)
 
 ### draw bitmap
 

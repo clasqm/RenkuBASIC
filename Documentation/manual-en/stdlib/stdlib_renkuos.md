@@ -21,7 +21,7 @@ To use this library put the following commands early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 DOCU ## Attributes
@@ -274,5 +274,5 @@ Open the StyledEdit text editor with a file loaded.
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
