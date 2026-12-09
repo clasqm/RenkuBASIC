@@ -6,7 +6,7 @@ and the Haiku/RenkuOS API (see AGENTS.md).
 ## Conversion status
 
 The original version of this planning document is preserved as BUILDING-original.md.
-Phases 0-5 have been implemented; phases 6-8 are still open.
+Phases 0-6 have been implemented; phases 7-8 are still open.
 
 ### Phase 0 (build system) - implemented
 
@@ -18,8 +18,7 @@ Phases 0-5 have been implemented; phases 6-8 are still open.
   through the generated build system.
 - The interpreter and the library share one set of objects, so the executable
   does not need a runtime search path for the library.
-- AutoFooter.mak and resattrMakefile are superseded by CMake but are left in the
-  tree until the user has verified the new build; they are candidates for removal
+- AutoFooter.mak and resattrMakefile were superseded by CMake and were removed
   in Phase 6.
 
 ### Phase 1 (renaming) - implemented
@@ -119,8 +118,30 @@ Phases 0-5 have been implemented; phases 6-8 are still open.
 - `Documentation/` still holds the old help files and still documents `bind`.
   They are left in place; the new manual does not rely on them.
 
-- Not done: Phase 6 (source cleanup), Phase 7 (BUILDREPORT.md), Phase 8
-  (continuous development).
+### Phase 6 (source cleanup) - implemented, waiting for the user's build test
+
+- Every file under `src/` was checked against `src/CMakeLists.txt` and against
+the include graph. The user approved the deletions, and these files are removed:
+
+  - Superseded by the CMake build and by the rc/xres step:
+    `src/AutoFooter.mak`, `src/resattr.cpp`, `src/resattrMakefile`,
+    `src/RdefApply`, `src/NKB.rdef.rsrc`. The last one was a prebuilt resource
+    file; CMake compiles `src/NKB.rdef` on every build.
+  - Dead code: `src/ControlLook.cpp` (a copy of Haiku's control look, not
+    built), `src/NkbToolTip.cpp` (its `ToolTip.h` is not in the tree),
+    `src/column/ColumnTypes.cpp` and `src/column/ColumnTypes.h` (the column
+    list uses `NkbColumnType` instead).
+  - Only used with `#define LIBBSVG`, which is off in `src/config.h`:
+    `src/SVGView.h`.
+  - Included only in a commented-out line: `src/GameSoundDevice.h`.
+
+- Kept: `src/nkbWithNcurses.txt` (it documents the ncurses build) and
+  `inkey/inkey.cpp` with `inkey/gemini.txt` (the source and notes for the
+  bundled `libs/bin/stdlib_inkey` utility).
+
+- The user will download, compile and test.
+
+- Not done: Phase 7 (BUILDREPORT.md), Phase 8 (continuous development).
 
 ### Decisions awaiting the user's permission
 
@@ -130,8 +151,7 @@ Phases 0-5 have been implemented; phases 6-8 are still open.
   manual supersedes them, but they are left untouched; deleting them is a Phase
   6 question.
 - The .rdef is now applied to the executable by the CMake build (Phase 4,
-  using rc and xres). resattr.cpp and resattrMakefile are no longer needed and
-  are candidates for removal in Phase 6.
+  using rc and xres). resattr.cpp and resattrMakefile were removed in Phase 6.
 
 RenkuBASIC code will be based on and largely backwards-compatible with yab. Version numbering will follow the
 underlying yab version, with a fourth version number added to document new RenkuBASIC-specific additions. 
