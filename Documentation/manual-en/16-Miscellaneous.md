@@ -1,5 +1,15 @@
 # 16\. Miscellaneous
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
 ## Escape sequences
 
 Inside a string literal, a backslash introduces a special character. These
@@ -52,7 +62,7 @@ print "code" // and a trailing comment
 ```
 `doc` (also written `docu` or `documentation`) is a comment that the compiler
 collects separately, so that documentation can live inside the program; see 
-[chapter 8](08-System_interactions.md#embedded-documentation).
+[chapter 8](08-System_interactions.html#embedded-documentation).
 
 ## Generating code while the program runs
 
@@ -90,7 +100,7 @@ when the name is data.
 ## Reserved words
 
 Every command and function name is a keyword and cannot be used as a variable
-name. The complete list is in [Appendix A](Appendix-A.md); the names that are
+name. The complete list is in [Appendix A](Appendix-A.html); the names that are
 easiest to trip over are `to`, `at`, `color`, `count`, `text`, `line`, `set`, `
 get`, `send`, `save`, `new`, `add`, `remove`, `sort`, `select`, `expand`, `
 collapse` and `scale`, which look like ordinary words until the compiler refuses
@@ -116,3 +126,8 @@ to `f24`.
 - `\--` as the only argument of a menu or popup menu item is a separator line.
 - A program may start with a shebang line, `\#!/boot/system/bin/renkubasic`, to
   be run directly from a Terminal; the `\#` must be the first character.
+  
+  ---------------------------------------------------------------
+[Return to Index](./index.html)
+
+

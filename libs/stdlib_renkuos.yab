@@ -25,7 +25,7 @@ DOCU **Table of Contents**
 DOCU 
 DOCU {{TOC}}
 DOCU 
-DOCU [Return to Index](index.html)
+DOCU [Return to Index](../index.html)
 DOCU 
 DOCU ---------------------------------------------------------------
 DOCU DOCU ## Attributes
@@ -493,7 +493,6 @@ REM ===============================================
 EXPORT SUB OpenStyledEdit ()
 	system ("StyledEdit")
 END SUB
-END SUB
 REM ===============================================
 
 REM ===============================================
@@ -510,5 +509,5 @@ REM ===============================================
 DOCU 
 DOCU ---------------------------------------------------------------
 DOCU 
-DOCU [Return to Index](index.html)
+DOCU [Return to Index](../index.html)
 DOCU 

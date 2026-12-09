@@ -19,7 +19,7 @@ DOCU **Table of Contents**
 DOCU 
 DOCU {{TOC}}
 DOCU 
-DOCU [Return to Index](index.html)
+DOCU [Return to Index](../index.html)
 DOCU 
 DOCU ---------------------------------------------------------------
 
@@ -95,7 +95,7 @@ END SUB
 REM ===========================================
 
 REM ===========================================
-DOCU ## BoxHat (Column, Row, Label$)
+DOCU ## BoxHat (Kolumn, Row, Label$)
 REM ===========================================
 DOCU 
 DOCU Draw a "hat" (normally) above a `box` that resembles a RenkuOS title tab - will always 
@@ -104,15 +104,15 @@ DOCU
 DOCU This routine is already incorporated in the native "box" commands in this library,
 DOCU but it is available for your own constructions.
 DOCU 
-DOCU **Usage**: `BoxHat (Column, Row, Label$)`  
+DOCU **Usage**: `BoxHat (Kolumn, Row, Label$)`  
 DOCU - *Row*: Where to start the boxhat from the top, starting from 1  
-DOCU - *Column*: Where to start the boxhat from the left, starting from 1  
+DOCU - *Kolumn*: Where to start the boxhat from the left, starting from 1  
 DOCU - *Label$*: Text to be printed  
 DOCU 
-EXPORT SUB BoxHat (Column, Row, Label$)
+EXPORT SUB BoxHat (Kolumn, Row, Label$)
 	if Label$ = "" return
 	Label$ = " " + Label$ + " "
-	print at (Column, Row) color ("bla",  "yel") Label$;
+	print at (Kolumn, Row) color ("bla",  "yel") Label$;
 END SUB
 REM ===========================================
 
@@ -262,7 +262,7 @@ DOCU
 DOCU Adapted/adopted from a QuickBASIC routine by Matthew R. Usner
 DOCU 
 EXPORT SUB CountIn (Search$, LookFor$, ignorecase)
-	local Count, X, Last
+	local Countme, X, Last
 	if ignorecase then
 		Search$ = lower$(Search$)
 		LookFor$ = lower$(LookFor$)
@@ -271,13 +271,13 @@ EXPORT SUB CountIn (Search$, LookFor$, ignorecase)
     if Search$ = "" OR LookFor$ = "" return 0
     REM find first occurrence
     X = instr(Search$, LookFor$)
-    REM proc. string, incrementing count and start pos each time sub is found
+    REM proc. string, incrementing Countme and start pos each time sub is found
     while (X > 0)
-       Count = Count + 1
+       Countme = Countme + 1
        Last = X
        X = INSTR(Search$, LookFor$, (Last + 1))
     wend
-    return Count
+    return Countme
 END SUB
 REM ===============================================
 
@@ -334,9 +334,9 @@ REM ===========================================
 DOCU 
 DOCU Draw a hollow RenkuOS-style box on the screen.
 DOCU 
-DOCU **Usage**: `HollowBox (Column, Row, Width, Height, BoxColor$, Bordercolor$, Label$)`
+DOCU **Usage**: `HollowBox (Kolumn, Row, Width, Height, BoxColor$, Bordercolor$, Label$)`
 DOCU - *Row*: 			Where to start the box from the top, starting from 1 - leave space for the yellow tab!
-DOCU - *Column*:		Where to start the box from the left, starting from 1
+DOCU - *Kolumn*:		Where to start the box from the left, starting from 1
 DOCU - *Width*:		Width of the box - use TerminalWidth to ensure you 
 DOCU 					are not writing past the right edge of the terminal
 DOCU - *Height*:		Height of the box - use TerminalHeigh to ensure you 
@@ -355,14 +355,14 @@ DOCU HollowBox (25, 12, 40,10,"blue", "red", "Another example") : inkey$
 DOCU ```
 DOCU ![](imgs/native_hollowbox.png)
 DOCU 
-EXPORT SUB HollowBox (Column, Row, Width, Height, BoxColor$, BorderColor$, Label$)
-	SolidBox (Column, Row, Width, Height, BorderColor$, Label$)
-	local Column2, Row2, Width2, Height2 
+EXPORT SUB HollowBox (Kolumn, Row, Width, Height, BoxColor$, BorderColor$, Label$)
+	SolidBox (Kolumn, Row, Width, Height, BorderColor$, Label$)
+	local Kolumn2, Row2, Width2, Height2 
 	Row2= Row+ 1
-	Column2 = Column + 2
+	Kolumn2 = Kolumn + 2
 	Width2 = Width - 4
 	Height2 = Height -2
-	SolidBox (Column2, Row2, Width2, Height2, BoxColor$, "")
+	SolidBox (Kolumn2, Row2, Width2, Height2, BoxColor$, "")
 END SUB
 REM ===========================================
 
@@ -684,10 +684,10 @@ REM ===========================================
 DOCU 
 DOCU Draw a RenkuOS-style solid box on the screen
 DOCU 
-DOCU **Usage**: `SolidBox (Column, Row, Width, Height, BoxColor$, Label$)`
+DOCU **Usage**: `SolidBox (Kolumn, Row, Width, Height, BoxColor$, Label$)`
 DOCU 
 DOCU - *Row*: 			Where to start the box from the top, starting from 1 - leave space for the yellow tab!
-DOCU - *Column*:	Where to start the box from the left, starting from 1
+DOCU - *Kolumn*:	Where to start the box from the left, starting from 1
 DOCU - *Width*:	Width of the box - use TerminalWidth to ensure you 
 DOCU 				are not writing past the right edge of the terminal
 DOCU - *Height*:	Height of the box - use TerminalHeight to ensure you 
@@ -707,7 +707,7 @@ DOCU SolidBox (5,5,50,8,"whi", "An example"): inkey$
 DOCU ```
 DOCU ![](imgs/native_solidbox.png)
 DOCU 
-EXPORT SUB SolidBox(Column, Row, Width, Height, BoxColor$, Label$)
+EXPORT SUB SolidBox(Kolumn, Row, Width, Height, BoxColor$, Label$)
 	local w, h,shrtcol$
 	shrtcol$ = left$(BoxColor$, 3)
 	w=peek("screenwidth")
@@ -715,9 +715,9 @@ EXPORT SUB SolidBox(Column, Row, Width, Height, BoxColor$, Label$)
 	if w < 80 or h < 25 then
 		error "Terminal too small. at least 80 x 25 required"
 	endif
-	if BoxColor$ <> "shadow" BoxHat (Column, Row - 1, Label$)
+	if BoxColor$ <> "shadow" BoxHat (Kolumn, Row - 1, Label$)
 	for f = Row to (Row + Height)
-		for n = Column to Column + Width
+		for n = Kolumn to Kolumn + Width
 			if BoxColor$ = "reverse" then
 				print reverse at (n, f) " ";
 			elseif BoxColor$ = "shadow" then
@@ -765,7 +765,7 @@ DOCU will be drawn over it, but experiment, see what works for you.
 DOCU 
 DOCU Looks best on light backgounds
 DOCU 
-DOCU **Usage**: `ShadowBox(Column, Row, Width, Height)`
+DOCU **Usage**: `ShadowBox(Kolumn, Row, Width, Height)`
 DOCU 
 DOCU **Example**
 DOCU 
@@ -778,8 +778,8 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/native_shadowbox.png)
 DOCU 
-EXPORT SUB ShadowBox(Column, Row, Width, Height)
-	SolidBox (Column, Row, Width, Height, "shadow")
+EXPORT SUB ShadowBox(Kolumn, Row, Width, Height)
+	SolidBox (Kolumn, Row, Width, Height, "shadow")
 END SUB
 REM ===========================================
 
@@ -1297,7 +1297,7 @@ REM ===========================================
 DOCU 
 DOCU ---------------------------------------------------------------
 DOCU 
-DOCU [Return to Index](index.html)
+DOCU [Return to Index](../index.html)
 DOCU 
 
 REM ###############################################################
@@ -1309,22 +1309,22 @@ SUB MessageLines(text$)
 REM Counts the number of LFs in a string
 REM returns the number of lines in the message
 REM adapted from InCount() in the core library
-	local Count, X, Last, lookfor$
-	Count = 0 : lookfor$ = chr$(10)
+	local Countme, X, Last, lookfor$
+	Countme = 0 : lookfor$ = chr$(10)
 	REM exit if searching in an empty string, or if INSTR finds nothing, just to speed things up
 	IF text$ = "" OR INSTR(text$, lookfor$) = 0 then
-		CountIn = Count
-		return Count
+		CountIn = Countme
+		return Countme
 	ELSE
 		REM find first occurrence
 		X = INSTR(text$, lookfor$)
-		REM proc. string, incrementing count and start pos each time sub is found
+		REM proc. string, incrementing Countme and start pos each time sub is found
 		WHILE (X > 0)
-			Count = Count + 1
+			Countme = Countme + 1
 			Last = X
 			X = INSTR(text$, lookfor$, (Last + 1))
 		WEND
-		return Count
+		return Countme
 	ENDIF
 END SUB
 

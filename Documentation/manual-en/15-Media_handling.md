@@ -1,5 +1,16 @@
 # 15\. Media handling
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 ## Bitmaps
 
 A bitmap is a picture in memory. You can draw on it with the `draw` commands and
@@ -156,4 +167,7 @@ nothing is written if the user cancels. At least one window must be open.
 window open 100, 100 to 300, 300, "Main", "Main"
 printer setup "/boot/home/printer.conf"
 ```
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

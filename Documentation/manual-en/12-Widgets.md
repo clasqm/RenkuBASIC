@@ -1,5 +1,16 @@
 # 12\. Widgets
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 Widgets are the controls inside a window: buttons, checkboxes, sliders and so
 on. Each widget is created with its coordinates, an id and the id of the view
 it lives on, and each sends messages that carry its id.
@@ -7,7 +18,7 @@ it lives on, and each sends messages that carry its id.
 ## How widgets talk to your program
 
 A widget reports use by sending a message containing its id, and the message
-loop (see [chapter 10](10-Windows.md#messages)) picks it up:
+loop (see [chapter 10](10-Windows.html#messages)) picks it up:
 
 ```basic
 window open 100, 100 to 300, 200, "Main", "Main"
@@ -20,7 +31,7 @@ wend
 window close "Main"
 ```
 Messages end with `|` and several may arrive together, so the recommended loop
-splits the string with `token()` (see [chapter 10](10-Windows.md#messages)).
+splits the string with `token()` (see [chapter 10](10-Windows.html#messages)).
 The exact message of each widget is given with the widget below.
 
 Widgets cannot be placed on a canvas, only on windows and views.
@@ -450,4 +461,7 @@ tooltips in the program.
 tooltip color "bgcolor", 0, 0, 0
 tooltip color "textcolor", 255, 255, 255
 ```
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

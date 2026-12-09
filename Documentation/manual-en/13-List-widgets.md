@@ -1,5 +1,15 @@
 # 13\. List widgets
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
 Four widgets show many entries: the listbox (plain text), the dropbox (a choice
 field), the columnbox (a table with optional icons) and the treebox (nested
 entries).
@@ -258,4 +268,7 @@ treebox expand "Tree", "Fruit"
 ```basic
 treebox clear "Tree"
 ```
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

@@ -1,5 +1,16 @@
 # 5\. Arrays and data
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 An array holds many values under one name. Numeric arrays are written `a(...)`,
 string arrays `a$(...)`.
 
@@ -27,7 +38,7 @@ names$(0) = "zero"
 print a(3, 4), names$(0)
 ```
 We advise against using too many dimensions. Computers have no problem dealing
-with many dimensions, but human beings do. 
+with many dimensions, but human beings do.
 
 This represents a one-dimensional array: `dim a(12)`
 
@@ -44,7 +55,7 @@ Even three dimensions we can handle: `dim a(6,10,5)`
 
 But after that, what do things look like? If you can't visualize it, you can't
 program it. And you certainly can't debug it. So even if RenkuBASIC can handle
-ten-dimensional arrays, trust us, you cannot. 
+ten-dimensional arrays, trust us, you cannot.
 
 `dim` can only enlarge. Calling it again with a larger size keeps the old values
 and fills the new elements with 0 or `""`; calling it with a smaller size does
@@ -60,7 +71,7 @@ print a(3), a(8)
 Prints `99 0`.
 
 Inside a subroutine, `local a(5)` or `static a(5)` creates a local array without `
-dim` (see [chapter 4](04-Loops_and-conditions.md#subroutines)).
+dim` (see [chapter 4](04-Loops_and-conditions.html#subroutines)).
 
 ## Array references
 
@@ -146,6 +157,14 @@ data 2, 3, 5, 7, 11
 the reverse is an error. When the data run out, `read` produces a warning or an
 error and the variable is left at 0 or `""`.
 
+How can this be useful? Consider the 
+[Netpbm](https://en.wikipedia.org/wiki/Netpbm) format. RenkuOS has translators
+that will write .pbm and .ppm files, graphics files entirely encoded in ASCII.
+These can be stored as data statements, read and restored as needed, and then
+used as graphics. In this way, you ship a single file rather than a whole bunch
+of little graphics files that could be corrupted or go missing. If you want to
+see this in action, see the Trope text editor in the Examples.
+
 ## restore
 
 `restore` moves the data pointer back to the beginning, so the next `read`
@@ -174,6 +193,27 @@ label german
 data 1, "eins"
 ```
 Element 0 of an array is a normal element. The string functions `token()` and `
-split()` (see [chapter 3](03-Strings.md#token)) resize the array they are given
+split()` (see [chapter 3](03-Strings.html#token)) resize the array they are given
 and leave element 0 unused, so loops over their results start at 1.
+
+What is not possible (and we've tried it so many times) is to set up `label1`, `
+label2`, `label3` and so on and then compute which one to use: something like `
+restore "label" + chr$(choice)` simply will not work.
+
+The best you can do is more like
+
+```basic
+if choice = 1 then
+    restore label1
+elsif choice=2 then
+    restore label2
+else
+    restore label3
+end if
+```
+Yes, it is clumsy. But that is just a restriction of our chosen language
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

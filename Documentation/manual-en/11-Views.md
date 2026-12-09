@@ -1,5 +1,15 @@
 # 11\. Views and drawing
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
 Views divide a window into areas. Each view has an id, its own coordinate
 system starting at 0,0 in its top left corner, and can hold drawings, widgets
 and further views. The window itself is a view, and many simple programs get
@@ -16,7 +26,10 @@ window open 100, 100 to 400, 300, "Main", "Main"
 view 10, 10 to 190, 180, "Area", "Main"
 draw set "bgcolor", 220, 220, 255, "Area"
 ```
-### view get
+This is the most basic kind of view - it gives no visual indication that it
+exists.
+
+**view get**
 
 `view get id$, option$` returns a property: `"Position-X"`, `"Position-Y"`, `
 "Width"`, `"Height"`, `"Exists"` or `"Focused"`. The last two return 1 or 0.
@@ -87,16 +100,18 @@ A boxview is removed with `view remove`.
 
 `canvas x1, y1 to x2, y2, id$, parent$` is a view that draws into a bitmap, so
 it never flickers and needs no `draw flush`. It has a fixed size, cannot be
-resized, and starts white, with black as the default drawing colour. `draw
-flush` cannot clear a canvas: the drawing goes straight into the bitmap, so
-there is no queue to clear.
+resized, and starts white, with black as the default drawing colour. `draw flush`
+cannot clear a canvas: the drawing goes straight into the bitmap, so there is
+no queue to clear.
 
 ```basic
 window open 100, 100 to 300, 300, "Main", "Main"
 canvas 10, 10 to 190, 190, "Pad", "Main"
 draw circle 90, 90, 60, "Pad"
 ```
-## layout
+![canvas](../manual-images/11.14.png)
+
+**layout**
 
 `layout layout$, view$` sets the resize behaviour of widgets created after this
 command on the view's window; drawings are not affected.
@@ -336,7 +351,7 @@ draw polygon 150, 60, 190, 20, 230, 60, 190, 100, "Main"
 ### draw text
 
 `draw text x, y, text$, target$` draws text with its left baseline at `(x, y)`.
-Text is antialiased with the lowcolor, so set the lowcolor to the background
+Text is anti-aliased with the lowcolor, so set the lowcolor to the background
 colour for crisp text.
 
 ```basic
@@ -398,5 +413,8 @@ x2, y2` scales the bitmap, with the same -1 rules as `draw image`.
 draw bitmap 10, 10, "Picture", "Alpha", "Main"
 ```
 Bitmaps themselves are made and filled in 
-[chapter 15](15-Media_handling.md#bitmaps).
+[chapter 15](15-Media_handling.html#bitmaps).
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
 

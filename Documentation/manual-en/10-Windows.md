@@ -1,5 +1,15 @@
 # 10\. Windows
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
 A RenkuBASIC program with a graphical interface opens one or more windows, puts
 widgets and drawings in them, and then reads messages in a loop.
 
@@ -260,6 +270,10 @@ all shortcuts, and Alt-W and Alt-Q close the window and quit the program. Do not
 give these combinations another meaning: `shortcut` is for keys the system does
 not already use. For the standard operations, use menu items with the
 conventional shortcuts (see
-[chapter 14](14-Menus.md#shortcuts-and-localization)), because the user can see
+[chapter 14](14-Menus.html#shortcuts-and-localization)), because the user can see
 them.
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

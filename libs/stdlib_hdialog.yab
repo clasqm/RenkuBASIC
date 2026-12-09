@@ -24,7 +24,7 @@ DOCU **Table of Contents**
 DOCU 
 DOCU {{TOC}}
 DOCU 
-DOCU [Return to Index](index.html)
+DOCU [Return to Index](../index.html)
 DOCU 
 DOCU ---------------------------------------------------------------
 DOCU 
@@ -34,10 +34,10 @@ REM ============================
 DOCU 
 DOCU Puts up a checkbox with options
 DOCU 
-DOCU **Usage**:	a$ = `HD_CheckBox$(tab, Message$, Options$, Title$)`
+DOCU **Usage**:	a$ = `HD_CheckBox$(tab, Msg$, Options$, Title$)`
 DOCU 
 DOCU - *tab:*         1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
-DOCU - *Message$:*     The message you want the dialog to display
+DOCU - *Msg$:*     The message you want the dialog to display
 DOCU - *Options$:*     A string of options that will be given from which you must select ONE.
 DOCU                   These should be single words (no spaces), but you can use an
 DOCU                   underscore or non-breaking space (Unicode U+00A0). Note that the
@@ -56,12 +56,12 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/hdialog_checkbox.png)
 DOCU 
-DOCU Note how we can split message$ into 2 lines by inserting a LF (\\n).
+DOCU Note how we can split Msg$ into 2 lines by inserting a LF (\\n).
 DOCU 
-EXPORT SUB HD_Checkbox$ (tab, Message$, Options$, Title$)
+EXPORT SUB HD_Checkbox$ (tab, Msg$, Options$, Title$)
 	local Executable$
 	Executable$ = "hdialog"
-	Executable$ = Executable$ + " --checkbox " + chr$(34) + Message$ + chr$(34) + " " + Options$
+	Executable$ = Executable$ + " --checkbox " + chr$(34) + Msg$ + chr$(34) + " " + Options$
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
 	return bsnj_core.StripLF$(system$(Executable$))
@@ -74,10 +74,10 @@ REM ============================
 DOCU 
 DOCU Puts up a RenkuOS colour selector.
 DOCU  
-DOCU **Usage**: `a$ = HD_Color$ (tab, Message$, Title$)`
+DOCU **Usage**: `a$ = HD_Color$ (tab, Msg$, Title$)`
 DOCU 
 DOCU - *tab:* 1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
-DOCU - *Message$:* The message you want the dialog to display
+DOCU - *Msg$:* The message you want the dialog to display
 DOCU - *Title$:* What is printed in the tab, if there is one. Can be empty. Will be ignored
 DOCU in a tabless dialog. 
 DOCU 
@@ -91,10 +91,10 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/hdialog_color.png)
 DOCU 
-EXPORT SUB HD_Color$ (tab, Message$, Title$)
+EXPORT SUB HD_Color$ (tab, Msg$, Title$)
 	local executable$
 	Executable$ = "hdialog"
-	Executable$ = Executable$ + " --color " + chr$(34) + Message$ + chr$(34)
+	Executable$ = Executable$ + " --color " + chr$(34) + Msg$ + chr$(34)
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
 	return bsnj_core.StripLF$(system$(Executable$))
@@ -107,9 +107,9 @@ REM ============================
 DOCU 
 DOCU Display a message (much like RenkuOS's one-button `alert`
 DOCU 
-DOCU **Usage**: HD_Info(tab, Message$, Title$)
+DOCU **Usage**: HD_Info(tab, Msg$, Title$)
 DOCU - 			*tab:* 		1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
-DOCU - 			*Message$:* 	The message you want the dialog to display
+DOCU - 			*Msg$:* 	The message you want the dialog to display
 DOCU - 			*Title$:* 		What is printed in the tab, if there is one. Can be empty. Will be ignored
 DOCU 							in a tabless dialog.
 DOCU 
@@ -123,10 +123,10 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/hdialog_info.png)
 DOCU 
-EXPORT SUB HD_Info (tab, Message$, Title$)
+EXPORT SUB HD_Info (tab, Msg$, Title$)
 	local Executable$
 	Executable$ = "hdialog"
-	Executable$ = Executable$ + " --info " + chr$(34) + Message$ + chr$(34)
+	Executable$ = Executable$ + " --info " + chr$(34) + Msg$ + chr$(34)
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
 	system(Executable$)
@@ -139,10 +139,10 @@ REM ============================
 DOCU 
 DOCU Display a one line text input widget.
 DOCU 
-DOCU **Usage**:	a$ = HD_Input(tab, Message$, Title$)
+DOCU **Usage**:	a$ = HD_Input(tab, Msg$, Title$)
 DOCU 
 DOCU - 			*tab:* 			1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
-DOCU - 			*Message$:* 	The message you want the dialog to display
+DOCU - 			*Msg$:* 	The message you want the dialog to display
 DOCU - 			*Title$:* 		What is printed in the tab, if there is one. Can be empty. Will be ignored
 DOCU 							in a tabless dialog.
 DOCU 
@@ -156,10 +156,10 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/hdialog_input.png)
 DOCU 
-EXPORT SUB HD_Input$ (tab, Message$, Title$)
+EXPORT SUB HD_Input$ (tab, Msg$, Title$)
 	local executable$
 	Executable$ = "hdialog"
-	Executable$ = Executable$ + " --input " + chr$(34) + Message$ + chr$(34)
+	Executable$ = Executable$ + " --input " + chr$(34) + Msg$ + chr$(34)
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
 	return bsnj_core.StripLF$(system$(Executable$))
@@ -172,10 +172,10 @@ REM ============================
 DOCU 
 DOCU Puts up a radiobox with options. Much like HD_Checkbox, but allows only ONE option to be selected.
 DOCU 
-DOCU **Usage**:	a$ = `HD_RadioBox$(tab, Message$, Options$, Title$)`
+DOCU **Usage**:	a$ = `HD_RadioBox$(tab, Msg$, Options$, Title$)`
 DOCU 
 DOCU - *tab:*         1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
-DOCU - *Message$:*     The message you want the dialog to display
+DOCU - *Msg$:*     The message you want the dialog to display
 DOCU - *Options$:*     A string of options that will be given from which you must select ONE.
 DOCU                   These should be single words  (no spaces), but you can use an
 DOCU                   underscore or non-breaking space (Unicode U+00A0). Note that the
@@ -194,10 +194,10 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/hdialog_radiobox.png)
 DOCU 
-EXPORT SUB HD_Radiobox$ (tab, Message$, Options$, Title$)
+EXPORT SUB HD_Radiobox$ (tab, Msg$, Options$, Title$)
 	local Executable$
 	Executable$ = "hdialog"
-	Executable$ = Executable$ + " --radio " + chr$(34) + Message$ + chr$(34) + " " + Options$
+	Executable$ = Executable$ + " --radio " + chr$(34) + Msg$ + chr$(34) + " " + Options$
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
 	return bsnj_core.StripLF$(system$(Executable$))
@@ -211,9 +211,9 @@ REM Undocumented feature - I wish someone would fix the --help already!
 DOCU 
 DOCU Display a query box with the options being yes or no.
 DOCU 
-DOCU **Usage**: 				a = HD_YesNo(tab, Message$, Title$)
+DOCU **Usage**: 				a = HD_YesNo(tab, Msg$, Title$)
 DOCU - 			*tab:* 			1 to display a tab, 0 for no tab (modal look, but not modal behaviour)
-DOCU - 			*Message$:* 	The message you want the dialog to display
+DOCU - 			*Msg$:* 	The message you want the dialog to display
 DOCU - 			*Title$:* 		What is printed in the tab, if there is one. Can be an empty string. Will be ignored
 DOCU 							in a tabless dialog.
 DOCU 
@@ -227,10 +227,10 @@ DOCU ```
 DOCU 
 DOCU ![](imgs/hdialog_yesno.png)
 DOCU 
-EXPORT SUB HD_YesNo(tab, Message$, Title$)
+EXPORT SUB HD_YesNo(tab, Msg$, Title$)
 	local Executable$, Result$
 	Executable$ = "hdialog"
-	Executable$ = Executable$ + " --yesno " + chr$(34) + Message$ + chr$(34)
+	Executable$ = Executable$ + " --yesno " + chr$(34) + Msg$ + chr$(34)
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
 	Result$ =  system$(Executable$)
@@ -245,6 +245,6 @@ REM ============================
 DOCU 
 DOCU ---------------------------------------------------------------
 DOCU 
-DOCU [Return to Index](index.html)
+DOCU [Return to Index](../index.html)
 DOCU 
 

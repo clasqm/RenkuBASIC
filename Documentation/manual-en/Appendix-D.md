@@ -1,5 +1,9 @@
 # Appendix D. The rkb_launcher stub
 
+
+[Return to Index](./index.html)
+---------------------------------------------------------------
+
 RenkuBASIC itself is a background application: it has no window of its own and
 no Deskbar entry. A program started from a Terminal therefore looks like an
 anonymous process. The launcher stub, `rkb_launcher`, wraps a program in a small
@@ -66,7 +70,7 @@ Either side takes the other down. When the program ends, the launcher quits;
 when the launcher is quit, the interpreter is asked to quit and is killed if it
 has not done so after 1.5 seconds. A program that holds unsaved data should
 therefore handle `_QuitRequested` itself (see 
-[chapter 10](10-Windows.md#messages)) rather than rely on being closed.
+[chapter 10](10-Windows.html#messages)) rather than rely on being closed.
 
 ## Finding the interpreter
 
@@ -82,4 +86,7 @@ All stubs are built from the same source and use the same application signature,
 launchers apart; they are distinguished by their executable names. Giving each
 launcher its own signature would mean editing `kApplicationSignature` in
 `rkb_launcher.cpp` and rebuilding, which this version does not do.
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
 

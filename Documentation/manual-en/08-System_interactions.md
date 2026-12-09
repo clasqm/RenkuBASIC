@@ -1,5 +1,16 @@
 # 8\. System interactions
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 ## Running other programs
 
 ### system()
@@ -14,12 +25,14 @@ if (system("mkdir " + dir$) <> 0) error "could not create the directory"
 
 `system$()` runs a command and returns its entire output as one string,
 including the final newline. `chomp$()` removes that newline (see 
-[chapter 3](03-Strings.md#chomp)).
+[chapter 3](03-Strings.html#chomp)).
 
 ```basic
 print "Today is ", chomp$(system$("date"))
 ```
-### launch
+some Posix commands have switches of their own that inhibit the newline.
+
+**launch**
 
 `launch file$` opens a file with the application RenkuOS associates with its
 type. A URL or an e-mail address works too.
@@ -54,7 +67,7 @@ print "The time is ", left$(time$, 8)
 `sleep n`, `pause n` and `wait n` are three names for the same command: wait `n`
 seconds, where `n` may be fractional. A sleep cannot be interrupted, but `
 inkey$(n)` waits for a key for at most `n` seconds (see 
-[chapter 7](07-Console_printing.md#inkey)).
+[chapter 7](07-Console_printing.html#inkey)).
 
 ```basic
 print "Please wait ..."
@@ -162,7 +175,7 @@ poke "infolevel", "warning"
 `peek(n)` returns the next byte of file `n` and moves the position on; `eof(n)`
 tells you when there is nothing left. `poke #n, value` writes one byte. This is
 how to copy a file byte by byte, and how to handle binary files opened with a `b`
-mode (see [chapter 6](06-File_handling.md)).
+mode (see [chapter 6](06-File_handling.html)).
 
 ```basic
 open "a.txt" for reading as 1
@@ -207,7 +220,7 @@ print clipboard paste$
 ## Files and directories
 
 These functions work on files by name instead of through numbered streams, and
-they complement the commands in [chapter 6](06-File_handling.md). All of them
+they complement the commands in [chapter 6](06-File_handling.html). All of them
 return strings.
 
 
@@ -398,4 +411,7 @@ next i
 
 docu  A line of documentation.
 ```
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
 

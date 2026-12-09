@@ -1,5 +1,16 @@
 # 7\. Console printing and input
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 Everything in this chapter happens in the Terminal window in which the program
 was started. The screen commands at the end of the chapter need a build with
 ncurses support, which the RenkuBASIC package has.
@@ -29,12 +40,12 @@ print 3
 ```
 `print` with no arguments writes an empty line. The same statement writes to a
 file when a `\#` file number follows it, as shown in 
-[chapter 6](06-File_handling.md), which covers `print #`.
+[chapter 6](06-File_handling.html), which covers `print #`.
 
 ## print using
 
 `print value using format$` prints a number in a format described in 
-[chapter 3](03-Strings.md#str). `using` is exactly equivalent to formatting the
+[chapter 3](03-Strings.html#str). `using` is exactly equivalent to formatting the
 number with `str$()`:
 
 ```basic
@@ -66,7 +77,7 @@ input "Two numbers: ", a, b
 print a + b
 ```
 Reading from a file works the same way with a file number after `\#`; see 
-[chapter 6](06-File_handling.md), which covers `input #`.
+[chapter 6](06-File_handling.html), which covers `input #`.
 
 ## line input
 
@@ -90,7 +101,7 @@ print "The screen is now ours."
 ```
 After a program that has cleared the screen, the interpreter prints 
 `\---Program done, press RETURN---` and waits, so the output can be read (see `
-end` in [chapter 4](04-Loops_and-conditions.md#ending-the-program)).
+end` in [chapter 4](04-Loops_and-conditions.html#ending-the-program)).
 
 ## print at
 
@@ -138,7 +149,7 @@ inkey$` needs `clear screen`.
 Ordinary keys return themselves; function keys return `f1` to `f24`, and the
 special keys return `enter`, `backspace`, `del`, `esc`, `tab`, `up`, `down`, `
 left`, `right`, `home`, `end`, `ins`, `scrnup` and `scrndown`. Mouse input in a
-graphical window is described in [chapter 10](10-Windows.md#mouse).
+graphical window is described in [chapter 10](10-Windows.html#mouse).
 
 ```basic
 clear screen
@@ -162,5 +173,9 @@ putscreen s$, 10, 5
 
 `peek("screenwidth")` and `peek("screenheight")` return the size of the terminal
 in characters. Their counterpart `peek$()` and the other `peek` targets are
-described in [chapter 8](08-System_interactions.md#peek).
+described in [chapter 8](08-System_interactions.html#peek).
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

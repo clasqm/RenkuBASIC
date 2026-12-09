@@ -1,12 +1,27 @@
 # 3\. Strings
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 A string is a piece of text. String variables end in `$`, string literals are
 enclosed in double quotes, and string functions end in `$` when they return a
 string.
 
-When we say text, we mean 7-bit ASCII - the letters and numbers you can see on
-a US keyboard . For now, RenkuBASIC does not play well with Unicode characters.
-This is something we intend to fix in future versions.
+A string is a sequence of bytes, with no length limit below the available
+memory. There is no separate character type: a keyword like `len()` counts
+bytes, and the functions here work on bytes, so a UTF-8 text is measured in
+bytes rather than in characters. When we say text, we mean 7-bit ASCII - the
+letters and numbers you can see on a US-English keyboard . For now, RenkuBASIC
+does not play well with Unicode characters. This is something we intend to fix
+in future versions.
 
 ## Joining strings
 
@@ -239,8 +254,8 @@ Prints `1 0 0`.
 
 ### str_replace$()
 
-`str_replace$(text$, find$, replace$)` returns `text$` with every occurrence of ```
-find``$``` replaced by `replace$```.
+`str_replace$(text$, find$, replace$)` returns `text$` with every occurrence of ```````
+find``````$``````` replaced by `replace$```````.
 
 ```basic
 print str_replace$("one fish, two fish", "fish", "cat")
@@ -261,7 +276,7 @@ s$ = "12345678"
 mid$(s$, 3, 4) = "abcd"
 print s$
 ```
-Prints `12abcd78`. 
+Prints `12abcd78`.
 
 Another way to do that would be
 

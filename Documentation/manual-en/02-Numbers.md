@@ -1,5 +1,16 @@
 # 2\. Numbers
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 RenkuBASIC has one kind of number variable: a double-precision floating-point
 value (What that means you can look up in a C manual. Let's just say that it is
 more than enough for our purposes). Integer arithmetic, fractions, trigonometry
@@ -321,16 +332,20 @@ Prints `255 10`.
 
 `str$(n)` converts a number to a string and `val(s$)` converts the leading
 number in a string to a number. They are described with the other string
-functions in [chapter 3](03-Strings.md).
+functions in [chapter 3](03-Strings.html).
 
 ## Printing numbers
 
 `print` prints a number without trailing zeroes and with as many digits as the
 value needs; very large and very small values switch to exponent notation. To
 control the format, use `print using` (see 
-[chapter 7](07-Console_printing.md#print-using)).
+[chapter 7](07-Console_printing.html#print-using)).
 
 ```basic
 print 1/3, 1e20, 1e-20
 ```
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

@@ -1,5 +1,16 @@
 # 1\. Introduction
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
+
 ## What RenkuBASIC is
 
 RenkuBASIC is a traditional BASIC interpreter with a modern graphical
@@ -15,7 +26,7 @@ run unchanged. yabasic programs will run as long as they don't invoke the
 tradition: the graphical commands speak the RenkuOS API, the interpreter
 registers itself as a RenkuOS application, and a small launcher stub gives each
 program its own Deskbar and "Recent applications" entry (see 
-[Appendix D](Appendix-D.md)).
+[Appendix D](Appendix-D.html)).
 
 RenkuBASIC consists of the `renkubasic` executable and the `librenkubasic.so`
 library. That's all you really need. There is one interpreter for console and
@@ -42,7 +53,7 @@ renkubasic Hello.yab
 ```
 A program can also be started from Tracker by making `renkubasic` the program
 that opens `.yab` files, or by building a launcher stub for it (see 
-[Appendix D](Appendix-D.md)).
+[Appendix D](Appendix-D.html)).
 
 The interpreter reads the file, compiles it, and runs it. Errors are reported
 with the line number and the offending text; nothing runs until the whole
@@ -66,11 +77,11 @@ print "This is " + name$
 ```
 ![Our first program!](../manual-images/1.0.png)
 
-`print` writes to the Terminal window (see [chapter 7](07-Console_printing.md)
+`print` writes to the Terminal window (see [chapter 7](07-Console_printing.html)
 ). The second line assigns a string to the variable `name$`; the `$` marks a
 string variable, and a variable without it holds a number.
 
-Every RenkuBASIC program is a RenkuOS application, so it has a MIME signature:
+Every RenkuBASIC program is a RenkuOS application, so it has a MIME signature: 
 `application/x-vnd.renkubasic-app`, unless the program names its own in a
 comment near the top of the file.
 
@@ -80,9 +91,8 @@ print "Hello, world!"
 name$ = "RenkuBASIC"
 print "This is " + name$
 ```
-
 Other programs use the signature to send this one a message (see `message send`
-in [chapter 10](10-Windows.md#message-send)). Two applications cannot share a
+in [chapter 10](10-Windows.html#message-send)). Two applications cannot share a
 signature, so a program that has to run beside another one needs a signature of
 its own. The interpreter carries no signature resource, so it never warns about
 a mismatch.
@@ -105,7 +115,7 @@ editor for anything you want to keep.
 
 |Option            |Meaning                                                                           |
 |---|---|
-|`\-help`         |short help; `\-help-usage` and `\-help-license` print the usage and the licence|
+|`\-help`         |short help; `\-help-usage` and `\-help-license` print the usage and the licence |
 |`\-version`      |print the version and exit                                                        |
 |`\-execute COMMANDS`|run the commands given as one string, e.g. `renkubasic -execute "print 2+2"`      |
 |`\-check`        |compile only and report possible compatibility problems                           |
@@ -116,8 +126,8 @@ editor for anything you want to keep.
 |`\--`            |everything after this belongs to the program, not to the interpreter              |
 
 Options may be shortened. A short form selects the first option in the
-interpreter's own list that it fits, so `\-e` means `\-enter`, not `\-execute`;
-write `\-ex` or `\-execute` for the latter.
+interpreter's own list that it fits, so `\-e` means `\-enter`, not `\-execute`
+; write `\-ex` or `\-execute` for the latter.
 
 ## Program structure
 
@@ -163,13 +173,13 @@ Four forms of comment exist:
 - `rem` (followed by a space) comments out the rest of the line, wherever it
   appears;
 - `//` does the same;
-- `#` does too, but only as the very first character of a line - anywhere else a
-  `#` is a file number;
-- `'` works like `#` and is also only a comment at the very first character of a
-  line.
+- `\#` does too, but only as the very first character of a line - anywhere else
+  a `\#` is a file number;
+- `'` works like `\#` and is also only a comment at the very first character of
+  a line.
 
 `doc` (also `docu` or `documentation`) marks a line as embedded documentation
-instead of a comment (see `doc` in [chapter 8](08-System_interactions.md)).
+instead of a comment (see `doc` in [chapter 8](08-System_interactions.html)).
 
 ```basic
 rem This whole line is a comment
@@ -193,6 +203,10 @@ print myvariable, MyVariable , MYVARIABLE
 ```
 ![case sensitivity](../manual-images/1.4.png)
 
+Keywords like `print`, on the other hand, are case-insensitive. You can use `
+PRINT` or `Print` if you prefer. We may address this anomaly in later versions
+of RenkuBASIC
+
 Two kinds of variables exist in RenkuBASIC:
 
 - numeric variables, for example `count` or `total.price`, which hold a
@@ -202,6 +216,9 @@ Two kinds of variables exist in RenkuBASIC:
   way any double does.
 - string variables, whose name ends in `$`, for example `name$` or `line$`,
   which hold text and start empty.
+- for most of this manual we will be using 1-character variable names like a
+  and a$. But you can use much longer names, as you can see below. But beware,
+  if they get too long you start to make spelling errors when writing them!
 
 ```basic
 count = 3
@@ -211,8 +228,8 @@ print name$, " ", count
 ```
 There is no declaration for ordinary variables: assigning to one creates it.
 Arrays are the exception and must be dimensioned with `dim` (see 
-[chapter 5](05-Arrays.md)). Strings and numbers are never mixed implicitly: use`
-str$()` and `val()` to convert between them (see [chapter 3](03-Strings.md)).
+[chapter 5](05-Arrays.html)). Strings and numbers are never mixed implicitly: use`
+str$()` and `val()` to convert between them (see [chapter 3](03-Strings.html)).
 
 Having said that, explicitly declaring variables when you start using them is
 good programming practice.
@@ -230,7 +247,7 @@ if (ok) print "in range"
 ```
 `and` and `or` stop evaluating as soon as the result is known, so `if (a <> 0
 and 10/a > 2)` is safe even when `a` is zero. `not` inverts a condition. See 
-[chapter 4](04-Loops_and-conditions.md) for the full set of control structures.
+[chapter 4](04-Loops_and-conditions.html) for the full set of control structures.
 
 ## Numeric and string literals
 
@@ -244,12 +261,12 @@ print "a quote: \" and a backslash: \\"
 print 0xFF, 0b1010
 ```
 The full list of escape sequences is in 
-[chapter 16](16-Miscellaneous.md#escape-sequences).
+[chapter 16](16-Miscellaneous.html#escape-sequences).
 
 ## Errors
 
 A run-time error prints a message and stops the program. You can raise one
-yourself with `error` (see [chapter 8](08-System_interactions.md)); `exit` ends
+yourself with `error` (see [chapter 8](08-System_interactions.html)); `exit` ends
 the program normally, optionally with an exit code:
 
 ```basic
@@ -261,17 +278,17 @@ print "never reached"
 
 `exit n` exits with n. Use `exit 0` for a normal ending.
 
- An uncaught error — a syntax error, a missing file, a runtime error such as
-dividing by
-
-zero — prints the message and exits nonzero; the interpreter's own errors name
-
-the statement or the missing thing rather than a generic failure.
+An uncaught error — a syntax error, a missing file, a runtime error such as
+dividing by zero — prints the message and exits nonzero; the interpreter's own
+errors name the statement or the missing thing rather than a generic failure.
 
 **Where to go next**
 
-Chapter [2](02-Numbers.md) covers numbers and arithmetic, chapter 
-[3](03-Strings.md) strings, chapter [4](04-Loops_and-conditions.md) the control
+Chapter [2](02-Numbers.html) covers numbers and arithmetic, chapter 
+[3](03-Strings.html) strings, chapter [4](04-Loops_and-conditions.html) the control
 structures and subroutines. The graphical chapters start at 
-[chapter 9](09-Alerts_and_filepanels.md).
+[chapter 9](09-Alerts_and_filepanels.html).
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 

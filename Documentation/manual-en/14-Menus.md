@@ -1,5 +1,15 @@
 # 14\. Menus
 
+---------------------------------------------------------------
+
+**Table of Contents**
+
+{{TOC}}
+
+[Return to Index](./index.html)
+
+---------------------------------------------------------------
+
 A window can carry a menu bar. Menus are built item by item: the first `menu`
 call creates the bar, further calls add items to the same or a new menu, and
 each item sends a message when it is chosen.
@@ -101,11 +111,11 @@ subsubmenu set "File", "Alerts", "Types", "Info...", "mark", "Main"
 ## Shortcuts and localization
 
 Shortcuts shown in menus are the discoverable kind: the user sees them and does
-not have to remember them. `shortcut` (see [chapter 10](10-Windows.md#shortcut)
+not have to remember them. `shortcut` (see [chapter 10](10-Windows.html#shortcut)
 ) is for key combinations without a menu item.
 
 When `localize` is active (see 
-[chapter 8](08-System_interactions.md#localization)), menu messages arrive
+[chapter 8](08-System_interactions.html#localization)), menu messages arrive
 translated. Compare them with `translate$()` so the program works in every
 language:
 
@@ -137,4 +147,8 @@ Give the user a hint that a popup menu exists, for example a small arrow on the
 button that opens it or, as in this example, an actual button..
 
 ![popup](../manual-images/14.3.png)
+
+---------------------------------------------------------------
+[Return to Index](./index.html)
+
 
