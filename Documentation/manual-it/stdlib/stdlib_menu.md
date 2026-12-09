@@ -14,7 +14,7 @@ Per usare questa libreria mettete questo comando presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 
@@ -155,5 +155,5 @@ inkey$: exit
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

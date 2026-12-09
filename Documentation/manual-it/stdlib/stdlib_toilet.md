@@ -57,7 +57,7 @@ Per usare questa libreria mettete questo comando presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 
@@ -277,5 +277,5 @@ LLLLL EEEEE   T     T   EEEEE R   R
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

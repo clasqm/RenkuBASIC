@@ -6,7 +6,7 @@
 
 {{TOC}}
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 
 ---------------------------------------------------------------
 
@@ -465,5 +465,5 @@ tooltip color "bgcolor", 0, 0, 0
 tooltip color "textcolor", 255, 255, 255
 ```
 ---------------------------------------------------------------
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 

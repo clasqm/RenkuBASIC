@@ -6,7 +6,7 @@
 
 {{TOC}}
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 
 ---------------------------------------------------------------
 
@@ -279,5 +279,5 @@ di menu con le scorciatoie convenzionali (vedi il
 vedere.
 
 ---------------------------------------------------------------
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 

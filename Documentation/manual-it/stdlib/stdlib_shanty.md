@@ -19,7 +19,7 @@ Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 
@@ -308,5 +308,5 @@ Crea una finestra di dialogo con l'icona "Warning" e un solo pulsante
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

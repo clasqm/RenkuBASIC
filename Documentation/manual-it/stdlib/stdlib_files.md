@@ -15,7 +15,7 @@ Per usare questa libreria mettete questo comando presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 
@@ -157,5 +157,5 @@ Restituisce un numero con il numero di parole di un file
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

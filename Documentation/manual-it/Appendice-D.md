@@ -1,7 +1,7 @@
 # Appendice D. Lo stub rkb_launcher
 
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 ---------------------------------------------------------------
 
 RenkuBASIC stesso è un'applicazione di sfondo: non ha una finestra propria e
@@ -88,5 +88,5 @@ launcher una firma propria vorrebbe dire modificare `kApplicationSignature` in
 `rkb_launcher.cpp` e ricompilare, cosa che questa versione non fa.
 
 ---------------------------------------------------------------
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 

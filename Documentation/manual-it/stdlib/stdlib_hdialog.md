@@ -21,7 +21,7 @@ Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 
@@ -164,5 +164,5 @@ print HD_YesNo(1, "Do you really, really like  RenkuBASIC?","RenkuBASIC customer
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

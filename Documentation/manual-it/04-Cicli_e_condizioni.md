@@ -6,7 +6,7 @@
 
 {{TOC}}
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 
 ---------------------------------------------------------------
 
@@ -314,5 +314,5 @@ on interrupt break
 ```
 
 ---------------------------------------------------------------
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 

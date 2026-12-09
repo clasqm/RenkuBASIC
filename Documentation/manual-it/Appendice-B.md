@@ -1,6 +1,6 @@
 # Appendice B. Comandi esclusivi di RenkuBASIC
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 ---------------------------------------------------------------
 
 Questa appendice elenca i comandi e le funzioni che esistono in RenkuBASIC ma non

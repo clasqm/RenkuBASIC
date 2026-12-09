@@ -6,7 +6,7 @@
 
 {{TOC}}
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 
 ---------------------------------------------------------------
 
@@ -78,5 +78,5 @@ while (not quitting)
 wend
 ```
 ---------------------------------------------------------------
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 

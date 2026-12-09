@@ -6,7 +6,7 @@
 
 {{TOC}}
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 
 ---------------------------------------------------------------
 
@@ -346,5 +346,5 @@ print 1/3, 1e20, 1e-20
 ```
 
 ---------------------------------------------------------------
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 

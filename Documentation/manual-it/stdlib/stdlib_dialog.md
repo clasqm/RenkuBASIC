@@ -37,7 +37,7 @@ Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 ## DialogClear()
@@ -201,5 +201,5 @@ print DialogYesNo("Will you help me escape from captivity in the dialog factory?
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

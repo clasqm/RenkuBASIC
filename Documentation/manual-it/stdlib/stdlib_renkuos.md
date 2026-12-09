@@ -19,7 +19,7 @@ Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 
 ---------------------------------------------------------------
 DOCU ## Attributi
@@ -272,5 +272,5 @@ Apre l'editor di testo StyledEdit con un file caricato.
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](../indice.html)
+[Ritorno all'indice](../index.html)
 

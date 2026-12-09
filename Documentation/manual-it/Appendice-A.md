@@ -1,6 +1,6 @@
 # Appendice A. Comandi e funzioni
 
-[Ritorno all'indice](./indice.html)
+[Ritorno all'indice](./index.html)
 ---------------------------------------------------------------
 
 Ogni comando, funzione e parola chiave, in ordine alfabetico, con un link al
