@@ -29,7 +29,7 @@ To use this library put the following command early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -190,5 +190,5 @@ ___/_|_|_|\__,_|_|_|___/_| _|\__,_|\__,_|\___/ \_/\_/
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

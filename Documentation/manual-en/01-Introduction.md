@@ -1,16 +1,13 @@
 # 1\. Introduction
 
----------------------------------------------------------------
-
+- - -
 **Table of Contents**
 
 {{TOC}}
 
 [Return to Index](./index.html)
 
----------------------------------------------------------------
-
-
+- - -
 ## What RenkuBASIC is
 
 RenkuBASIC is a traditional BASIC interpreter with a modern graphical
@@ -189,7 +186,7 @@ rem This whole line is a comment
 print "comments do not run" // trailing comment
 print "they are for your eyes only" rem trailing comment
 ```
-## ![comments](../manual-images/1.5.png)
+![comments](../manual-images/1.5.png)
 
 **Variables**
 
@@ -228,8 +225,9 @@ print name$, " ", count
 ```
 There is no declaration for ordinary variables: assigning to one creates it.
 Arrays are the exception and must be dimensioned with `dim` (see 
-[chapter 5](05-Arrays.html)). Strings and numbers are never mixed implicitly: use`
-str$()` and `val()` to convert between them (see [chapter 3](03-Strings.html)).
+[chapter 5](05-Arrays.html)). Strings and numbers are never mixed implicitly:
+use` str$()` and `val()` to convert between them (see 
+[chapter 3](03-Strings.html)).
 
 Having said that, explicitly declaring variables when you start using them is
 good programming practice.
@@ -247,7 +245,8 @@ if (ok) print "in range"
 ```
 `and` and `or` stop evaluating as soon as the result is known, so `if (a <> 0
 and 10/a > 2)` is safe even when `a` is zero. `not` inverts a condition. See 
-[chapter 4](04-Loops_and-conditions.html) for the full set of control structures.
+[chapter 4](04-Loops_and-conditions.html) for the full set of control
+structures.
 
 ## Numeric and string literals
 
@@ -266,8 +265,8 @@ The full list of escape sequences is in
 ## Errors
 
 A run-time error prints a message and stops the program. You can raise one
-yourself with `error` (see [chapter 8](08-System_interactions.html)); `exit` ends
-the program normally, optionally with an exit code:
+yourself with `error` (see [chapter 8](08-System_interactions.html)); `exit`
+ends the program normally, optionally with an exit code:
 
 ```basic
 print "before"
@@ -284,11 +283,7 @@ errors name the statement or the missing thing rather than a generic failure.
 
 **Where to go next**
 
-Chapter [2](02-Numbers.html) covers numbers and arithmetic, chapter 
-[3](03-Strings.html) strings, chapter [4](04-Loops_and-conditions.html) the control
-structures and subroutines. The graphical chapters start at 
-[chapter 9](09-Alerts_and_filepanels.html).
----------------------------------------------------------------
-[Return to Index](./index.html)
+## Chapter [2](02-Numbers.html) covers numbers and arithmetic, chapter [3](03-Strings.html) strings, chapter [4](04-Loops_and-conditions.html) the control structures and subroutines. The graphical chapters start at [chapter 9](09-Alerts_and_filepanels.html).
 
+[Return to Index](./index.html)
 

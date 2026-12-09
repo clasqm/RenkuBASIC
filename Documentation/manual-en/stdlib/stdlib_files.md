@@ -15,7 +15,7 @@ To use this library put the following command early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 
@@ -158,5 +158,5 @@ Returns a number containing the number of words in a file
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

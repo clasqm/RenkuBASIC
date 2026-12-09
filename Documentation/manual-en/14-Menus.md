@@ -72,7 +72,7 @@ submenu "File", "Alerts", "Info...", "", "Main"
 submenu "File", "Alerts", "Warning...", "", "Main"
 if (message$ = "Main:File:Alerts:Info...|") print "info chosen"
 ```
-## ![submenu](../manual-images/14.1.png)
+submenu](../manual-images/14.1.png)
 
 **submenu set**
 
@@ -94,7 +94,7 @@ window open 100, 100 to 400, 300, "Main", "Main"
 subsubmenu "File", "Alerts", "Types", "Info...", "", "Main"
 if (message$ = "Main:File:Alerts:Types:Info...|") print "info chosen"
 ```
-## ![subsubmenu](../manual-images/14.2.png)
+subsubmenu](../manual-images/14.2.png)
 
 Subsubmenu is a relatively recent member of the family. You may want to use it
 sparingly.

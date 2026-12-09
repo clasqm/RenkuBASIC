@@ -37,7 +37,7 @@ To use this library put the following commands early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 ## DialogClear()
@@ -201,5 +201,5 @@ print DialogYesNo("Will you help me escape from captivity in the dialog factory?
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 

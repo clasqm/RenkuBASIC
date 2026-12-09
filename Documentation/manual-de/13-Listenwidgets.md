@@ -32,7 +32,7 @@ listbox add "List", "Apple"
 listbox add "List", "Banana"
 if (instr(message$, "_Select")) print listbox get$ "List", listbox get "List"
 ```
-### ![listbox](../manual-images/13.0.png)
+![listbox](../manual-images/13.0.png)
 
 **listbox add**
 
@@ -86,7 +86,7 @@ dropbox add "Category", "Audio"
 dropbox add "Category", "Video"
 if (instr(message$, "Category")) print dropbox get$ "Category", dropbox get "Category"
 ```
-### ![dropbox](../manual-images/13.1.png)
+![dropbox](../manual-images/13.1.png)
 
 **dropbox add, remove, clear und count**
 
@@ -145,7 +145,7 @@ columnbox column "Table", "Age", 2, 100, 40, 80, "align-right"
 columnbox add "Table", 1, 1, 16, "Ada"
 columnbox add "Table", 2, 1, 16, "36"
 ```
-### ![columnbox](../manual-images/13.2.png)
+![columnbox](../manual-images/13.2.png)
 
 **columnbox column**
 
@@ -232,7 +232,7 @@ treebox 10, 10 to 290, 290, "Tree", 1, "Main"
 treebox add "Tree", "Fruit"
 treebox add "Tree", "Fruit", "Apple", true
 ```
-### ![treebox](../manual-images/13.3.png)
+![treebox](../manual-images/13.3.png)
 
 **treebox add**
 

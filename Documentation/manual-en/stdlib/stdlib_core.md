@@ -20,7 +20,7 @@ To use this library put the following command early in your code:
 
 {{TOC}}
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
 ---------------------------------------------------------------
 ## BrightnessDown()
@@ -376,5 +376,5 @@ A bit repetitive, but you can use SPLIT or TOKEN to get at the bits you actually
 
 ---------------------------------------------------------------
 
-[Return to Index](index.html)
+[Return to Index](../index.html)
 
