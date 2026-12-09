@@ -37,5 +37,5 @@ upper$(z$) in RenkuBASIC
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](index.html)
+[Ritorno all'indice](../indice.html)
 

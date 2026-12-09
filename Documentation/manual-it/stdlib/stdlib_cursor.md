@@ -19,7 +19,7 @@ Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](index.html)
+[Ritorno all'indice](../indice.html)
 
 ---------------------------------------------------------------
 
@@ -149,5 +149,5 @@ Sposta il cursore in alto di 1 riga
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](index.html)
+[Ritorno all'indice](../indice.html)
 

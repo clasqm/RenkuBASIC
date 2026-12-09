@@ -11,7 +11,7 @@ Per usare questa libreria mettete questo comando presto nel vostro codice:
 
 {{TOC}}
 
-[Ritorno all'indice](index.html)
+[Ritorno all'indice](../indice.html)
 
 ---------------------------------------------------------------
 
@@ -57,5 +57,5 @@ Attiva e disattiva la sottolineatura
 
 ---------------------------------------------------------------
 
-[Ritorno all'indice](index.html)
+[Ritorno all'indice](../indice.html)
 
