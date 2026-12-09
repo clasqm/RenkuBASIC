@@ -6,7 +6,7 @@ and the Haiku/RenkuOS API (see AGENTS.md).
 ## Conversion status
 
 The original version of this planning document is preserved as BUILDING-original.md.
-Phases 0-6 have been implemented; phases 7-8 are still open.
+Phases 0-7 have been implemented; phase 8 is still open.
 
 ### Phase 0 (build system) - implemented
 
@@ -141,7 +141,13 @@ the include graph. The user approved the deletions, and these files are removed:
 
 - The user will download, compile and test.
 
-- Not done: Phase 7 (BUILDREPORT.md), Phase 8 (continuous development).
+### Phase 7 (build report) - implemented
+
+- `BUILDREPORT.md` in the repository root describes the steps of phases 0-6 in
+  about 500 words: the CMake build, the renaming, the removal of BIND, the
+  branding, the resource step, the manual and the source cleanup.
+
+- Not done: Phase 8 (continuous development).
 
 ### Decisions awaiting the user's permission
 
