@@ -1,0 +1,137 @@
+# 16\. Miscellanea
+
+---------------------------------------------------------------
+
+**Indice**
+
+{{TOC}}
+
+[Ritorno all'indice](./indice.html)
+
+---------------------------------------------------------------
+
+## Sequenze di escape
+
+Dentro un valore letterale di stringa, una barra rovesciata introduce un carattere
+speciale. Queste sequenze vengono sostituite quando il programma viene letto,
+quindi `len("\n")` è 1.
+
+
+|Sequenza|Carattere                              |
+|---|---|
+|`\n`   |nuova riga                                |
+|`\t`   |tabulazione                                    |
+|`\v`   |tabulazione verticale                           |
+|`\b`   |backspace                              |
+|`\r`   |ritorno a capo                        |
+|`\f`   |avanzamento di pagina                                   |
+|`\a`   |campanello                                   |
+|`\\`  |barra rovesciata                              |
+|`\'`   |apice singolo                           |
+|`\"`   |virgolette                           |
+|`\xHEX`|il carattere con codice esadecimale HEX|
+
+```basic
+print "two\nlines"
+print "a\ttab"
+print "\x41 is A"
+```
+Poiché `\` è un carattere di escape, una barra rovesciata in un percorso va
+raddoppiata. I percorsi di RenkuOS usano `/`, quindi questo conta soprattutto per
+il testo che non è un percorso.
+
+L'input letto con `input` o `line input` non è toccato dalle sequenze di escape:
+solo le stringhe letterali lo sono.
+
+![escape](../manual-images/16.0.png)
+
+## Separatori e commenti
+
+`:` separa le istruzioni su una riga:
+
+```basic
+a = 1 : b = 2 : print a + b
+```
+Esistono quattro stili di commento: `rem` e `//` in qualsiasi punto di una riga, e
+`\#` e `'` solo come primissimo carattere di una riga. Un `\#` altrove è un numero
+di file o un errore di sintassi, e un `'` altrove rende la riga un errore di
+sintassi.
+
+```basic
+# a whole-line comment
+' and a second one
+rem another one
+print "code" // and a trailing comment
+```
+`doc` (scritto anche `docu` o `documentation`) è un commento che il compilatore
+raccoglie a parte, così la documentazione può stare dentro il programma; vedi il
+[capitolo 8](08-Interazioni_con_il_sistema.html#documentazione-incorporata).
+
+## Generare codice mentre il programma gira
+
+RenkuBASIC può compilare ed eseguire codice che non era nel file, il che è utile
+quando il codice viene dall'utente.
+
+### compile
+
+`compile(code$)` compila un pezzo di codice e lo rende parte del programma in
+esecuzione. I sottoprogrammi compilati restano per tutta la vita del programma;
+non c'è modo di toglierli.
+
+```basic
+compile("sub double(n):return n*2:end sub")
+print double(21)
+```
+### execute e execute$
+
+`execute(name$, args...)` chiama un sottoprogramma numerico il cui nome è in una
+stringa; `execute$()` fa lo stesso per un sottoprogramma di stringa. È l'unico modo
+per chiamare un sottoprogramma il cui nome non era noto quando il programma è stato
+scritto, per esempio uno appena creato con `compile()`.
+
+```basic
+compile("sub addit(a,b):return a+b:end sub")
+print execute("addit", 2, 3)
+print execute$("greet$", "Renku")
+sub greet$(name$)
+    return "Hello, " + name$ + "!"
+end sub
+```
+Quasi sempre dovreste scrivere direttamente il nome del sottoprogramma; usate
+`execute` quando il nome è un dato.
+
+## Parole riservate
+
+Ogni nome di comando e di funzione è una parola chiave e non si può usare come nome
+di variabile. L'elenco completo è nell'[Appendice A](Appendice-A.html); i nomi su
+cui è più facile inciampare sono `to`, `at`, `color`, `count`, `text`, `line`,
+`set`, `get`, `send`, `save`, `new`, `add`, `remove`, `sort`, `select`, `expand`,
+`collapse` e `scale`, che sembrano parole comuni finché il compilatore non li
+rifiuta come variabili.
+
+I nomi di funzione che finiscono in `$` sono distinti da quelli numerici: `get` e
+`get$` sono due funzioni diverse, e una variabile può chiamarsi `getter$` perché
+non è una parola chiave.
+
+Sono riservati anche alcuni identificatori che sembrano variabili: `argument`,
+`debug`, `fatal`, `infolevel`, `library`, `main`, `note`, `os`, `screen`,
+`screenheight`, `screenwidth`, `version`, `warning`, più i nomi dei tasti
+restituiti da `inkey$` e da `keyboard message$()` come `up`, `down`, `left`,
+`right`, `home`, `end`, `ins`, `del`, `esc`, `enter`, `backspace`, `tab`, `scrnup`,
+`scrndown` e da `f1` a `f24`.
+
+## Cose varie
+
+- `to` è sia il limite superiore nei cicli `for` sia il separatore tra due punti
+  nei comandi di disegno: `draw line 10,10 to 100,100, "Main"`.
+- `;` alla fine di `print` sopprime la nuova riga; `,` passa alla tabulazione
+  successiva.
+- `\--` come unico argomento di una voce di menu o di un menu a comparsa è una
+  linea separatrice.
+- Un programma può cominciare con una riga shebang,
+  `\#!/boot/system/bin/renkubasic`, per essere eseguito direttamente da un
+  Terminale; il `\#` deve essere il primo carattere.
+
+---------------------------------------------------------------
+[Ritorno all'indice](./indice.html)
+
