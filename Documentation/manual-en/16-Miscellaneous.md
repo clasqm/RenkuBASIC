@@ -127,7 +127,8 @@ to `f24`.
 - A program may start with a shebang line, `\#!/boot/system/bin/renkubasic`, to
   be run directly from a Terminal; the `\#` must be the first character.
   
-  ---------------------------------------------------------------
+---------------------------------------------------------------
+  
 [Return to Index](./index.html)
 
 

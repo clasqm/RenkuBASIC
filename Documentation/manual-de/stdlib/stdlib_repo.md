@@ -32,6 +32,7 @@ Für diese Bibliothek setzen Sie diese Befehle früh in Ihren Code:
 
 ## Weather$()
 
+
 Holt das Wetter an jedem Ort
 
 Weather verwendet das Dienstprogramm `ansiweather`, das mit dem Befehl

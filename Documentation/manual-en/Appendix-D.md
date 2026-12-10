@@ -2,6 +2,7 @@
 
 
 [Return to Index](./index.html)
+
 ---------------------------------------------------------------
 
 RenkuBASIC itself is a background application: it has no window of its own and
@@ -88,5 +89,6 @@ launcher its own signature would mean editing `kApplicationSignature` in
 `rkb_launcher.cpp` and rebuilding, which this version does not do.
 
 ---------------------------------------------------------------
+
 [Return to Index](./index.html)
 

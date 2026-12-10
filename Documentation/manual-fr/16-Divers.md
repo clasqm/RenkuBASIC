@@ -136,5 +136,6 @@ touches renvoyés par `inkey$` et `keyboard message$()` comme `up`, `down`, `lef
   Terminal ; le `\#` doit être le premier caractère.
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

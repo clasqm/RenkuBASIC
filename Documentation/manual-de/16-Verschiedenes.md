@@ -133,7 +133,8 @@ Einige Bezeichner, die wie Variablen aussehen, sind ebenfalls reserviert:
   `\#!/boot/system/bin/renkubasic`, um direkt aus einem Terminal gestartet zu
   werden; das `\#` muss das erste Zeichen sein.
 
-  ---------------------------------------------------------------
+---------------------------------------------------------------
+  
 [Zurück zum Inhalt](./index.html)
 
 

@@ -280,5 +280,6 @@ des entrées de menu avec les raccourcis conventionnels (voir le
 peut les voir.
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

@@ -277,7 +277,9 @@ treebox expand "Tree", "Fruit"
 ```basic
 treebox clear "Tree"
 ```
+
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 
 

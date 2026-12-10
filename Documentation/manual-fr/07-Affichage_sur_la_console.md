@@ -180,5 +180,6 @@ en caractères. Leur pendant `peek$()` et les autres cibles de `peek` sont décr
 au [chapitre 8](08-Interactions_avec_le_systeme.html#peek).
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

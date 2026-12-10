@@ -150,5 +150,6 @@ freccia sul pulsante che lo apre o, come in questo esempio, un pulsante vero.
 ![popup](../manual-images/14.3.png)
 
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

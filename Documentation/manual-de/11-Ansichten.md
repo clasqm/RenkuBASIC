@@ -423,7 +423,9 @@ draw bitmap 10, 10, "Picture", "Alpha", "Main"
 ```
 Bitmaps selbst werden in [Kapitel 15](15-Medien.html#bitmaps) erzeugt und gefüllt.
 
+
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 
 

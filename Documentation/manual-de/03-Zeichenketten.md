@@ -288,3 +288,7 @@ print left$(s$, 2) + "abcd" + mid$(s$, 7)
 ```
 Verwenden Sie die Form, die Ihnen angenehmer ist.
 
+
+---------------------------------------------------------------
+
+[Zurück zum Inhalt](./index.html)

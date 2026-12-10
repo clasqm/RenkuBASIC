@@ -471,7 +471,9 @@ im Programm.
 tooltip color "bgcolor", 0, 0, 0
 tooltip color "textcolor", 255, 255, 255
 ```
+
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 
 

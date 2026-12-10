@@ -1,6 +1,7 @@
 # Appendix C. Commands removed from RenkuBASIC
 
 [Return to Index](./index.html)
+
 ---------------------------------------------------------------
 
 These yab commands and options no longer exist in RenkuBASIC. A program that
@@ -45,6 +46,8 @@ it: run the `.yab` file directly, or through a launcher stub.
 - The `YabSendString` scripting property and the `Yab*` class names of the
   shared library are kept, so existing RenkuOS scripts that drive a running
   RenkuBASIC program keep working.
+  
 ---------------------------------------------------------------
+
 [Return to Index](./index.html)
 

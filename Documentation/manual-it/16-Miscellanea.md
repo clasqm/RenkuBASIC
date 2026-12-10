@@ -133,5 +133,6 @@ restituiti da `inkey$` e da `keyboard message$()` come `up`, `down`, `left`,
   Terminale; il `\#` deve essere il primo carattere.
 
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

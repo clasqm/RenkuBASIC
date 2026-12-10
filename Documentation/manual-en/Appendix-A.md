@@ -1,6 +1,7 @@
 # Appendix A. Commands and functions
 
 [Return to Index](./index.html)
+
 ---------------------------------------------------------------
 
 Every command, function and keyword, alphabetically, with a link to the chapter

@@ -274,3 +274,7 @@ Il capitolo [2](02-Numeri.html) tratta i numeri e l'aritmetica, il capitolo
 strutture di controllo e i sottoprogrammi. I capitoli grafici cominciano dal
 [capitolo 9](09-Avvisi_e_pannelli_dei_file.html).
 
+
+---------------------------------------------------------------
+
+[Ritorno all'indice](./index.html)

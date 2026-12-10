@@ -168,5 +168,6 @@ nel [capitolo 9](09-Avvisi_e_pannelli_dei_file.html#filepanel) chiede un nome di
 file all'utente.
 
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

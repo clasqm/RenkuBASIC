@@ -2,6 +2,7 @@
 
 
 [Zurück zum Inhalt](./index.html)
+
 ---------------------------------------------------------------
 
 RenkuBASIC selbst ist eine Hintergrundanwendung: Es hat kein eigenes Fenster und
@@ -94,5 +95,6 @@ geben, würde bedeuten, `kApplicationSignature` in `rkb_launcher.cpp` zu ändern
 und neu zu bauen, was diese Version nicht tut.
 
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 

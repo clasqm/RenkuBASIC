@@ -287,3 +287,8 @@ chapitre [3](03-Chaines.html) les chaînes, le chapitre
 sous-programmes. Les chapitres graphiques commencent au
 [chapitre 9](09-Alertes_et_panneaux_de_fichiers.html).
 
+
+---------------------------------------------------------------
+
+[Retour à l'index](./index.html)
+

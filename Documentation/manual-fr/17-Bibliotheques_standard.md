@@ -150,5 +150,6 @@ Ces routines demandent l'utilitaire `toilet`. Il ne fait pas partie de l'install
 Cliquez [ici](./stdlib/stdlib_toilet.html) pour plus de détails sur les routines disponibles.
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

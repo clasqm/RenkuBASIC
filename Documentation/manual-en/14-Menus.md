@@ -149,6 +149,7 @@ button that opens it or, as in this example, an actual button..
 ![popup](../manual-images/14.3.png)
 
 ---------------------------------------------------------------
+
 [Return to Index](./index.html)
 
 

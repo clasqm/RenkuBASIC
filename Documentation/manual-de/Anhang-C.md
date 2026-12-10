@@ -1,6 +1,7 @@
 # Anhang C. Aus RenkuBASIC entfernte Befehle
 
 [Zurück zum Inhalt](./index.html)
+
 ---------------------------------------------------------------
 
 Diese yab-Befehle und -Optionen gibt es in RenkuBASIC nicht mehr. Ein Programm,
@@ -49,6 +50,8 @@ Launcher-Stub.
 - Die Skripteigenschaft `YabSendString` und die `Yab*`-Klassennamen der
   gemeinsamen Bibliothek bleiben erhalten, damit vorhandene RenkuOS-Skripte, die
   ein laufendes RenkuBASIC-Programm steuern, weiter funktionieren.
+
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 

@@ -157,5 +157,6 @@ bouton.
 ![popup](../manual-images/14.3.png)
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

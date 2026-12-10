@@ -297,9 +297,10 @@ oder die fehlende Sache statt eines allgemeinen Fehlers.
 
 Kapitel [2](02-Zahlen.html) behandelt Zahlen und Arithmetik, Kapitel
 [3](03-Zeichenketten.html) Zeichenketten, Kapitel
-[4](04-Schleifen_und_Bedingungen.html) die Kontrollstrukturen und Unterprogramme.
-Die Grafik-Kapitel beginnen mit [Kapitel 9](09-Hinweise_und_Dateifenster.html).
+[4](04-Schleifen_und_Bedingungen.html) die Kontrollstrukturen und Unterprogramme.Die Grafik-Kapitel beginnen mit [Kapitel 9](09-Hinweise_und_Dateifenster.html).
+
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 
 

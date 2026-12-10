@@ -313,6 +313,7 @@ print "critical work"
 on interrupt break
 ```
 
----------------------------------------------------------------
-[Ritorno all'indice](./index.html)
 
+---------------------------------------------------------------
+
+[Ritorno all'indice](./index.html)

@@ -431,5 +431,6 @@ Les bitmaps elles-mêmes se créent et se remplissent au
 [chapitre 15](15-Gestion_des_medias.html#bitmap).
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

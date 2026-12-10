@@ -286,3 +286,6 @@ print left$(s$, 2) + "abcd" + mid$(s$, 7)
 ```
 Use whichever form you find more comfortable.
 
+---------------------------------------------------------------
+
+[Return to Index](./index.html)

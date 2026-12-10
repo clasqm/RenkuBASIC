@@ -233,32 +233,32 @@ return strings.
 |`BFILE_DIR_EXISTS$(path$)`        |`1` if the file or directory exists, `0` if not              |
 |`BFILE_DELETE$(path$)`            |`1` if the file or empty directory was deleted, `0` if not   |
 
-### BFILE_SIZE$()
+### BFILE\_SIZE$()
 
 ```basic
 print "size: ", BFILE_SIZE$("/boot/system/bin/renkubasic")
 ```
-### BDIR_SIZE$()
+### BDIR\_SIZE$()
 
 ```basic
 print "home directory: ", BDIR_SIZE$("/boot/home")
 ```
-### BFILE_COPY$()
+### BFILE\_COPY$()
 
 ```basic
 print BFILE_COPY$("a.txt", "b.txt")
 ```
-### BFILE_LINK$()
+### BFILE\_LINK$()
 
 ```basic
 print BFILE_LINK$("/boot/home/a.txt", "/boot/home/b.txt")
 ```
-### BFILE_DIR_EXISTS$()
+### BFILE\_DIR\_EXISTS$()
 
 ```basic
 if (BFILE_DIR_EXISTS$("/boot/home") = "1") print "home exists"
 ```
-### BFILE_DELETE$()
+### BFILE\_DELETE$()
 
 ```basic
 print BFILE_DELETE$("/boot/home/old.txt")
@@ -413,5 +413,6 @@ docu  A line of documentation.
 ```
 
 ---------------------------------------------------------------
+
 [Return to Index](./index.html)
 

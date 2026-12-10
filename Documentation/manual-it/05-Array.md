@@ -214,5 +214,6 @@ end if
 Sì, è goffo. Ma è solo un limite del linguaggio che abbiamo scelto.
 
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

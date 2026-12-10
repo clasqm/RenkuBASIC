@@ -159,12 +159,11 @@ close 1
 ```
 ## Files and the rest of the manual
 
-`peek` and `poke` are described in [chapter 8](08-System_interactions.html#peek),
-together with the `BFile_*` functions for copying, deleting, linking and
-measuring files, and the `attribute` commands for RenkuOS file attributes. `
-filepanel` in [chapter 9](09-Alerts_and_filepanels.html#filepanel) asks the user
-for a file name.
+`peek` and `poke` are described in [chapter 8](08-System_interactions.html#peek),together with the `BFile_*` functions for copying, deleting, linking andmeasuring files, and the `attribute` commands for RenkuOS file attributes. `filepanel` in [chapter 9](09-Alerts_and_filepanels.html#filepanel) asks the user for a file name.
+
+
 ---------------------------------------------------------------
+
 [Return to Index](./index.html)
 
 

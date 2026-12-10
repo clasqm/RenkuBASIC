@@ -219,5 +219,6 @@ Oui, c'est maladroit. Mais c'est juste une limite du langage que nous avons
 choisi.
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

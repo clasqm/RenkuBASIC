@@ -464,6 +464,8 @@ suggerimenti del programma.
 tooltip color "bgcolor", 0, 0, 0
 tooltip color "textcolor", 255, 255, 255
 ```
+
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

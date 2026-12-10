@@ -1,6 +1,7 @@
 # Appendice C. Comandi rimossi da RenkuBASIC
 
 [Ritorno all'indice](./index.html)
+
 ---------------------------------------------------------------
 
 Questi comandi e opzioni di yab non esistono più in RenkuBASIC. Un programma che
@@ -46,6 +47,8 @@ eseguite direttamente il file `.yab`, oppure tramite uno stub di avvio.
 - La proprietà di scripting `YabSendString` e i nomi delle classi `Yab*` della
   libreria condivisa sono conservati, così gli script RenkuOS esistenti che
   pilotano un programma RenkuBASIC in esecuzione continuano a funzionare.
+
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

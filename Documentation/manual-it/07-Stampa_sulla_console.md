@@ -178,5 +178,6 @@ terminale in caratteri. La loro controparte `peek$()` e gli altri obiettivi di
 `peek` sono descritti nel [capitolo 8](08-Interazioni_con_il_sistema.html#peek).
 
 ---------------------------------------------------------------
+
 [Ritorno all'indice](./index.html)
 

@@ -168,7 +168,9 @@ Verlinken und Messen von Dateien und den `attribute`-Befehlen für RenkuOS-
 Dateiattribute. `filepanel` in
 [Kapitel 9](09-Hinweise_und_Dateifenster.html#filepanel) fragt den Benutzer nach
 einem Dateinamen.
+
 ---------------------------------------------------------------
+
 [Zurück zum Inhalt](./index.html)
 
 

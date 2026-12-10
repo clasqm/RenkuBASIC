@@ -1,7 +1,8 @@
 # Anhang A. Befehle und Funktionen
 
 [Zurück zum Inhalt](./index.html)
----------------------------------------------------------------
+
+-------------------------------------
 
 Jeder Befehl, jede Funktion und jedes Schlüsselwort in alphabetischer
 Reihenfolge, mit einem Verweis auf das Kapitel, das es erklärt. Befehle mit

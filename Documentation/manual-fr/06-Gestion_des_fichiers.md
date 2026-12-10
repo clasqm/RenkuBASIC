@@ -170,5 +170,6 @@ close 1
 fichier à l'utilisateur.
 
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 

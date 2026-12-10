@@ -283,7 +283,9 @@ errors name the statement or the missing thing rather than a generic failure.
 
 **Where to go next**
 
-## Chapter [2](02-Numbers.html) covers numbers and arithmetic, chapter [3](03-Strings.html) strings, chapter [4](04-Loops_and-conditions.html) the control structures and subroutines. The graphical chapters start at [chapter 9](09-Alerts_and_filepanels.html).
+Chapter [2](02-Numbers.html) covers numbers and arithmetic, chapter [3](03-Strings.html) strings, chapter [4](04-Loops_and-conditions.html) the control structures and subroutines. The graphical chapters start at [chapter 9](09-Alerts_and_filepanels.html).
+
+--------------------
 
 [Return to Index](./index.html)
 

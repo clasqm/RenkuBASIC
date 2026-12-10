@@ -416,5 +416,6 @@ Bitmaps themselves are made and filled in
 [chapter 15](15-Media_handling.html#bitmaps).
 
 ---------------------------------------------------------------
+
 [Return to Index](./index.html)
 

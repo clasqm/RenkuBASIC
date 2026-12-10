@@ -469,6 +469,8 @@ infobulles du programme.
 tooltip color "bgcolor", 0, 0, 0
 tooltip color "textcolor", 255, 255, 255
 ```
+
 ---------------------------------------------------------------
+
 [Retour à l'index](./index.html)
 
