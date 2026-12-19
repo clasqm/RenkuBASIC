@@ -122,13 +122,15 @@ Run `desklink --list` in Terminal to see the current list of entries.
 
 ## Expander
 
-### OpenExpander()
+## OpenExpander()
 
-Open the Expander decompression utility.
+THIS FUNCTION IS DEPRECATED
+Use the built in command EXPANDER instead
 
-### OpenExpanderWithFile(a$)
+## OpenExpanderWithFile(a$)
 
-Open the Expander decompression utility with a file loaded.
+THIS FUNCTION IS DEPRECATED
+Use the built in command EXPANDER instead
 
 ## Icon-O-Matic
 
@@ -142,29 +144,30 @@ Open the Icon-O-matic vector drawing program with a file loaded.
 
 ## Nano
 
-### OpenNano()
+## OpenNano()
 
-Open the nano text editor in this terminal.
+THIS FUNCTION IS DEPRECATED
+Use the built in command NANO instead
 
-### OpenNanoNewTerm()
-Open the nano text editor in a New terminal.
-### OpenNanoWithFile(a$)
+## OpenNanoNewTerm()
 
-Open the nano text editor in this Terminal with a file loaded.
+THIS FUNCTION IS DEPRECATED
+Use the built in command NANO instead
 
-### OpenNanoNewTermWithFile(a$)
+## OpenNanoWithFile(a$)
 
-Open the nano text editor in a new Terminal with a file loaded.
+THIS FUNCTION IS DEPRECATED
+Use the built in command NANO instead
+
+## OpenNanoNewTermWithFile(a$)
+
+THIS FUNCTION IS DEPRECATED
+Use the built in command NANO instead
 
 ## Notify()
 
-Send a notification through the RenkuOS notification server.
-
-**Usage:** `Notify(text$)`
-
-- `text$`: The notification content.
-
-Notifications will disappear after ten seconds or when clicked.
+THIS FUNCTION IS DEPRECATED
+Use the built in command NOTIFY instead
 
 ## Pe
 
