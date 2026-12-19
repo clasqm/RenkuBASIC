@@ -1,0 +1,45 @@
+#! renkubasic
+
+// Demonstrates the RenkuBASIC 1.8.3.1 enhancements:
+// nano, expander, notify, freefile and language$
+
+print "RenkuBASIC 1.8.3.1 enhancements"
+print
+
+// language$ returns the current system language code
+lang$ = language$
+print "System language: ", lang$
+print
+
+// freefile returns the lowest free file handle
+handle = freefile
+print "First free file handle: ", handle
+open "2026-12-19-demo.txt" for writing as #handle
+print #handle "Written with the handle that freefile found."
+close #handle
+print "Wrote a small file with handle ", handle
+print
+
+// notify sends a notification to the RenkuOS notification server
+ok = notify "This is a test notification from RenkuBASIC."
+if (ok = 0) then
+	print "Notification sent."
+else
+	print "Notification failed."
+endif
+print
+
+// nano opens a file in the nano editor.
+// In a Terminal it uses the current window; a GUI program gets a new Terminal.
+print "Opening an example file in nano. Save or exit nano to continue."
+ok = nano "2026-12-19-demo.txt"
+print "nano returned: ", ok
+print
+
+// expander opens a file in /boot/system/apps/Expander
+print "Opening AllInOne.zip in Expander. Close Expander to continue."
+ok = expander "AllInOne.zip"
+print "expander returned: ", ok
+print
+
+print "Demo finished."
