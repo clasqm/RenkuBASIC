@@ -95,9 +95,8 @@ esc tab scrndown (auch PgDown) scrnup (auch PgUp) enter
 
 ## GetLanguage$()
 
-Holt die aktuelle Systemsprache, z. B. en, de, fr ... .
-
-**Verwendung**: `a$ = GetLanguage()`
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen die eingebaute Funktion LANGUAGE$.
 
 ## DatePosix$(), DATEPOSIX$(), dateposix$()
 
@@ -122,9 +121,8 @@ oder
 
 ## FreeFile()
 
-Gibt den niedrigsten freien Dateihandle zurück
-
-**Verwendung**: `handle = FreeFile() : open file.txt for writing as #handle`
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen die eingebaute Funktion FREEFILE.
 
 ## InCount()
 

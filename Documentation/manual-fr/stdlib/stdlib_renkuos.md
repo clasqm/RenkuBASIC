@@ -123,13 +123,15 @@ Lancez `desklink --list` dans le Terminal pour voir la liste actuelle des entré
 
 ## Expander
 
-### OpenExpander()
+## OpenExpander()
 
-Ouvre l'utilitaire de décompression Expander.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée EXPANDER.
 
-### OpenExpanderWithFile(a$)
+## OpenExpanderWithFile(a$)
 
-Ouvre l'utilitaire de décompression Expander avec un fichier chargé.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée EXPANDER.
 
 ## Icon-O-Matic
 
@@ -143,29 +145,30 @@ Ouvre le programme de dessin vectoriel Icon-O-matic avec un fichier chargé.
 
 ## Nano
 
-### OpenNano()
+## OpenNano()
 
-Ouvre l'éditeur de texte nano dans ce terminal.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée NANO.
 
-### OpenNanoNewTerm()
-Ouvre l'éditeur de texte nano dans un nouveau terminal.
-### OpenNanoWithFile(a$)
+## OpenNanoNewTerm()
 
-Ouvre l'éditeur de texte nano dans ce Terminal avec un fichier chargé.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée NANO.
 
-### OpenNanoNewTermWithFile(a$)
+## OpenNanoWithFile(a$)
 
-Ouvre l'éditeur de texte nano dans un nouveau Terminal avec un fichier chargé.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée NANO.
+
+## OpenNanoNewTermWithFile(a$)
+
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée NANO.
 
 ## Notify()
 
-Envoie une notification par le serveur de notifications de RenkuOS.
-
-**Usage :** `Notify(text$)`
-
-- `text$` : Le contenu de la notification.
-
-Les notifications disparaissent après dix secondes ou quand on clique dessus.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée NOTIFY.
 
 ## Pe
 

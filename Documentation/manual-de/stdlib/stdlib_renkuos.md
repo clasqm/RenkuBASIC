@@ -128,13 +128,15 @@ zu sehen.
 
 ## Expander
 
-### OpenExpander()
+## OpenExpander()
 
-Öffnet das Entpackprogramm Expander.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl EXPANDER.
 
-### OpenExpanderWithFile(a$)
+## OpenExpanderWithFile(a$)
 
-Öffnet das Entpackprogramm Expander mit einer geladenen Datei.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl EXPANDER.
 
 ## Icon-O-Matic
 
@@ -148,29 +150,30 @@ zu sehen.
 
 ## Nano
 
-### OpenNano()
+## OpenNano()
 
-Öffnet den Texteditor nano in diesem Terminal.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl NANO.
 
-### OpenNanoNewTerm()
-Öffnet den Texteditor nano in einem neuen Terminal.
-### OpenNanoWithFile(a$)
+## OpenNanoNewTerm()
 
-Öffnet den Texteditor nano in diesem Terminal mit einer geladenen Datei.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl NANO.
 
-### OpenNanoNewTermWithFile(a$)
+## OpenNanoWithFile(a$)
 
-Öffnet den Texteditor nano in einem neuen Terminal mit einer geladenen Datei.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl NANO.
+
+## OpenNanoNewTermWithFile(a$)
+
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl NANO.
 
 ## Notify()
 
-Sendet eine Benachrichtigung über den Benachrichtigungsserver von RenkuOS.
-
-**Verwendung:** `Notify(text$)`
-
-- `text$`: Der Inhalt der Benachrichtigung.
-
-Benachrichtigungen verschwinden nach zehn Sekunden oder beim Anklicken.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl NOTIFY.
 
 ## Pe
 
