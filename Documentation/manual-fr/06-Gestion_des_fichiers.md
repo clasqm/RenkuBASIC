@@ -94,6 +94,19 @@ for i = 1 to 3
 next i
 close 1
 ```
+## freefile
+
+`freefile` renvoie le numéro de fichier le plus bas qui n'est pas utilisé.
+Utilisez-le quand vous prenez vous-même en charge un numéro de fichier. Le
+résultat est un nombre, donc `handle = freefile` marche aussi sans parenthèses.
+
+```basic
+handle = freefile : open "file.txt" for writing as #handle
+print #handle "written through the first free channel"
+close #handle
+```
+Si tous les canaux sont utilisés, `freefile` renvoie 0.
+
 ## Lire : input # et line input
 
 `line input #n` lit une ligne complète, espaces compris, sans le saut de ligne

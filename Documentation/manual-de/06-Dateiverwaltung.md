@@ -95,6 +95,19 @@ for i = 1 to 3
 next i
 close 1
 ```
+## freefile
+
+`freefile` gibt die niedrigste Dateinummer zurück, die nicht benutzt wird.
+Verwenden Sie sie, wenn Sie eine Dateinummer selbst übernehmen. Das Ergebnis ist
+eine Zahl, also funktioniert `handle = freefile` auch ohne Klammern.
+
+```basic
+handle = freefile : open "file.txt" for writing as #handle
+print #handle "written through the first free channel"
+close #handle
+```
+Wenn alle Kanäle benutzt werden, gibt `freefile` 0 zurück.
+
 ## Lesen: input # und line input
 
 `line input #n` liest eine vollständige Zeile, einschließlich Leerzeichen, ohne

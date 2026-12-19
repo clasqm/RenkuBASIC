@@ -133,6 +133,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `execute()` / `execute$()` - [16](16-Divers.html)
 - `exit` - [08](08-Interactions_avec_le_systeme.html)
 - `exp()` - [02](02-Nombres.html)
+- `expander` - [16](16-Divers.html)
 - `export` - [04](04-Boucles_et_conditions.html)
 
 ## F
@@ -143,6 +144,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `floor()` - [02](02-Nombres.html)
 - `for` - [04](04-Boucles_et_conditions.html)
 - `frac()` - [02](02-Nombres.html)
+- `freefile` - [06](06-Gestion_des_fichiers.html)
 
 ## G
 
@@ -180,6 +182,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 ## L
 
 - `label` - [04](04-Boucles_et_conditions.html)
+- `language$` - [08](08-Interactions_avec_le_systeme.html)
 - `language_available$()` - [08](08-Interactions_avec_le_systeme.html)
 - `launch` - [08](08-Interactions_avec_le_systeme.html)
 - `layout` - [11](11-Vues.html)
@@ -220,8 +223,10 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 ## N
 
+- `nano` - [16](16-Divers.html)
 - `next` - [04](04-Boucles_et_conditions.html)
 - `not` - [02](02-Nombres.html)
+- `notify` - [09](09-Alertes_et_panneaux_de_fichiers.html)
 - `numparams` - [04](04-Boucles_et_conditions.html)
 
 ## O

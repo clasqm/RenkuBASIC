@@ -375,6 +375,16 @@ les messages qui vous reviennent déjà traduits, comme les messages de menu.
 ```basic
 print translate$("File")
 ```
+### language$
+
+`language$` renvoie la langue actuelle du système sous forme de code à deux
+lettres, par exemple `en`, `de` ou `fr`. Utilisez-le pour choisir des messages
+ou des fichiers traduits.
+
+```basic
+a$ = language$
+if (a$ = "de") print "Hallo"
+```
 ### LANGUAGE_AVAILABLE$()
 
 `LANGUAGE_AVAILABLE$(option$)` liste les langues installées. `"code"` donne des

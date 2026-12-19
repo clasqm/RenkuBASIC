@@ -77,6 +77,18 @@ while (not quitting)
     if (instr(message$, "_QuitRequested")) quitting = true
 wend
 ```
+
+## notify
+
+`notify text$` envoie une notification par le service de notifications de
+RenkuOS. Les notifications disparaissent après dix secondes ou quand on clique
+dessus. Sans texte, ou si la notification n'a pas pu être envoyée, `notify`
+renvoie 1 ; en cas de succès, il renvoie 0. `notify "..."` et
+`x = notify "..."` sont tous deux valides.
+
+```basic
+x = notify "The download has finished."
+```
 ---------------------------------------------------------------
 
 [Retour à l'index](./index.html)

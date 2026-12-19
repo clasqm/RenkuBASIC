@@ -377,6 +377,16 @@ Menümeldungen.
 ```basic
 print translate$("File")
 ```
+### language$
+
+`language$` gibt die aktuelle Systemsprache als zweistelligen Code zurück, zum
+Beispiel `en`, `de` oder `fr`. Verwenden Sie es, um übersetzte Meldungen oder
+Dateien zu wählen.
+
+```basic
+a$ = language$
+if (a$ = "de") print "Hallo"
+```
 ### LANGUAGE_AVAILABLE$()
 
 `LANGUAGE_AVAILABLE$(option$)` listet die installierten Sprachen. `"code"` gibt

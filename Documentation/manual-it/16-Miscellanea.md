@@ -100,6 +100,30 @@ end sub
 Quasi sempre dovreste scrivere direttamente il nome del sottoprogramma; usate
 `execute` quando il nome è un dato.
 
+## nano
+
+`nano file$` apre `file$` nell'editor di testo nano nella finestra Terminal
+attuale. Senza argomento, `nano` avvia l'editor senza file caricato. Se il
+programma non ha una finestra Terminal (un programma grafico), si apre una nuova
+finestra Terminal. `nano` restituisce 0 in caso di successo e 1 in caso di
+errore; `x = nano` è valido.
+
+```basic
+x = nano "notes.txt"
+if (x <> 0) print "nano did not start"
+```
+
+## expander
+
+`expander file$` apre `file$` in Expander, lo strumento per archivi di RenkuOS
+(`/boot/system/apps/Expander`). Senza argomento apre Expander senza file
+caricato. `expander` restituisce 0 in caso di successo e 1 in caso di errore;
+`x = expander` è valido.
+
+```basic
+x = expander "archive.zip"
+```
+
 ## Parole riservate
 
 Ogni nome di comando e di funzione è una parola chiave e non si può usare come nome

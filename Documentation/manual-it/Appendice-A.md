@@ -134,6 +134,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `execute()` / `execute$()` - [16](16-Miscellanea.html)
 - `exit` - [08](08-Interazioni_con_il_sistema.html)
 - `exp()` - [02](02-Numeri.html)
+- `expander` - [16](16-Miscellanea.html)
 - `export` - [04](04-Cicli_e_condizioni.html)
 
 ## F
@@ -144,6 +145,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `floor()` - [02](02-Numeri.html)
 - `for` - [04](04-Cicli_e_condizioni.html)
 - `frac()` - [02](02-Numeri.html)
+- `freefile` - [06](06-Gestione_dei_file.html)
 
 ## G
 
@@ -181,6 +183,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 ## L
 
 - `label` - [04](04-Cicli_e_condizioni.html)
+- `language$` - [08](08-Interazioni_con_il_sistema.html)
 - `language_available$()` - [08](08-Interazioni_con_il_sistema.html)
 - `launch` - [08](08-Interazioni_con_il_sistema.html)
 - `layout` - [11](11-Viste.html)
@@ -221,8 +224,10 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 ## N
 
+- `nano` - [16](16-Miscellanea.html)
 - `next` - [04](04-Cicli_e_condizioni.html)
 - `not` - [02](02-Numeri.html)
+- `notify` - [09](09-Avvisi_e_pannelli_dei_file.html)
 - `numparams` - [04](04-Cicli_e_condizioni.html)
 
 ## O

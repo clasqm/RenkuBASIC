@@ -135,6 +135,7 @@ Teilen.
 - `execute()` / `execute$()` - [16](16-Verschiedenes.html)
 - `exit` - [08](08-Systeminteraktionen.html)
 - `exp()` - [02](02-Zahlen.html)
+- `expander` - [16](16-Verschiedenes.html)
 - `export` - [04](04-Schleifen_und_Bedingungen.html)
 
 ## F
@@ -145,6 +146,7 @@ Teilen.
 - `floor()` - [02](02-Zahlen.html)
 - `for` - [04](04-Schleifen_und_Bedingungen.html)
 - `frac()` - [02](02-Zahlen.html)
+- `freefile` - [06](06-Dateiverwaltung.html)
 
 ## G
 
@@ -182,6 +184,7 @@ Teilen.
 ## L
 
 - `label` - [04](04-Schleifen_und_Bedingungen.html)
+- `language$` - [08](08-Systeminteraktionen.html)
 - `language_available$()` - [08](08-Systeminteraktionen.html)
 - `launch` - [08](08-Systeminteraktionen.html)
 - `layout` - [11](11-Ansichten.html)
@@ -222,8 +225,10 @@ Teilen.
 
 ## N
 
+- `nano` - [16](16-Verschiedenes.html)
 - `next` - [04](04-Schleifen_und_Bedingungen.html)
 - `not` - [02](02-Zahlen.html)
+- `notify` - [09](09-Hinweise_und_Dateifenster.html)
 - `numparams` - [04](04-Schleifen_und_Bedingungen.html)
 
 ## O

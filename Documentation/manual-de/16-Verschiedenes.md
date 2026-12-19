@@ -100,6 +100,29 @@ end sub
 Fast immer sollten Sie einfach den Namen des Unterprogramms direkt schreiben;
 verwenden Sie `execute`, wenn der Name ein Datum ist.
 
+## nano
+
+`nano file$` öffnet `file$` im Texteditor nano im aktuellen Terminalfenster.
+Ohne Argument startet `nano` den Editor ohne geladene Datei. Hat das Programm
+kein Terminalfenster (ein GUI-Programm), öffnet sich ein neues Terminalfenster.
+`nano` gibt bei Erfolg 0 und bei einem Fehler 1 zurück; `x = nano` ist gültig.
+
+```basic
+x = nano "notes.txt"
+if (x <> 0) print "nano did not start"
+```
+
+## expander
+
+`expander file$` öffnet `file$` in Expander, dem Archivwerkzeug von RenkuOS
+(`/boot/system/apps/Expander`). Ohne Argument öffnet es Expander ohne geladene
+Datei. `expander` gibt bei Erfolg 0 und bei einem Fehler 1 zurück;
+`x = expander` ist gültig.
+
+```basic
+x = expander "archive.zip"
+```
+
 ## Reservierte Wörter [reserved-words]
 
 Jeder Befehls- und Funktionsname ist ein Schlüsselwort und darf nicht als
