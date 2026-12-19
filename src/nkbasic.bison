@@ -130,6 +130,7 @@ void report_missing(int severity,char *text) {
 %token tDATE tTIME tTOKEN tTOKENALT tSPLIT tSPLITALT tGLOB
 %token tMESSAGE tIMAGE tSVG tTRANSLATE tGET tMOUSE tISMOUSEIN tREGION
 %token tKEYBOARD tPASTE tGETNUM
+%token tNANO tEXPANDER tNOTIFY tFREEFILE tLANGUAGE
 %token tBFILESIZE tBDIRSIZE tBFILECOPY tBFILELINK tBFILEDIREXISTS tBFILEDELETE
 
 %left tOR
@@ -373,6 +374,15 @@ statement:  /* empty */
   | tSPINCONTROL coordinates ',' string_expression ',' string_expression ',' expression ',' expression ',' expression ',' string_expression {add_command(cSPINCONTROL1,NULL);}
   | tSPINCONTROL tSET string_expression ',' expression {add_command(cSPINCONTROL2,NULL);}
   | tCLIPBOARD tCOPY string_expression {add_command(cCLIPBOARDCOPY,NULL);}
+  | tNANO {create_function(fNANO0);add_command(cPOP,NULL);}
+  | tNANO '(' ')' {create_function(fNANO0);add_command(cPOP,NULL);}
+  | tNANO string_expression {create_function(fNANO1);add_command(cPOP,NULL);}
+  | tEXPANDER {create_function(fEXPANDER0);add_command(cPOP,NULL);}
+  | tEXPANDER '(' ')' {create_function(fEXPANDER0);add_command(cPOP,NULL);}
+  | tEXPANDER string_expression {create_function(fEXPANDER1);add_command(cPOP,NULL);}
+  | tNOTIFY {create_function(fNOTIFY0);add_command(cPOP,NULL);}
+  | tNOTIFY '(' ')' {create_function(fNOTIFY0);add_command(cPOP,NULL);}
+  | tNOTIFY string_expression {create_function(fNOTIFY1);add_command(cPOP,NULL);}
   | tPRINTER tSETUP string_expression {add_command(cPRINTERCONFIG,NULL);}
   | tMOUSE tSET string_expression {add_command(cMOUSESET,NULL);}
   | tSOUND tSTOP expression {add_command(cSOUNDSTOP,NULL);}
@@ -464,6 +474,8 @@ string_function: tLEFT '(' string_expression ',' expression ')' {create_function
   | tINKEY '(' ')' {create_pushdbl(-1);create_function(fINKEY);}
   | tINKEY '(' expression ')' {create_function(fINKEY);}
   | tCHR '(' expression ')' {create_function(fCHR);}
+  | tLANGUAGE {create_function(fLANGUAGE0);}
+  | tLANGUAGE '(' ')' {create_function(fLANGUAGE0);}
   | tUPPER '(' string_expression ')' {create_function(fUPPER);}
   | tLOWER '(' string_expression ')' {create_function(fLOWER);}
   | tLTRIM '(' string_expression ')' {create_function(fLTRIM);}
@@ -537,6 +549,17 @@ expression: expression tOR {add_command(cORSHORT,NULL);pushlabel();} expression 
   | expression tGEQ expression {create_dblrelop('}');}
   | tMYEOF '(' hashed_number ')' {add_command(cTESTEOF,NULL);}
   | tGLOB '(' string_expression ',' string_expression ')' {add_command(cGLOB,NULL);}
+  | tNANO {create_function(fNANO0);}
+  | tNANO '(' ')' {create_function(fNANO0);}
+  | tNANO string_expression {create_function(fNANO1);}
+  | tEXPANDER {create_function(fEXPANDER0);}
+  | tEXPANDER '(' ')' {create_function(fEXPANDER0);}
+  | tEXPANDER string_expression {create_function(fEXPANDER1);}
+  | tNOTIFY {create_function(fNOTIFY0);}
+  | tNOTIFY '(' ')' {create_function(fNOTIFY0);}
+  | tNOTIFY string_expression {create_function(fNOTIFY1);}
+  | tFREEFILE {create_function(fFREEFILE);}
+  | tFREEFILE '(' ')' {create_function(fFREEFILE);}
   | number {create_pushdbl($1);}
   | tARDIM '(' arrayref ')' {add_command(cARDIM,"");}
   | tARDIM '(' string_arrayref ')' {add_command(cARDIM,"");}

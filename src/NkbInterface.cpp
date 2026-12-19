@@ -26,6 +26,7 @@
 #include <MenuField.h>
 //#include <FormattingConventions.h>
 #include <NodeInfo.h>
+#include <Notification.h>
 #include <OS.h>
 #include <OutlineListView.h>
 #include <Path.h>
@@ -13090,6 +13091,17 @@ void yi_StatusBarSet3(const char* id, int r, int g, int b, YabInterface *yab)
 void yi_Launch(const char* strg, YabInterface *yab)
 {
 	yab->Launch(strg);
+}
+
+int yi_Notify(const char* text, YabInterface*)
+{
+	if (text == NULL || text[0] == '\0')
+		return 1;
+	BNotification notification(B_INFORMATION_NOTIFICATION);
+	notification.SetGroup(BString("RenkuBASIC"));
+	notification.SetTitle(BString("RenkuBASIC Notification"));
+	notification.SetContent(BString(text));
+	return notification.Send(10000000LL) == B_OK ? 0 : 1;
 }
 
 void yi_Attribute1(const char* type, const char* name, const char* value, const char* filename, YabInterface* yab) 

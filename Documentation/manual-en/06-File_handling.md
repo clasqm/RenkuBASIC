@@ -93,6 +93,19 @@ for i = 1 to 3
 next i
 close 1
 ```
+## freefile
+
+`freefile` returns the lowest file number that is not in use. Use it when you
+take over a file number yourself. The result is a number, so `handle = freefile`
+works without parentheses too.
+
+```basic
+handle = freefile : open "file.txt" for writing as #handle
+print #handle "written through the first free channel"
+close #handle
+```
+If every channel is in use, `freefile` returns 0.
+
 ## Reading: input # and line input
 
 `line input #n` reads one complete line, including spaces, without the final

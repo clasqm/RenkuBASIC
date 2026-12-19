@@ -214,28 +214,34 @@ REM ===============================================
 DOCU ## Expander
 DOCU 
 
-REM ===============================================
-DOCU ### OpenExpander()
+DOCU ## OpenExpander()
 REM ===============================================
 DOCU 
-DOCU Open the Expander decompression utility.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command EXPANDER instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenExpander ()
-	system ("/boot/system/apps/Expander")
-END SUB
+REM DOCU Open the Expander decompression utility.
+REM DOCU 
+REM ===============================================
+REM EXPORT SUB OpenExpander ()
+REM 	system ("/boot/system/apps/Expander")
+REM END SUB
 REM ===============================================
 
-REM ===============================================
-DOCU ### OpenExpanderWithFile(a$)
+DOCU ## OpenExpanderWithFile(a$)
 REM ===============================================
 DOCU 
-DOCU Open the Expander decompression utility with a file loaded.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command EXPANDER instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenExpanderWithFile (filename$)
-	system ("/boot/system/apps/Expander " +  chr$(34) + filename$ + chr$(34)  + " &")
-END SUB
+REM DOCU Open the Expander decompression utility with a file loaded.
+REM DOCU 
+REM ===============================================
+REM EXPORT SUB OpenExpanderWithFile (filename$)
+REM 	system ("/boot/system/apps/Expander " +  chr$(34) + filename$ + chr$(34)  + " &")
+REM END SUB
 
 DOCU ## Icon-O-Matic
 DOCU 
@@ -264,67 +270,83 @@ END SUB
 
 DOCU ## Nano
 DOCU 
-REM ===============================================
-DOCU ### OpenNano()
+DOCU ## OpenNano()
 REM ===============================================
 DOCU 
-DOCU Open the nano text editor in this terminal.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command NANO instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenNano ()
-	system ("nano")
-END SUB
+REM DOCU Open the nano text editor in this terminal.
+REM DOCU 
+REM ===============================================
+REM EXPORT SUB OpenNano ()
+REM 	system ("nano")
+REM END SUB
 REM ===============================================
 
+DOCU ## OpenNanoNewTerm()
 REM ===============================================
-DOCU ### OpenNanoNewTerm()
+DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command NANO instead
+DOCU
 REM ===============================================
-DOCU Open the nano text editor in a New terminal.
+REM DOCU Open the nano text editor in a New terminal.
 REM ===============================================
-EXPORT SUB OpenNanoNewTerm ()
-	system ("Terminal nano &")
-END SUB
+REM EXPORT SUB OpenNanoNewTerm ()
+REM 	system ("Terminal nano &")
+REM END SUB
 REM ===============================================
 
-REM ===============================================
-DOCU ### OpenNanoWithFile(a$)
+DOCU ## OpenNanoWithFile(a$)
 REM ===============================================
 DOCU 
-DOCU Open the nano text editor in this Terminal with a file loaded.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command NANO instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenNanoWithFile (filename$)
-	system ("nano " +  chr$(34) + filename$ + chr$(34))
-END SUB
+REM DOCU Open the nano text editor in this Terminal with a file loaded.
+REM DOCU 
+REM ===============================================
+REM EXPORT SUB OpenNanoWithFile (filename$)
+REM 	system ("nano " +  chr$(34) + filename$ + chr$(34))
+REM END SUB
 REM ===============================================
 
-REM ===============================================
-DOCU ### OpenNanoNewTermWithFile(a$)
+DOCU ## OpenNanoNewTermWithFile(a$)
 REM ===============================================
 DOCU 
-DOCU Open the nano text editor in a new Terminal with a file loaded.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command NANO instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenNanoNewTermWithFile (filename$)
-	system ("Terminal nano " +  chr$(34) + filename$ + chr$(34) + " &")
-END SUB
+REM DOCU Open the nano text editor in a new Terminal with a file loaded.
+REM DOCU 
+REM ===============================================
+REM EXPORT SUB OpenNanoNewTermWithFile (filename$)
+REM 	system ("Terminal nano " +  chr$(34) + filename$ + chr$(34) + " &")
+REM END SUB
 REM ===============================================
 
-REM ===============================================
 DOCU ## Notify()
 REM ===============================================
 DOCU 
-DOCU Send a notification through the RenkuOS notification server.
-DOCU 
-DOCU **Usage:** `Notify(text$)`
-DOCU 
-DOCU - `text$`: The notification content.
-DOCU 
-DOCU Notifications will disappear after ten seconds or when clicked.
-DOCU 
-EXPORT SUB Notify(text$)
-	system("notify --title RenkuBASIC Notification --timeout 10 " + chr$(34) + text$ + chr$(34))
-END SUB
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command NOTIFY instead
+DOCU
+REM ===============================================
+REM DOCU Send a notification through the RenkuOS notification server.
+REM DOCU 
+REM DOCU **Usage:** `Notify(text$)`
+REM DOCU 
+REM DOCU - `text$`: The notification content.
+REM DOCU 
+REM DOCU Notifications will disappear after ten seconds or when clicked.
+REM DOCU 
+REM EXPORT SUB Notify(text$)
+REM 	system("notify --title RenkuBASIC Notification --timeout 10 " + chr$(34) + text$ + chr$(34))
+REM END SUB
 
 REM ===============================================
 

@@ -134,6 +134,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `execute()` / `execute$()` - [16](16-Miscellaneous.html)
 - `exit` - [08](08-System_interactions.html)
 - `exp()` - [02](02-Numbers.html)
+- `expander` - [16](16-Miscellaneous.html)
 - `export` - [04](04-Loops_and-conditions.html)
 
 ## F
@@ -144,6 +145,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `floor()` - [02](02-Numbers.html)
 - `for` - [04](04-Loops_and-conditions.html)
 - `frac()` - [02](02-Numbers.html)
+- `freefile` - [06](06-File_handling.html)
 
 ## G
 
@@ -181,6 +183,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## L
 
 - `label` - [04](04-Loops_and-conditions.html)
+- `language$` - [08](08-System_interactions.html)
 - `language_available$()` - [08](08-System_interactions.html)
 - `launch` - [08](08-System_interactions.html)
 - `layout` - [11](11-Views.html)
@@ -221,8 +224,10 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 ## N
 
+- `nano` - [16](16-Miscellaneous.html)
 - `next` - [04](04-Loops_and-conditions.html)
 - `not` - [02](02-Numbers.html)
+- `notify` - [09](09-Alerts_and_filepanels.html)
 - `numparams` - [04](04-Loops_and-conditions.html)
 
 ## O

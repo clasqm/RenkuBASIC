@@ -156,17 +156,20 @@ EXPORT SUB GetKey$(timeout)
 END SUB
 REM ===============================================
 
-REM ===============================================
 DOCU ## GetLanguage$()
 REM ===============================================
 DOCU 
-DOCU Retrieve the current system language, e.g. en, de, fr ... .
-DOCU 
-DOCU **Usage**: `a$ = GetLanguage()`
-DOCU 
-EXPORT SUB GetLanguage$()
-	return StripLF$(system$("locale -l"))
-END SUB
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in function LANGUAGE$ instead
+DOCU
+REM ===============================================
+REM DOCU Retrieve the current system language, e.g. en, de, fr ... .
+REM DOCU 
+REM DOCU **Usage**: `a$ = GetLanguage()`
+REM DOCU 
+REM EXPORT SUB GetLanguage$()
+REM 	return StripLF$(system$("locale -l"))
+REM END SUB
 REM ===============================================
 
 REM ===============================================
@@ -219,22 +222,25 @@ REM Don't use Freefile () here or we'll get into a loop
 END SUB
 REM ============================================
 
-REM ============================================
 DOCU ## FreeFile()
 REM ============================================
 DOCU 
-DOCU Returns the lowest available file handle
-DOCU 
-DOCU **Usage**: `handle = FreeFile() : open file.txt for writing as #handle`
-DOCU 
-EXPORT SUB FreeFile ()
-	local handle, file2open$
-	file2open$ =FindTempDir$ () + "/RenkuBASICtemp.txt"
-	handle = open (file2open$, "w")
-	close #handle
-	system("rm -f " + file2open$)
-	return handle
-END SUB
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in function FREEFILE instead
+DOCU
+REM ============================================
+REM DOCU Returns the lowest available file handle
+REM DOCU 
+REM DOCU **Usage**: `handle = FreeFile() : open file.txt for writing as #handle`
+REM DOCU 
+REM EXPORT SUB FreeFile ()
+REM 	local handle, file2open$
+REM 	file2open$ =FindTempDir$ () + "/RenkuBASICtemp.txt"
+REM 	handle = open (file2open$, "w")
+REM 	close #handle
+REM 	system("rm -f " + file2open$)
+REM 	return handle
+REM END SUB
 REM ============================================
 
 REM ============================================

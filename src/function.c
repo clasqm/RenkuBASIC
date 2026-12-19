@@ -41,6 +41,9 @@ static char *peek3(char *,char *); /* peek into internals */
 static int peekfile(int); /* read a byte from stream */
 static char *do_system(char *); /* executes command via command.com */
 static int do_system2(char *); /* execute command as system */
+static char *shell_quote(const char *); /* quote a string for the shell */
+static int do_nano(char *); /* open nano in the terminal */
+static int do_expander(char *); /* open Expander */
 
 
 /* ------------- global variables ---------------- */
@@ -719,6 +722,51 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
     value=do_system2(str);
     result=stNUMBER;
     break;
+  case fNANO0:
+    value=do_nano(NULL);
+    result=stNUMBER;
+    break;
+  case fNANO1:
+    str=a1->pointer;
+    value=do_nano(str);
+    result=stNUMBER;
+    break;
+  case fEXPANDER0:
+    value=do_expander(NULL);
+    result=stNUMBER;
+    break;
+  case fEXPANDER1:
+    str=a1->pointer;
+    value=do_expander(str);
+    result=stNUMBER;
+    break;
+  case fNOTIFY0:
+    value=1;
+    result=stNUMBER;
+    break;
+  case fNOTIFY1:
+    str=a1->pointer;
+    yi_SetCurrentLineNumber(linenum, current->lib->s, yab);
+    value=yi_Notify(str, yab);
+    result=stNUMBER;
+    break;
+  case fFREEFILE:
+    value=0;
+    for(i=1;i<FOPEN_MAX-4;i++) {
+      if (stream_modes[i]==smCLOSED) {
+        value=i;
+        break;
+      }
+    }
+    result=stNUMBER;
+    break;
+  case fLANGUAGE0:
+    pointer=do_system("locale -l");
+    len=strlen(pointer);
+    while (len>0 && (pointer[len-1]=='\n' || pointer[len-1]=='\r' || pointer[len-1]==' ' || pointer[len-1]=='\t'))
+      pointer[--len]='\0';
+    result=stSTRING;
+    break;
   case fPEEK:
     str=a1->pointer;
     value=peek(str, yab);
@@ -1219,6 +1267,65 @@ static int do_system2(char *cmd) /* execute command as system */
   CloseHandle(proc.hThread);
   return ec;
 #endif  
+}
+
+
+static char *shell_quote(const char *text) /* quote a string for the shell */
+{
+  int i,len=2;
+  char *result,*p;
+
+  for(i=0;text[i];i++) len+=(text[i]==39)?4:1;
+  result=my_malloc(len+1);
+  p=result;
+  *p++=39;
+  for(i=0;text[i];i++) {
+    if (text[i]==39) {
+      *p++=39; *p++=92; *p++=39; *p++=39;
+    } else {
+      *p++=text[i];
+    }
+  }
+  *p++=39;
+  *p='\0';
+  return result;
+}
+
+
+static int do_nano(char *filename) /* open nano in the terminal */
+{
+  char *quoted=NULL,*cmd;
+  int gui=0,ret;
+
+#ifdef UNIX
+  gui=!isatty(STDIN_FILENO);
+#endif
+  if (filename && *filename) quoted=shell_quote(filename);
+  cmd=my_malloc((quoted?strlen(quoted):0)+64);
+  if (gui)
+    sprintf(cmd,"Terminal nano%s%s &",quoted?" ":"",quoted?quoted:"");
+  else
+    sprintf(cmd,"nano%s%s",quoted?" ":"",quoted?quoted:"");
+  if (quoted) my_free(quoted);
+  ret=do_system2(cmd);
+  my_free(cmd);
+  return ret==0?0:1;
+}
+
+
+static int do_expander(char *filename) /* open Expander */
+{
+  char *quoted=NULL,*cmd;
+  int ret;
+
+  if (access("/boot/system/apps/Expander",X_OK)!=0) return 1;
+  if (filename && *filename) quoted=shell_quote(filename);
+  cmd=my_malloc((quoted?strlen(quoted):0)+80);
+  sprintf(cmd,"/boot/system/apps/Expander%s%s &",quoted?" ":"",quoted?quoted:"");
+  if (quoted) my_free(quoted);
+  ret=do_system2(cmd);
+  my_free(cmd);
+  return ret==0?0:1;
 }
 
 

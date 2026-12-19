@@ -97,6 +97,29 @@ end sub
 Almost always you should just write the subroutine's name directly; use `execute`
 when the name is data.
 
+## nano
+
+`nano file$` opens `file$` in the nano text editor in the current Terminal
+window. Without an argument, `nano` starts the editor with no file loaded. If
+the program has no Terminal window (a GUI program), a new Terminal window opens.
+`nano` returns 0 on success and 1 on failure; `x = nano` is valid.
+
+```basic
+x = nano "notes.txt"
+if (x <> 0) print "nano did not start"
+```
+
+## expander
+
+`expander file$` opens `file$` in Expander, the RenkuOS archive tool
+(`/boot/system/apps/Expander`). Without an argument it opens Expander with no
+file loaded. `expander` returns 0 on success and 1 on failure; `x = expander`
+is valid.
+
+```basic
+x = expander "archive.zip"
+```
+
 ## Reserved words
 
 Every command and function name is a keyword and cannot be used as a variable

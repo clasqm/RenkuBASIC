@@ -274,6 +274,11 @@ SVG return tSVG;
 MOUSE return tMOUSE;
 ISMOUSEIN return tISMOUSEIN;
 GET return tGETNUM;
+NANO return tNANO;
+EXPANDER return tEXPANDER;
+NOTIFY return tNOTIFY;
+FREEFILE return tFREEFILE;
+"LANGUAGE$" return tLANGUAGE;
 
 SIN return tSIN;
 ASIN return tASIN;
