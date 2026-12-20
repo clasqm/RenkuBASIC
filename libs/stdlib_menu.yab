@@ -108,7 +108,7 @@ DOCU print reverse "Press ESC to access the menu": print
 DOCU for f = 1 to 2: LoremIpsum(): next f
 DOCU while (m$ <> "esc"): m$ = inkey$ : wend
 DOCU a$ = Pmenu$( "The Menu!", "File Edit Search View Window Help")
-DOCU a$ = StripLF$(a$) //get rid of unwanted LF
+DOCU a$ = chomp$(a$) //get rid of unwanted LF
 DOCU clear screen: print: print: 
 DOCU for f = 1 to 2: LoremIpsum(): next f   //recreate screen
 DOCU Print reverse at (0,0) "   You selected " + a$ + "   "
@@ -156,7 +156,7 @@ DOCU #!  renkubasic
 DOCU import stdlib_core: import stdlib_menu: clear screen
 DOCU print reverse "Press ESC to access the menu": print
 DOCU while (m$ <> "esc"): m$ = inkey$ : wend
-DOCU d$ = StripLF$(system$("pwd"))
+DOCU d$ = chomp$(system$("pwd"))
 DOCU a$ = PmenuDir$( "Directories in " + d$)
 DOCU clear screen
 DOCU Print reverse " You selected " + d$ + "/" + a$ : 
@@ -174,7 +174,7 @@ EXPORT SUB PmenuDir$ (Title$, InitialDir$)
 	Executable$ = Executable$ + ("ls -d */ | stdlib_pmenu")
 	Executable$ = Executable$ + " -p " + chr$(34) + Title$ + chr$(34)
 	Executable$ = system$(Executable$)
-	Executable$ = stdlib_core.StripLF$(Executable$)
+	Executable$ = chomp$(Executable$)
 	if instr(Executable$, "/") Executable$ = mid$(Executable$, 1, instr(Executable$, "/") -1)
 	return Executable$
 END SUB

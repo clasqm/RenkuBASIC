@@ -1,0 +1,23 @@
+2026-12-20
+
+Deprecated StripLF$() in the stdlib_core library in favour of the built-in CHOMP$()
+
+2026-12-19
+RenkuBASIC 1.8.3.1 adds five built-in commands and functions:
+
+- `nano file$` opens a file, or no file, in the nano text editor. It runs in the current Terminal, or opens a new Terminal window for a GUI program. It returns 0 on success and 1 on failure.
+- `expander file$` opens a file, or no file, in Expander. It returns 0 on success and 1 on failure.
+- `notify text$` sends a notification through the RenkuOS notification server. It returns 1 without text or on failure, and 0 on success.
+- `freefile` returns the number of the lowest file handle that is not in use.
+- `language$` returns the current system language code, such as `en`, `de` or `fr`.
+
+The new built-ins replace these standard library helpers, which are now marked as deprecated: `OpenNano()`, `OpenNanoNewTerm()`, `OpenNanoWithFile(a$)`, `OpenNanoNewTermWithFile(a$)`, `OpenExpander()`, `OpenExpanderWithFile(a$)`, `Notify()`, `FreeFile()` and `GetLanguage$()`.
+
+2026-12-05
+1.8.3.0-2
+Cleaned up the Documentation - graphics were showing up in the tables of content.
+
+2026-12-05
+Our initial release 1.8.3.0-1 is a rebrand of yab with better documentation (we like to think), a few bug fixes and a huge user library. This initial version will only be available as a GitHub release. It is meant for testing and refinement.
+
+Once we have gotten over the teething problems and start adding new features, RenkuBASIC will be listed on the Spritz repository.

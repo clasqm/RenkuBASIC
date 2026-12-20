@@ -124,7 +124,7 @@ DOCU
 DOCU ![](imgs/core_date.png)
 DOCU 
 EXPORT SUB DateISO$()
-	return StripLF$(system$("date -u +" + chr$(34) + "%Y-%m-%dT%H:%M:%S.%3N%Z" + chr$(34)))
+	return chomp$(system$("date -u +" + chr$(34) + "%Y-%m-%dT%H:%M:%S.%3N%Z" + chr$(34)))
 END SUB
 REM ===============================================
 
@@ -152,7 +152,7 @@ EXPORT SUB GetKey$(timeout)
 		tempval$ = "stdlib_inkey " + str$(timeout)
 	endif
 	tempval$ = system$(tempval$)
-	return StripLF$(tempval$)
+	return chomp$(tempval$)
 END SUB
 REM ===============================================
 
@@ -168,7 +168,7 @@ REM DOCU
 REM DOCU **Usage**: `a$ = GetLanguage()`
 REM DOCU 
 REM EXPORT SUB GetLanguage$()
-REM 	return StripLF$(system$("locale -l"))
+REM 	return chomp$(system$("locale -l"))
 REM END SUB
 REM ===============================================
 
@@ -184,7 +184,7 @@ DOCU
 DOCU **Example:** see `DateISO$()` above
 DOCU 
 EXPORT SUB DatePosix$()
-	return StripLF$(system$("date"))
+	return chomp$(system$("date"))
 END SUB
 REM ===============================================
 
@@ -206,7 +206,7 @@ EXPORT SUB FindTempDir$ ()
 REM THIS SHOULD WORK!!!!!!!!!
 REM	local Executable$, Result$
 REM Executable$ = "finddir B_COMMON_TEMP_DIRECTORY"
-REM	Result$ = StripLF$(system$ (Executable$))
+REM	Result$ = chomp$(system$ (Executable$))
 REM	return Result$
 REM OK, let's try it this way
 	local Executable$, Result$, handle
@@ -216,7 +216,7 @@ REM Don't use Freefile () here or we'll get into a loop
 	handle = Open(Executable$, "w")
 	print #handle "echo $(finddir B_COMMON_TEMP_DIRECTORY)"
 	close #handle
-	Result$ = StripLF$(system$ ("sh " + Executable$))
+	Result$ = chomp$(system$ ("sh " + Executable$))
 	system ("rm -f " + Executable$)
 	return Result$
 END SUB
@@ -377,13 +377,13 @@ DOCU
 DOCU **Usage**: `a$ = MkTempDir$()`
 DOCU 
 EXPORT SUB MkTempDir$()
-	return StripLF$(system$("mktemp -d"))
+	return chomp$(system$("mktemp -d"))
 END SUB
 EXPORT SUB MKTEMPDIR$()
-	return StripLF$(system$("mktemp -d"))
+	return chomp$(system$("mktemp -d"))
 END SUB
 EXPORT SUB mktempdir$()
-	return StripLF$(system$("mktemp -d"))
+	return chomp$(system$("mktemp -d"))
 END SUB
 REM ===============================================
 
@@ -398,7 +398,7 @@ DOCU
 DOCU **Usage**: `a$ = MkTempFile$()`
 DOCU 
 EXPORT SUB MkTempFile$()
-	return StripLF$(system$("mktemp"))
+	return chomp$(system$("mktemp"))
 END SUB
 REM ===============================================
 
@@ -504,7 +504,7 @@ DOCU
 DOCU Use TOKEN or SPLIT to get the bit you need, then VAL to transform it into a numeric value.
 DOCU 
 EXPORT SUB ScreenMode$()
-	return StripLF$(system("screenmode -s"))
+	return chomp$(system("screenmode -s"))
 END SUB
 REM ===============================================
 
@@ -544,28 +544,31 @@ REM ===============================================
 DOCU ## StripLF$()
 REM ===============================================
 DOCU 
-DOCU If a function or subroutine returns a string with an unwanted LF at the end
-DOCU (it shouldn't, but ...) this willl get rid of it.
-DOCU It also checks for CR endings if you are reading data from DOS/Windows files.
-DOCU The built-in STRIP (or RSTRIP) will also do this, but perhaps you want to
-DOCU keep the spaces and tabs?
-DOCU 
-DOCU **Usage**:	`a$ = StripLF$(Other_Function)`  
-DOCU or  
-DOCU `a$ = Other_Function(parameters)`  
-DOCU `a$ = StripLF$(a$)`
-DOCU 
-DOCU This routine is used extensively in other libraries.
-DOCU 
-EXPORT SUB StripLF$(thestring$)
-If right$(thestring$, 1) = chr$(13) then
-	thestring$ = left$(thestring$, len(thestring$) - 1)
-endif
-If right$(thestring$, 1) = chr$(10) then
-	thestring$ = left$(thestring$, len(thestring$) - 1)
-endif
-return thestring$
-END sub
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in function CHOMP$() instead
+DOCU
+REM DOCU If a function or subroutine returns a string with an unwanted LF at the end
+REM DOCU (it shouldn't, but ...) this willl get rid of it.
+REM DOCU It also checks for CR endings if you are reading data from DOS/Windows files.
+REM DOCU The built-in STRIP (or RSTRIP) will also do this, but perhaps you want to
+REM DOCU keep the spaces and tabs?
+REM DOCU 
+REM DOCU **Usage**:	`a$ = StripLF$(Other_Function)`  
+REM DOCU or  
+REM DOCU `a$ = Other_Function(parameters)`  
+REM DOCU `a$ = StripLF$(a$)`
+REM DOCU 
+REM DOCU This routine is used extensively in other libraries.
+REM DOCU 
+REM EXPORT SUB StripLF$(thestring$)
+REM If right$(thestring$, 1) = chr$(13) then
+REM 	thestring$ = left$(thestring$, len(thestring$) - 1)
+REM endif
+REM If right$(thestring$, 1) = chr$(10) then
+REM 	thestring$ = left$(thestring$, len(thestring$) - 1)
+REM endif
+REM return thestring$
+REM END sub
 REM ===============================================
 
 REM ===============================================
@@ -615,7 +618,7 @@ DOCU
 DOCU **Usage**: `a = TermHeight()`
 DOCU 
 EXPORT SUB TermHeight()
-	return val(StripLF$(system$("tput init && sleep 0.1 && tput lines")))
+	return val(chomp$(system$("tput init && sleep 0.1 && tput lines")))
 END SUB
 REM ===============================================
 
@@ -660,7 +663,7 @@ DOCU
 DOCU **Usage**: `a = TermWidth()`
 DOCU 
 EXPORT SUB TermWidth()
-	return val(StripLF$(system$("tput init && sleep 0.1 && tput cols")))
+	return val(chomp$(system$("tput init && sleep 0.1 && tput cols")))
 END SUB
 REM ===============================================
 
@@ -728,7 +731,7 @@ END SUB
 REM Undocumented for compatibility with old programs of mine
 
 EXPORT SUB WhereAmI$()
-	return StripLF$(system$("pwd -P"))
+	return chomp$(system$("pwd -P"))
 END SUB
 
 

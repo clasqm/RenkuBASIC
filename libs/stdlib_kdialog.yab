@@ -163,7 +163,7 @@ DOCU
 DOCU - **Title$** - Will be printed in the widget's tab. Can be an empty string.
 DOCU - **Textfile$** - file that Will be printed in the widget
 DOCU 
-DOCU **Example**: `KdlgTextBox ("Programming Inception", "bsnj_kdialog.yab"))`
+DOCU **Example**: `KdlgTextBox ("Programming Inception", "stdlib_kdialog.yab"))`
 DOCU 
 DOCU ![](imgs/kdialog_textbox.png)
 DOCU 

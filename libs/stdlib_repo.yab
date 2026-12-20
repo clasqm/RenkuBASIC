@@ -18,7 +18,6 @@ DOCU range of uses will most likely end up with a library of its own.
 DOCU 
 DOCU To use this library put the following commands early in your code:
 DOCU 
-DOCU `import stdlib_core`  
 DOCU `import stdlib_repo`
 DOCU 
 DOCU ----------------------------------------------
@@ -52,7 +51,7 @@ DOCU **Example**:
 DOCU 
 DOCU ```
 DOCU #!  renkubasic
-DOCU import stdlib_core: import stdlib_repo: clear screen
+DOCU import stdlib_repo: clear screen
 DOCU print Weather$("London,UK", 1)
 DOCU print Weather$("Auckland,NZ", 0)
 DOCU print Weather$("Osaka, JP")

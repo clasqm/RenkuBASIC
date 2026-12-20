@@ -64,7 +64,7 @@ EXPORT SUB HD_Checkbox$ (tab, Msg$, Options$, Title$)
 	Executable$ = Executable$ + " --checkbox " + chr$(34) + Msg$ + chr$(34) + " " + Options$
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
-	return bsnj_core.StripLF$(system$(Executable$))
+	return chomp$(system$(Executable$))
 END SUB
 REM ============================
 
@@ -97,7 +97,7 @@ EXPORT SUB HD_Color$ (tab, Msg$, Title$)
 	Executable$ = Executable$ + " --color " + chr$(34) + Msg$ + chr$(34)
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
-	return bsnj_core.StripLF$(system$(Executable$))
+	return chomp$(system$(Executable$))
 END SUB
 REM ============================
 
@@ -162,7 +162,7 @@ EXPORT SUB HD_Input$ (tab, Msg$, Title$)
 	Executable$ = Executable$ + " --input " + chr$(34) + Msg$ + chr$(34)
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
-	return bsnj_core.StripLF$(system$(Executable$))
+	return chomp$(system$(Executable$))
 END SUB
 REM ============================
 
@@ -200,7 +200,7 @@ EXPORT SUB HD_Radiobox$ (tab, Msg$, Options$, Title$)
 	Executable$ = Executable$ + " --radio " + chr$(34) + Msg$ + chr$(34) + " " + Options$
 	if tab = 0 Executable$ = Executable$ + " -m"
 	if Title$ <> "" Executable$ = Executable$ + " -t " + chr$(34) + Title$ + chr$(34)
-	return bsnj_core.StripLF$(system$(Executable$))
+	return chomp$(system$(Executable$))
 END SUB
 REM ============================
 

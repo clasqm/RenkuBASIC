@@ -13,7 +13,6 @@ DOCU These routines will NOT check for the availability of *shanty*.
 DOCU 
 DOCU To use this library put the following commands early in your code:
 DOCU 
-DOCU `import stdlib_core`  
 DOCU `import stdlib_shanty`
 DOCU 
 DOCU ---------------------------------------------------------------
@@ -167,7 +166,7 @@ DOCU **Example**:
 DOCU 
 DOCU ```
 DOCU #!  renkubasic
-DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU import stdlib_shanty:clear screen
 DOCU FTitle$ = "Pick a file"
 DOCU print ShantyOpenFile$(FTitle$)
 DOCU ```
@@ -198,7 +197,7 @@ DOCU **Example**:
 DOCU 
 DOCU ```
 DOCU #!  renkubasic
-DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU import stdlib_shanty:clear screen
 DOCU DTitle$ = "Pick a folder"
 DOCU print ShantyOpenFolder$(DTitle$)
 DOCU ```
@@ -262,7 +261,7 @@ DOCU **Example**:
 DOCU 
 DOCU ```
 DOCU #!  renkubasic
-DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU import stdlib_shanty:clear screen
 DOCU FTitle$ = "Save a file"
 DOCU print ShantySaveFile$(FTitle$, "test.txt")
 DOCU ```
@@ -295,7 +294,7 @@ DOCU **Example**:
 DOCU 
 DOCU ```
 DOCU #!  renkubasic
-DOCU import stdlib_core: import stdlib_shanty:clear screen
+DOCU import stdlib_shanty:clear screen
 DOCU DTitle$ = "Create a folder"
 DOCU print ShantySaveFolder$(DTitle$, "testing")
 DOCU ```

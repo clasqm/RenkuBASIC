@@ -16,7 +16,7 @@ DOCU just after the widget is drawn, and sometimes an extra white line too.
 DOCU The only way around this is to make the entire
 DOCU widget fullscreen, which doesn't work for all of them. If you can live with that,
 DOCU `dialog` is the fastest set of widgets to use (except for the ones in 
-DOCU `bsnji_native`, nudge budge wink wink).
+DOCU `stdlib_native`, nudge budge wink wink).
 DOCU 
 DOCU If you want to change the colors of `dialog widgets`, you will have to
 DOCU write your own `dialogrc` file.
@@ -91,7 +91,7 @@ EXPORT SUB DialogEditBox$(FileToEdit$, Title$, editable)
 	else
 		tempval$ = tempval$ + 	" --editbox "  + chr$(34) + FileToEdit$ + chr$(34)
 	endif
-	tempval$ = tempval$ + " " + stdlib_core.StripLF$(system$("tput lines")) + " " + stdlib_core.StripLF$(system$("tput cols"))
+	tempval$ = tempval$ + " " + chomp$(system$("tput lines")) + " " + chomp$(system$("tput cols"))
  	tempval$ = system$(tempval$)
 	return tempval$
 END SUB
@@ -141,7 +141,7 @@ EXPORT SUB DialogInputBox$(text$, ok$, cancel$)
 	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34) 
 	if cancel$ <> "" dothis$ = dothis$ + " --cancel-label " + chr$(34) + cancel$ + chr$(34) 
 	dothis$ = dothis$ + " --inputbox " + chr$(34) + text$ + chr$(34) + " 0 0  2>" + stdlib_dialog_reserved$
-	dothis$ = stdlib_core.StripLF$(dothis$)
+	dothis$ = chomp$(dothis$)
 	system(dothis$)
 	return stdlib_core.CatTextfile$(stdlib_dialog_reserved$)
 END SUB
@@ -206,7 +206,7 @@ EXPORT SUB DialogPasswordBox$(text$, ok$, cancel$)
 	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34) 
 	if cancel$ <> "" dothis$ = dothis$ + " --cancel-label " + chr$(34) + cancel$ + chr$(34) 
 	dothis$ = dothis$ + " --passwordbox " + chr$(34) + text$ + chr$(34) + " 0 0  2>" + stdlib_dialog_reserved$
-	dothis$ = stdlib_core.StripLF$(dothis$)
+	dothis$ = chomp$(dothis$)
 	system(dothis$)
 	return stdlib_core.CatTextfile$(stdlib_dialog_reserved$)
 END SUB

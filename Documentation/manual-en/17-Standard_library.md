@@ -13,9 +13,8 @@
 ## Introduction
 
 This is the documentation for the standard libraries of RenkuBASIC.
-These libraries were converted from an earlier set called Basenji
-for the CLI-only yabasic dialect. Traces of this origin may 
-persist in the documentation.
+These libraries were converted from an earlier set called *Basenji*
+for the CLI-only *yabasic* dialect. Before that, some parts were known as *Basku* and were written for the *bas* dialect. Traces of this origin may persist in the documentation.
 
 ## Libraries:
 
@@ -25,9 +24,8 @@ are available. Those routines will not disappear in later
 versions, but will be joined by new ones exploring other 
 aspects of `dialog`.
 
-Many functionalities that you see here will later be 
-incorporated into RenkuBASIC itself. There will be 
-documentation regarding any transitional measures.
+Many functionalities that you see here will later be incorporated into RenkuBASIC itself. In fact, one of the main focus points of RenkuBASIC development is to take features out of the standard library, make them features of the language itself and deprecate the library equivalents. There will be 
+documentation regarding any transitional measures. This process has already begun.
 
 ### stdlib_colors.yab: Color-related subroutines
 

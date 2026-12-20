@@ -12,9 +12,8 @@ DOCU
 DOCU Sure, you can do it with PRINT AT. This is easier. Keep in mind
 DOCU that `tput` starts counting at 0,0 in the top left corner.
 DOCU 
-DOCU To use this library put the following commands early in your code:
+DOCU To use this library put the following command early in your code:
 DOCU 
-DOCU `import stdlib_core`  
 DOCU `import stdlib_cursor`
 DOCU 
 DOCU ---------------------------------------------------------------

@@ -13,9 +13,8 @@ DOCU **or** that are bundled with RenkuBASIC. Instructions follow for every rout
 DOCU 
 DOCU You will have to ensure that your user has the underlying utilities. 
 DOCU 
-DOCU To use this library put the following commands early in your code:
+DOCU To use this library put the following command early in your code:
 DOCU 
-DOCU `import stdlib_core`  
 DOCU `import stdlib_foreign`
 DOCU 
 DOCU ---------------------------------------------------------------
@@ -66,7 +65,7 @@ DOCU
 DOCU **Example**
 DOCU 
 DOCU ```
-DOCU import stdlib_core: import stdlib_foreign
+DOCU import stdlib_foreign
 DOCU ButtonBox("This is a test", "Editor StyledEdit Browser WebPositive Updater SoftwareUpdater")
 DOCU ```
 DOCU 
