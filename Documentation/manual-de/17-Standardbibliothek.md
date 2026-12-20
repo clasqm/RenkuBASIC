@@ -13,8 +13,9 @@
 ## Einleitung
 
 Dies ist die Dokumentation der Standardbibliotheken von RenkuBASIC.
-Diese Bibliotheken wurden aus einer früheren Sammlung namens Basenji
-für den reinen CLI-Dialekt yabasic umgewandelt. Spuren dieser Herkunft
+Diese Bibliotheken wurden aus einer früheren Sammlung namens *Basenji*
+für den reinen CLI-Dialekt *yabasic* umgewandelt. Davor hießen einige Teile
+*Basku* und waren für den Dialekt *bas* geschrieben. Spuren dieser Herkunft
 können in der Dokumentation erhalten bleiben.
 
 ## Bibliotheken:
@@ -24,8 +25,7 @@ sehen Sie vielleicht, dass nur einige Funktionen des Dienstprogramms `dialog`
 verfügbar sind. Diese Routinen werden in späteren Versionen nicht verschwinden,
 sondern durch neue ergänzt, die andere Aspekte von `dialog` erkunden.
 
-Viele Funktionen, die Sie hier sehen, werden später in RenkuBASIC selbst
-aufgenommen. Zu allen Übergangsmaßnahmen wird es Dokumentation geben.
+Viele Funktionen, die Sie hier sehen, werden später in RenkuBASIC selbst aufgenommen. Tatsächlich ist einer der Hauptschwerpunkte der RenkuBASIC-Entwicklung, Features aus der Standardbibliothek herauszunehmen, sie zu Features der Sprache selbst zu machen und die Bibliotheks-Entsprechungen zu veralten. Zu allen Übergangsmaßnahmen wird es Dokumentation geben. Dieser Prozess hat bereits begonnen.
 
 ### stdlib_colors.yab: Farbbezogene Unterprogramme
 

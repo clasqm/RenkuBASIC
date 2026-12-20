@@ -14,8 +14,9 @@
 
 Ceci est la documentation des bibliothèques standard de RenkuBASIC.
 Ces bibliothèques ont été converties depuis un ensemble plus ancien appelé
-Basenji, pour le dialecte yabasic réservé à la ligne de commande. Des traces de
-cette origine peuvent rester dans la documentation.
+*Basenji*, pour le dialecte *yabasic* réservé à la ligne de commande. Avant
+cela, certaines parties étaient appelées *Basku* et étaient écrites pour le
+dialecte *bas*. Des traces de cette origine peuvent rester dans la documentation.
 
 ## Bibliothèques :
 
@@ -25,9 +26,7 @@ sont disponibles. Ces routines ne disparaîtront pas dans les versions
 suivantes, mais seront rejointes par de nouvelles qui explorent d'autres
 aspects de `dialog`.
 
-Beaucoup de fonctionnalités que vous voyez ici seront plus tard
-intégrées à RenkuBASIC lui-même. Il y aura de la documentation
-sur toute mesure transitoire.
+Beaucoup de fonctionnalités que vous voyez ici seront plus tard intégrées à RenkuBASIC lui-même. En fait, l'un des principaux axes de développement de RenkuBASIC est de retirer des fonctionnalités de la bibliothèque standard, d'en faire des fonctionnalités du langage lui-même et de déprécier les équivalents de la bibliothèque. Il y aura de la documentation sur toute mesure transitoire. Ce processus a déjà commencé.
 
 ### stdlib_colors.yab : sous-programmes pour les couleurs
 

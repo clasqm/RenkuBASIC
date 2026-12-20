@@ -13,9 +13,10 @@
 ## Introduzione
 
 Questa è la documentazione delle librerie standard di RenkuBASIC.
-Queste librerie derivano da un insieme precedente chiamato Basenji,
-per il dialetto yabasic riservato alla CLI. Tracce di questa origine possono
-restare nella documentazione.
+Queste librerie derivano da un insieme precedente chiamato *Basenji*,
+per il dialetto *yabasic* riservato alla CLI. Prima di allora, alcune parti
+erano chiamate *Basku* ed erano scritte per il dialetto *bas*. Tracce di questa
+origine possono restare nella documentazione.
 
 ## Librerie:
 
@@ -25,9 +26,7 @@ sono disponibili. Quelle routine non spariranno nelle versioni
 successive, ma si aggiungeranno a nuove che esplorano altri
 aspetti di `dialog`.
 
-Molte funzionalità che vedete qui saranno in seguito
-incorporate in RenkuBASIC stesso. Ci sarà documentazione
-riguardo a qualsiasi misura transitoria.
+Molte funzionalità che vedete qui saranno in seguito incorporate in RenkuBASIC stesso. Infatti, uno dei principali punti focali dello sviluppo di RenkuBASIC è togliere funzionalità dalla libreria standard, renderle funzionalità del linguaggio stesso e deprecare gli equivalenti della libreria. Ci sarà documentazione riguardo a qualsiasi misura transitoria. Questo processo è già iniziato.
 
 ### stdlib_colors.yab: sottoprogrammi per i colori
 
