@@ -240,7 +240,7 @@ trailing newline.
 |`userlibdir$`|the directory that contains the RenkuBASIC libraries, such as the standard libraries|
 |`desktopdir$`|the desktop directory (`B_DESKTOP_DIRECTORY`)|
 |`trashdir$`|the system trash directory (`B_TRASH_DIRECTORY`)|
-|`tempdir$`|the common temporary directory (`B_COMMON_TEMP_DIRECTORY`)|
+|`tempdir$`|the system temporary directory (`B_SYSTEM_TEMP_DIRECTORY`)|
 
 Direct mode is running RenkuBASIC without a program file. `currentdir$` is a
 string variable, not a constant. It holds the active directory, like

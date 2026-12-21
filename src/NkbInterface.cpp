@@ -13164,7 +13164,7 @@ const char* yi_GetStandardDirectory(const char* which, YabInterface* yab)
 		else if (strcmp(which, "trashdir") == 0)
 			whichDir = B_TRASH_DIRECTORY;
 		else if (strcmp(which, "tempdir") == 0)
-			whichDir = B_COMMON_TEMP_DIRECTORY;
+			whichDir = B_SYSTEM_TEMP_DIRECTORY;
 		else
 			known = false;
 		if (known) {
