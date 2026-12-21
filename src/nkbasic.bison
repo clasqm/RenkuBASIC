@@ -379,9 +379,7 @@ statement:  /* empty */
   | tSCREENBLANKER {create_function(fSCREENBLANKER);add_command(cPOP,NULL);}
   | tSCREENSHOT string_expression {create_function(fSCREENSHOT1);add_command(cPOP,NULL);}
   | tKILL string_expression {create_function(fKILL);add_command(cPOP,NULL);}
-  | tKILL '(' string_expression ')' {create_function(fKILL);add_command(cPOP,NULL);}
   | tTRASH string_expression {create_function(fTRASH);add_command(cPOP,NULL);}
-  | tTRASH '(' string_expression ')' {create_function(fTRASH);add_command(cPOP,NULL);}
   | tCLS {add_command(cCLEARSCR,NULL);}
   | tCLS '(' ')' {add_command(cCLEARSCR,NULL);}
   | tCURRENTDIR tEQU string_expression {add_command(cPOP,NULL);}
@@ -591,9 +589,7 @@ expression: expression tOR {add_command(cORSHORT,NULL);pushlabel();} expression 
   | tSCREENBLANKER {create_function(fSCREENBLANKER);}
   | tSCREENSHOT string_expression {create_function(fSCREENSHOT1);}
   | tKILL string_expression {create_function(fKILL);}
-  | tKILL '(' string_expression ')' {create_function(fKILL);}
   | tTRASH string_expression {create_function(fTRASH);}
-  | tTRASH '(' string_expression ')' {create_function(fTRASH);}
   | tFREEFILE {create_function(fFREEFILE);}
   | tFREEFILE '(' ')' {create_function(fFREEFILE);}
   | number {create_pushdbl($1);}

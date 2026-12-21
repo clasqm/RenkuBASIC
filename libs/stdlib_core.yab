@@ -208,7 +208,7 @@ REM DOCU
 REM EXPORT SUB FindTempDir$ ()
 REM THIS SHOULD WORK!!!!!!!!!
 REM	local Executable$, Result$
-REM Executable$ = "finddir B_COMMON_TEMP_DIRECTORY"
+REM Executable$ = "finddir B_SYSTEM_TEMP_DIRECTORY"
 REM	Result$ = chomp$(system$ (Executable$))
 REM	return Result$
 REM OK, let's try it this way
@@ -217,7 +217,7 @@ REM 	Executable$ = "/boot/home/temp.sh"
 REM would rather put this in temp, but we don't officially know where that is yet!
 REM Don't use Freefile () here or we'll get into a loop
 REM 	handle = Open(Executable$, "w")
-REM 	print #handle "echo $(finddir B_COMMON_TEMP_DIRECTORY)"
+REM 	print #handle "echo $(finddir B_SYSTEM_TEMP_DIRECTORY)"
 REM 	close #handle
 REM 	Result$ = chomp$(system$ ("sh " + Executable$))
 REM 	system ("rm -f " + Executable$)
