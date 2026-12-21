@@ -513,6 +513,10 @@ extern int yi_DrawGet4(double x, double y, const char* option, const char* view,
 extern void yi_exit(int code, YabInterface *yab);
 extern void yi_Launch(const char* strg, YabInterface *yab);
 extern int yi_Notify(const char* text, YabInterface *yab);
+extern int yi_ScreenshotFull(const char* destination, YabInterface *yab);
+extern int yi_KillFile(const char* filename, YabInterface *yab);
+extern int yi_TrashFile(const char* filename, YabInterface *yab);
+extern const char* yi_GetStandardDirectory(const char* which, YabInterface *yab);
 extern const int yi_IsMouseIn(const char* view, YabInterface* yab);
 extern const char* yi_GetMouseIn(YabInterface* yab);
 extern const char* yi_GetMouseMessages(const char* view, YabInterface* yab);

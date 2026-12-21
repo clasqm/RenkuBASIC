@@ -293,8 +293,9 @@ enum streammodes { /* ways to access a stream */
 enum functions { /* functions in yabasic (sorted by number of arguments) */
   fRAN2,fDATE,fTIME,fMESSAGE,fNUMWINDOWS,fCLIPBOARDPASTE,fISCOMPUTERON,fMOUSEMOVE, fPCWORKSPACES, fAVAILABLETIMEZONES, fDEFAULTTIMEZONE, 
   fNANO0,fEXPANDER0,fNOTIFY0,fFREEFILE,fLANGUAGE0,
+  fSCREENBLANKER,fPROGRAMDIR,fSTARTDIR,fBINDIR,fSYSLIBDIR,fUSERLIBDIR,fDESKTOPDIR,fTRASHDIR,fTEMPDIR,fCURRENTDIR,
   fZEROARGS,
-  fNANO1,fEXPANDER1,fNOTIFY1,
+  fNANO1,fEXPANDER1,fNOTIFY1,fSCREENSHOT1,fKILL,fTRASH,
   fINKEY,/* fMOUSEX,fMOUSEY,fMOUSEB,fMOUSEMOD,*/
   fSIN,fASIN,fCOS,fACOS,fTAN,
   fATAN,fSYSTEM,fSYSTEM2,fPEEK,fPEEK2,fPEEK4,fTELL,fEXP,fLOG,fLEN,fSTR,
@@ -529,6 +530,7 @@ char *strip(char *); /* strip off to minimal name */
 void do_error(struct command *); /* issue user defined error */
 void create_docu(char *); /* create command 'docu' */
 extern void add_variables(char *); /* add pi and e to symbol table */
+void init_dir_constants(const char *program_file, int direct_mode, YabInterface *yab); /* store directory constants at startup */
 void compile(void); /* create a subroutine at runtime */
 void create_execute(int); /* create command 'cEXECUTE' */
 void execute(struct command *); /* execute a subroutine */

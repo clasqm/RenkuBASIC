@@ -131,6 +131,8 @@ void report_missing(int severity,char *text) {
 %token tMESSAGE tIMAGE tSVG tTRANSLATE tGET tMOUSE tISMOUSEIN tREGION
 %token tKEYBOARD tPASTE tGETNUM
 %token tNANO tEXPANDER tNOTIFY tFREEFILE tLANGUAGE
+%token tSCREENBLANKER tKILL tTRASH tCLS
+%token tPROGRAMDIR tSTARTDIR tBINDIR tSYSLIBDIR tUSERLIBDIR tDESKTOPDIR tTRASHDIR tTEMPDIR tCURRENTDIR
 %token tBFILESIZE tBDIRSIZE tBFILECOPY tBFILELINK tBFILEDIREXISTS tBFILEDELETE
 
 %left tOR
@@ -374,6 +376,16 @@ statement:  /* empty */
   | tSPINCONTROL coordinates ',' string_expression ',' string_expression ',' expression ',' expression ',' expression ',' string_expression {add_command(cSPINCONTROL1,NULL);}
   | tSPINCONTROL tSET string_expression ',' expression {add_command(cSPINCONTROL2,NULL);}
   | tCLIPBOARD tCOPY string_expression {add_command(cCLIPBOARDCOPY,NULL);}
+  | tSCREENBLANKER {create_function(fSCREENBLANKER);add_command(cPOP,NULL);}
+  | tSCREENSHOT string_expression {create_function(fSCREENSHOT1);add_command(cPOP,NULL);}
+  | tKILL string_expression {create_function(fKILL);add_command(cPOP,NULL);}
+  | tKILL '(' string_expression ')' {create_function(fKILL);add_command(cPOP,NULL);}
+  | tTRASH string_expression {create_function(fTRASH);add_command(cPOP,NULL);}
+  | tTRASH '(' string_expression ')' {create_function(fTRASH);add_command(cPOP,NULL);}
+  | tCLS {add_command(cCLEARSCR,NULL);}
+  | tCLS '(' ')' {add_command(cCLEARSCR,NULL);}
+  | tCURRENTDIR tEQU string_expression {add_command(cPOP,NULL);}
+  | tLET tCURRENTDIR tEQU string_expression {add_command(cPOP,NULL);}
   | tNANO {create_function(fNANO0);add_command(cPOP,NULL);}
   | tNANO '(' ')' {create_function(fNANO0);add_command(cPOP,NULL);}
   | tNANO string_expression {create_function(fNANO1);add_command(cPOP,NULL);}
@@ -476,6 +488,24 @@ string_function: tLEFT '(' string_expression ',' expression ')' {create_function
   | tCHR '(' expression ')' {create_function(fCHR);}
   | tLANGUAGE {create_function(fLANGUAGE0);}
   | tLANGUAGE '(' ')' {create_function(fLANGUAGE0);}
+  | tPROGRAMDIR {create_function(fPROGRAMDIR);}
+  | tPROGRAMDIR '(' ')' {create_function(fPROGRAMDIR);}
+  | tSTARTDIR {create_function(fSTARTDIR);}
+  | tSTARTDIR '(' ')' {create_function(fSTARTDIR);}
+  | tBINDIR {create_function(fBINDIR);}
+  | tBINDIR '(' ')' {create_function(fBINDIR);}
+  | tSYSLIBDIR {create_function(fSYSLIBDIR);}
+  | tSYSLIBDIR '(' ')' {create_function(fSYSLIBDIR);}
+  | tUSERLIBDIR {create_function(fUSERLIBDIR);}
+  | tUSERLIBDIR '(' ')' {create_function(fUSERLIBDIR);}
+  | tDESKTOPDIR {create_function(fDESKTOPDIR);}
+  | tDESKTOPDIR '(' ')' {create_function(fDESKTOPDIR);}
+  | tTRASHDIR {create_function(fTRASHDIR);}
+  | tTRASHDIR '(' ')' {create_function(fTRASHDIR);}
+  | tTEMPDIR {create_function(fTEMPDIR);}
+  | tTEMPDIR '(' ')' {create_function(fTEMPDIR);}
+  | tCURRENTDIR {create_function(fCURRENTDIR);}
+  | tCURRENTDIR '(' ')' {create_function(fCURRENTDIR);}
   | tUPPER '(' string_expression ')' {create_function(fUPPER);}
   | tLOWER '(' string_expression ')' {create_function(fLOWER);}
   | tLTRIM '(' string_expression ')' {create_function(fLTRIM);}
@@ -558,6 +588,12 @@ expression: expression tOR {add_command(cORSHORT,NULL);pushlabel();} expression 
   | tNOTIFY {create_function(fNOTIFY0);}
   | tNOTIFY '(' ')' {create_function(fNOTIFY0);}
   | tNOTIFY string_expression {create_function(fNOTIFY1);}
+  | tSCREENBLANKER {create_function(fSCREENBLANKER);}
+  | tSCREENSHOT string_expression {create_function(fSCREENSHOT1);}
+  | tKILL string_expression {create_function(fKILL);}
+  | tKILL '(' string_expression ')' {create_function(fKILL);}
+  | tTRASH string_expression {create_function(fTRASH);}
+  | tTRASH '(' string_expression ')' {create_function(fTRASH);}
   | tFREEFILE {create_function(fFREEFILE);}
   | tFREEFILE '(' ')' {create_function(fFREEFILE);}
   | number {create_pushdbl($1);}

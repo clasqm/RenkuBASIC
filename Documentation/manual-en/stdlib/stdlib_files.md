@@ -70,12 +70,8 @@ Returns: 1 for yes, 0 for no
 
 ## Killfile()
 
-Delete a file
-
-**Usage**: KillFile(filename$)
-
-No, I won't make a version to delete a bunch of files. The possibility of encountering 
-spaces in the filenames is too much to deal with. Try a FOR...NEXT loop.
+THIS FUNCTION IS DEPRECATED
+Use the built in command KILL instead
 
 ## LineCount()
 

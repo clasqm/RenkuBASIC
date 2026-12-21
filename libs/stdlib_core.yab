@@ -188,38 +188,41 @@ EXPORT SUB DatePosix$()
 END SUB
 REM ===============================================
 
-REM ===============================================
 DOCU ## FindTempDir$()
 REM ===============================================
 DOCU 
-DOCU Find RenkuOS's TMP directory (it has been moved around, historically)
-DOCU 
-DOCU **Usage**: `a$ = FindTempDir$()`
-DOCU 
-DOCU Other standard directories that can be found by adapting this 
-DOCU routine can be viewed at:  
-DOCU [file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which](file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which)  
-DOCU or  
-DOCU [https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which](https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which)
-DOCU 
-EXPORT SUB FindTempDir$ ()
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in constant TEMPDIR$ instead
+DOCU
+REM ===============================================
+REM DOCU Find RenkuOS's TMP directory (it has been moved around, historically)
+REM DOCU 
+REM DOCU **Usage**: `a$ = FindTempDir$()`
+REM DOCU 
+REM DOCU Other standard directories that can be found by adapting this 
+REM DOCU routine can be viewed at:  
+REM DOCU [file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which](file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which)  
+REM DOCU or  
+REM DOCU [https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which](https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which)
+REM DOCU 
+REM EXPORT SUB FindTempDir$ ()
 REM THIS SHOULD WORK!!!!!!!!!
 REM	local Executable$, Result$
 REM Executable$ = "finddir B_COMMON_TEMP_DIRECTORY"
 REM	Result$ = chomp$(system$ (Executable$))
 REM	return Result$
 REM OK, let's try it this way
-	local Executable$, Result$, handle
-	Executable$ = "/boot/home/temp.sh"
+REM 	local Executable$, Result$, handle
+REM 	Executable$ = "/boot/home/temp.sh"
 REM would rather put this in temp, but we don't officially know where that is yet!
 REM Don't use Freefile () here or we'll get into a loop
-	handle = Open(Executable$, "w")
-	print #handle "echo $(finddir B_COMMON_TEMP_DIRECTORY)"
-	close #handle
-	Result$ = chomp$(system$ ("sh " + Executable$))
-	system ("rm -f " + Executable$)
-	return Result$
-END SUB
+REM 	handle = Open(Executable$, "w")
+REM 	print #handle "echo $(finddir B_COMMON_TEMP_DIRECTORY)"
+REM 	close #handle
+REM 	Result$ = chomp$(system$ ("sh " + Executable$))
+REM 	system ("rm -f " + Executable$)
+REM 	return Result$
+REM END SUB
 REM ============================================
 
 DOCU ## FreeFile()
@@ -728,11 +731,17 @@ EXPORT SUB Uname$()
 	return system$("uname -a")
 END SUB
 
-REM Undocumented for compatibility with old programs of mine
-
-EXPORT SUB WhereAmI$()
-	return chomp$(system$("pwd -P"))
-END SUB
+REM ===============================================
+DOCU ## WhereAmI$()
+REM ===============================================
+DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in variable CURRENTDIR$ instead
+DOCU
+REM ===============================================
+REM EXPORT SUB WhereAmI$()
+REM 	return chomp$(system$("pwd -P"))
+REM END SUB
 
 
 REM ===============================================

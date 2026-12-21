@@ -44,8 +44,8 @@ DOCU Your array should be global - I have had inconsistent results with local ar
 DOCU 
 EXPORT SUB ArraySort(z())
 	local tempfile1$, tempfile2$,upperlimit, handle, item$
-	tempfile1$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
-	tempfile2$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
+	tempfile1$ = tempdir$ + "/" + str$(int(ran(1000)))
+	tempfile2$ = tempdir$ + "/" + str$(int(ran(1000)))
 	upperlimit =arraysize(z(),1)
 	handle = open(tempfile1$,"w")
 	for f = 1 to upperlimit
@@ -75,8 +75,8 @@ DOCU Your array should be global - I have had inconsistent results with local ar
 DOCU 
 EXPORT SUB ArraySort$(z$())
 	local tempfile1$, tempfile2$,upperlimit, handle, item$
-	tempfile1$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
-	tempfile2$ = stdlib_core.FindTempDir$() + "/" + str$(int(ran(1000)))
+	tempfile1$ = tempdir$ + "/" + str$(int(ran(1000)))
+	tempfile2$ = tempdir$ + "/" + str$(int(ran(1000)))
 	upperlimit =arraysize(z$(),1)
 	handle = open(tempfile1$,"w")
 	for f = 1 to upperlimit

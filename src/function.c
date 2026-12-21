@@ -20,6 +20,10 @@
 #include "nkbasic.h"       /* all prototypes and structures */
 #endif
 
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
+
 
 /* ------------- external references ---------------- */
 
@@ -44,6 +48,9 @@ static int do_system2(char *); /* execute command as system */
 static char *shell_quote(const char *); /* quote a string for the shell */
 static int do_nano(char *); /* open nano in the terminal */
 static int do_expander(char *); /* open Expander */
+static int do_screenblanker(void); /* activate the screen saver */
+static char *trim_trailing_slash(const char *); /* copy a path without its trailing slash */
+static char *directory_of_path(const char *); /* get the directory part of a path */
 
 
 /* ------------- global variables ---------------- */
@@ -52,9 +59,89 @@ struct command *lastdata=NULL; /* used to associate all data-commands with each 
 static struct buff_chain *buffroot; /* start of sys-input buffer */
 static struct buff_chain **buffcurr; /* current entry in buff_chain */
 static int buffcount; /* number of filled buffers */
+static char *dir_program = NULL; /* programdir$ */
+static char *dir_start = NULL; /* startdir$ */
+static char *dir_bindir = NULL; /* bindir$ */
+static char *dir_syslibdir = NULL; /* syslibdir$ */
+static char *dir_userlibdir = NULL; /* userlibdir$ */
+static char *dir_desktopdir = NULL; /* desktopdir$ */
+static char *dir_trashdir = NULL; /* trashdir$ */
+static char *dir_tempdir = NULL; /* tempdir$ */
 
 
 /* ------------- subroutines ---------------- */
+
+
+static char *trim_trailing_slash(const char *path)
+{
+  char *result;
+  int len;
+
+  if (!path) return my_strdup("");
+  result=my_strdup((char *)path);
+  len=strlen(result);
+  while (len>1 && result[len-1]=='/') result[--len]='\0';
+  return result;
+}
+
+
+static char *directory_of_path(const char *path)
+{
+  char *copy,*slash;
+
+  if (!path || !*path) return my_strdup("");
+  copy=my_strdup((char *)path);
+  slash=strrchr(copy,'/');
+  if (!slash) {
+    my_free(copy);
+    return my_strdup("");
+  }
+  if (slash==copy)
+    copy[1]='\0';
+  else
+    *slash='\0';
+  return copy;
+}
+
+
+void init_dir_constants(const char *program_file, int direct_mode, YabInterface *yab)
+{
+  char cwd[PATH_MAX];
+  char resolved[PATH_MAX];
+  char joined[PATH_MAX*2];
+
+  if (!getcwd(cwd,sizeof(cwd))) cwd[0]='\0';
+
+  dir_start=trim_trailing_slash(direct_mode?"":cwd);
+
+  if (direct_mode || !program_file || !*program_file) {
+    dir_program=my_strdup("");
+  } else if (realpath(program_file,resolved)) {
+    dir_program=directory_of_path(resolved);
+  } else {
+    if (program_file[0]=='/')
+      snprintf(joined,sizeof(joined),"%s",program_file);
+    else
+      snprintf(joined,sizeof(joined),"%s/%s",cwd,program_file);
+    dir_program=directory_of_path(joined);
+  }
+
+  dir_bindir=my_strdup((char *)yi_GetStandardDirectory("bindir",yab));
+  dir_syslibdir=my_strdup((char *)yi_GetStandardDirectory("syslibdir",yab));
+  dir_userlibdir=trim_trailing_slash(library_path);
+  dir_desktopdir=my_strdup((char *)yi_GetStandardDirectory("desktopdir",yab));
+  dir_trashdir=my_strdup((char *)yi_GetStandardDirectory("trashdir",yab));
+  dir_tempdir=my_strdup((char *)yi_GetStandardDirectory("tempdir",yab));
+}
+
+
+static int do_screenblanker(void)
+{
+  return do_system2("screen_blanker >& /dev/null")==0?0:1;
+}
+
+
+
 
 
 void token(struct command *cmd) /* extract token from variable */
@@ -767,6 +854,66 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
       pointer[--len]='\0';
     result=stSTRING;
     break;
+  case fSCREENBLANKER:
+    value=do_screenblanker();
+    result=stNUMBER;
+    break;
+  case fSCREENSHOT1:
+    str=a1->pointer;
+    value=yi_ScreenshotFull(str,yab);
+    result=stNUMBER;
+    break;
+  case fKILL:
+    str=a1->pointer;
+    value=yi_KillFile(str,yab);
+    result=stNUMBER;
+    break;
+  case fTRASH:
+    str=a1->pointer;
+    value=yi_TrashFile(str,yab);
+    result=stNUMBER;
+    break;
+  case fPROGRAMDIR:
+    pointer=my_strdup(dir_program?dir_program:"");
+    result=stSTRING;
+    break;
+  case fSTARTDIR:
+    pointer=my_strdup(dir_start?dir_start:"");
+    result=stSTRING;
+    break;
+  case fBINDIR:
+    pointer=my_strdup(dir_bindir?dir_bindir:"");
+    result=stSTRING;
+    break;
+  case fSYSLIBDIR:
+    pointer=my_strdup(dir_syslibdir?dir_syslibdir:"");
+    result=stSTRING;
+    break;
+  case fUSERLIBDIR:
+    pointer=my_strdup(dir_userlibdir?dir_userlibdir:"");
+    result=stSTRING;
+    break;
+  case fDESKTOPDIR:
+    pointer=my_strdup(dir_desktopdir?dir_desktopdir:"");
+    result=stSTRING;
+    break;
+  case fTRASHDIR:
+    pointer=my_strdup(dir_trashdir?dir_trashdir:"");
+    result=stSTRING;
+    break;
+  case fTEMPDIR:
+    pointer=my_strdup(dir_tempdir?dir_tempdir:"");
+    result=stSTRING;
+    break;
+  case fCURRENTDIR: {
+    char cwdbuf[PATH_MAX];
+    if (getcwd(cwdbuf,sizeof(cwdbuf)))
+      pointer=trim_trailing_slash(cwdbuf);
+    else
+      pointer=my_strdup("");
+    result=stSTRING;
+    break;
+  }
   case fPEEK:
     str=a1->pointer;
     value=peek(str, yab);

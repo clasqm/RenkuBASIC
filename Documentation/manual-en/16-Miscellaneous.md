@@ -120,6 +120,42 @@ is valid.
 x = expander "archive.zip"
 ```
 
+## screenblanker
+
+`screenblanker` activates the current RenkuOS screen saver immediately. It
+works on the whole screen, not only on a Terminal, and the screen saver may
+take a moment to give control back. `screenblanker` returns 0 on success and 1
+on failure; `x = screenblanker` is valid.
+
+```basic
+x = screenblanker
+if (x <> 0) print "could not start the screen saver"
+```
+
+## screenshot destination$
+
+`screenshot destination$` takes a screenshot of the entire screen and saves it
+as a PNG file. The keyword returns 0 on success and 1 on failure; both
+`screenshot destination$` and `x = screenshot destination$` are valid.
+
+- If `destination$` is `"clipboard"`, the screenshot goes to the system
+  clipboard in PNG format.
+- If `destination$` is a file path, the screenshot is saved to that file. The
+  format is always PNG: another extension is removed and `.png` is added when
+  needed.
+- If `destination$` is empty, a file panel opens. It starts in the desktop
+  directory and suggests the name `screenshot.png`.
+
+```basic
+x = screenshot tempdir$ + "/desktop.png"
+if (x <> 0) print "screenshot failed"
+screenshot "clipboard"
+```
+
+The `screenshot x1, y1 to x2, y2, bitmap$` command in
+[chapter 15](15-Media_handling.html#screenshot) copies part of the desktop into
+a bitmap variable instead.
+
 ## Reserved words
 
 Every command and function name is a keyword and cannot be used as a variable

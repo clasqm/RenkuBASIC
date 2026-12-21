@@ -16,7 +16,8 @@
 ### system()
 
 `system(command$)` hands a command to the shell and returns its exit code. The
-command's output is not shown; use `system$()` if you want it.
+command's output is not shown; use `system$()` if you want it. `sys()` is a
+synonym for `system()`.
 
 ```basic
 if (system("mkdir " + dir$) <> 0) error "could not create the directory"
@@ -24,7 +25,8 @@ if (system("mkdir " + dir$) <> 0) error "could not create the directory"
 ### system$()
 
 `system$()` runs a command and returns its entire output as one string,
-including the final newline. `chomp$()` removes that newline (see 
+including the final newline. `shell()`, `sys$()` and `shell$()` are synonyms
+for `system$()`. `chomp$()` removes the newline (see 
 [chapter 3](03-Strings.html#chomp)).
 
 ```basic
@@ -222,6 +224,36 @@ print clipboard paste$
 These functions work on files by name instead of through numbered streams, and
 they complement the commands in [chapter 6](06-File_handling.html). All of them
 return strings.
+
+### Directory constants and currentdir$
+
+RenkuBASIC sets these read-only string constants when it starts. The program
+cannot change them. Every path comes without a trailing slash and without a
+trailing newline.
+
+|Constant|Value|
+|---|---|
+|`programdir$`|the directory that contains the current program, for example `/boot/home/Desktop`; empty in direct mode|
+|`startdir$`|the directory from which the program was started; empty in direct mode|
+|`bindir$`|the directory that contains the `renkubasic` executable|
+|`syslibdir$`|the directory that contains the `librenkubasic.so` library|
+|`userlibdir$`|the directory that contains the RenkuBASIC libraries, such as the standard libraries|
+|`desktopdir$`|the desktop directory (`B_DESKTOP_DIRECTORY`)|
+|`trashdir$`|the system trash directory (`B_TRASH_DIRECTORY`)|
+|`tempdir$`|the common temporary directory (`B_COMMON_TEMP_DIRECTORY`)|
+
+Direct mode is running RenkuBASIC without a program file. `currentdir$` is a
+string variable, not a constant. It holds the active directory, like
+`chomp$(system$("pwd"))`, and it is read again every time you use it. If a
+program assigns to it, the next use still returns the active directory. All
+these names are case-insensitive.
+
+```basic
+print "program: ", programdir$
+print "started in: ", startdir$
+print "now in: ", currentdir$
+print "temp: ", tempdir$
+```
 
 
 |Function                          |Returns                                                      |

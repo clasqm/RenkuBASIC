@@ -135,7 +135,7 @@ DOCU ![](imgs/dialog_inputbox.png)
 DOCU 
 EXPORT SUB DialogInputBox$(text$, ok$, cancel$)
 	local dothis$, stdlib_dialog_reserved$
-	stdlib_dialog_reserved$ = stdlib_core.FindTempDir$() + "/stdlib_dialog_reserved"
+	stdlib_dialog_reserved$ = tempdir$ + "/stdlib_dialog_reserved"
 	if text$ = "" text$ = " "
 	dothis$ = "dialog "
 	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34) 
@@ -200,7 +200,7 @@ DOCU ![](imgs/dialog_passwordbox.png)
 DOCU 
 EXPORT SUB DialogPasswordBox$(text$, ok$, cancel$)
 	local dothis$, stdlib_dialog_reserved$
-	stdlib_dialog_reserved$ = stdlib_core.FindTempDir$() + "/stdlib_dialog_reserved"
+	stdlib_dialog_reserved$ = tempdir$ + "/stdlib_dialog_reserved"
 	if text$ = "" text$ = " "
 	dothis$ = "dialog "
 	if ok$ <> "" dothis$ = dothis$ + " --ok-label " + chr$(34) + ok$ + chr$(34) 

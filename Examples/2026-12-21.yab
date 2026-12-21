@@ -1,0 +1,58 @@
+REM Example and test program for the RenkuBASIC 1.8.3.2 additions
+REM Run in a Terminal. It creates temporary files, takes one screenshot
+REM and activates the screen saver at the end.
+
+print "RenkuBASIC 1.8.3.2 example and test"
+print
+print "Directory constants and variables:"
+print "programdir$ = ", programdir$
+print "startdir$   = ", startdir$
+print "bindir$     = ", bindir$
+print "syslibdir$  = ", syslibdir$
+print "userlibdir$ = ", userlibdir$
+print "desktopdir$ = ", desktopdir$
+print "trashdir$   = ", trashdir$
+print "tempdir$    = ", tempdir$
+print "currentdir$ = ", currentdir$
+print
+
+cls
+print "Synonyms:"
+print "ucase$(): ", ucase$("RenkuBASIC 1.8.3.2")
+print "lcase$(): ", lcase$("RENKUBASIC 1.8.3.2")
+print "sys() exit code (expect 0): ", sys("true")
+print "shell(): ", chomp$(shell("echo shell works"))
+print "sys$(): ", chomp$(sys$("echo sys works"))
+print "shell$(): ", chomp$(shell$("echo shell$ works"))
+print
+
+print "kill, rm and del:"
+a$ = tempdir$ + "/renkubasic_kill_test.txt"
+open a$ for writing as 1
+print #1 "delete me"
+close 1
+print "kill existing file (expect 0): ", kill a$
+print "kill missing file (expect 1): ", kill a$
+print "kill wildcard (expect 2): ", kill tempdir$ + "/renkubasic_*.txt"
+print "rm wildcard (expect 2): ", rm tempdir$ + "/renkubasic_*.txt"
+print "del missing file (expect 1): ", del a$
+print
+
+print "trash:"
+b$ = tempdir$ + "/renkubasic_trash_test.txt"
+open b$ for writing as 1
+print #1 "trash me"
+close 1
+print "trash existing file (expect 0): ", trash b$
+print "trash missing file (expect 1): ", trash b$
+print
+
+print "screenshot:"
+c$ = tempdir$ + "/renkubasic_screenshot_test.bmp"
+print "screenshot to file (expect 0): ", screenshot c$
+print "PNG file exists (expect 1): ", BFILE_DIR_EXISTS$(tempdir$ + "/renkubasic_screenshot_test.png")
+print
+
+print "Testing screenblanker in 3 seconds. Move the mouse to return."
+sleep 3
+print "screenblanker (expect 0): ", screenblanker

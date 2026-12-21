@@ -214,10 +214,12 @@ Prints `3 tokens`.
 
 ### `upper$(s$)` returns the string in upper case, `lower$(s$)` in lower case. Only
 
-ASCII letters are changed.
+ASCII letters are changed. `ucase$()` and `lcase$()` are synonyms for `upper$()`
+and `lower$()`.
 
 ```basic
 print upper$("Renku"), lower$("BASIC")
+print ucase$("Renku"), lcase$("BASIC")
 ```
 ### ltrim$(), rtrim$() and trim$()
 

@@ -1,3 +1,15 @@
+2026-12-21
+RenkuBASIC 1.8.3.2 adds directory constants, new built-in commands and synonyms:
+
+- Directory constants and variable: `programdir$`, `startdir$`, `bindir$`, `syslibdir$`, `userlibdir$`, `desktopdir$`, `trashdir$` and `tempdir$` are set when RenkuBASIC starts. `currentdir$` is read again on each use. All are case-insensitive, have no trailing slash and have no trailing newline.
+- `screenblanker` activates the RenkuOS screen saver immediately.
+- `screenshot destination$` takes a PNG screenshot of the whole screen and saves it to a file, to the clipboard (`"clipboard"`), or opens a file panel when the destination is empty.
+- `kill filename$` (synonyms `rm` and `del`) deletes one file and returns a status code.
+- `trash filename$` moves one file to the system trash and returns a status code.
+- New synonyms: `cls` for `clear screen`, `lcase$` for `lower$`, `ucase$` for `upper$`, `sys` for `system`, and `shell`, `sys$` and `shell$` for `system$`.
+
+The new built-ins replace these standard library helpers, which are now marked as deprecated: `FindTempDir$()`, `WhereAmI$()`, `ScreenBlanker()`, `ScreenshotToClipboard()`, `ScreenshotToDisk()` and `Killfile()`.
+
 2026-12-20
 
 Deprecated StripLF$() in the stdlib_core library in favour of the built-in CHOMP$()

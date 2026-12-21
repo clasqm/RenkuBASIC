@@ -106,6 +106,38 @@ close #handle
 ```
 If every channel is in use, `freefile` returns 0.
 
+## kill, rm and del
+
+`kill filename$` deletes one file completely. `rm` and `del` are synonyms for
+`kill`. The name must be a single file: if it contains `*` or `?`, `kill`
+deletes nothing and returns 2. `kill` returns:
+
+|Code|Meaning|
+|---|---|
+|0|the file was deleted|
+|1|the file does not exist|
+|2|the name contains `*` or `?`, or is not a single file name|
+|4|some other failure, for example a directory or no permission|
+
+Both `kill "old.txt"` and `x = kill "old.txt"` are valid.
+
+```basic
+x = kill "old.txt"
+if (x = 1) print "no such file"
+```
+
+## trash
+
+`trash filename$` moves one file to the system trash. Like `kill`, it accepts
+only one file name. The return codes are the same as for `kill`: 0 on success,
+1 if the file does not exist, 2 if the name contains `*` or `?`, and 4 for any
+other failure. `x = trash "old.txt"` is valid.
+
+```basic
+x = trash "old.txt"
+if (x <> 0) print "could not move the file to the trash: ", x
+```
+
 ## Reading: input # and line input
 
 `line input #n` reads one complete line, including spaces, without the final

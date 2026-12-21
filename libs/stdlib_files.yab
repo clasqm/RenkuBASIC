@@ -133,20 +133,23 @@ EXPORT SUB FileExists(File$)
 END SUB
 REM ===============================================
 
-REM ===============================================
 DOCU ## Killfile()
 REM ===============================================
 DOCU 
-DOCU Delete a file
-DOCU 
-DOCU **Usage**: KillFile(filename$)
-DOCU 
-DOCU No, I won't make a version to delete a bunch of files. The possibility of encountering 
-DOCU spaces in the filenames is too much to deal with. Try a FOR...NEXT loop.
-DOCU 
-EXPORT SUB KillFile(filename$)
-	system ("rm -f " + chr$(34) + filename$ + chr$(34))
-END SUB
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command KILL instead
+DOCU
+REM ===============================================
+REM DOCU Delete a file
+REM DOCU 
+REM DOCU **Usage**: KillFile(filename$)
+REM DOCU 
+REM DOCU No, I won't make a version to delete a bunch of files. The possibility of encountering 
+REM DOCU spaces in the filenames is too much to deal with. Try a FOR...NEXT loop.
+REM DOCU 
+REM EXPORT SUB KillFile(filename$)
+REM 	system ("rm -f " + chr$(34) + filename$ + chr$(34))
+REM END SUB
 REM ===============================================
 
 REM ===============================================

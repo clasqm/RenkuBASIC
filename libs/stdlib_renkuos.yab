@@ -408,76 +408,85 @@ EXPORT SUB PlayAudioAnd (File$)
 END SUB
 REM ===============================================
 
-REM ===============================================
 DOCU ## ScreenBlanker()
 REM ===============================================
 DOCU 
-DOCU Activate the currently selected RenkuOS screen saver immediately.
-DOCU This is for the whole screen, not just for Terminal.
-DOCU May take a second to restore control
-DOCU 
-EXPORT SUB ScreenBlanker()
-	system("screen_blanker >& /dev/null")
-END SUB
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command SCREENBLANKER instead
+DOCU
+REM ===============================================
+REM DOCU Activate the currently selected RenkuOS screen saver immediately.
+REM DOCU This is for the whole screen, not just for Terminal.
+REM DOCU May take a second to restore control
+REM DOCU 
+REM EXPORT SUB ScreenBlanker()
+REM 	system("screen_blanker >& /dev/null")
+REM END SUB
 REM ===============================================
 
 DOCU ## Screenshot
 DOCU 
 DOCU Routines to work with screenshots
 DOCU 
+DOCU ## ScreenshotToClipboard()
 REM ===============================================
-DOCU ### ScreenshotToClipboard()
+DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command SCREENSHOT instead
+DOCU
 REM ===============================================
-DOCU 
-DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to the clipboard in PNG format.
-DOCU 
-DOCU Warning: if you want to paste the results into a graphics program,
-DOCU be aware that native solutions like ArtPaint handle this better than
-DOCU foreign ones like GIMP.
-DOCU 
-DOCU **Usage**: `ScreenshotToClipboard()`
-DOCU 
-DOCU **Example**
-DOCU 
-DOCU ```
-DOCU import stdlib_core: import stdlib_renkuos: clear screen
-DOCU ScreenshotToClipboard()
-DOCU ```
-DOCU 
-EXPORT SUB ScreenshotToClipboard()
-	system("screenshot -s -c -w -b -f png")
-END SUB
+REM DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to the clipboard in PNG format.
+REM DOCU 
+REM DOCU Warning: if you want to paste the results into a graphics program,
+REM DOCU be aware that native solutions like ArtPaint handle this better than
+REM DOCU foreign ones like GIMP.
+REM DOCU 
+REM DOCU **Usage**: `ScreenshotToClipboard()`
+REM DOCU 
+REM DOCU **Example**
+REM DOCU 
+REM DOCU ```
+REM DOCU import stdlib_core: import stdlib_renkuos: clear screen
+REM DOCU ScreenshotToClipboard()
+REM DOCU ```
+REM DOCU 
+REM EXPORT SUB ScreenshotToClipboard()
+REM 	system("screenshot -s -c -w -b -f png")
+REM END SUB
 REM ===============================================
 
+DOCU ## ScreenshotToDisk()
 REM ===============================================
-DOCU ### ScreenshotToDisk()
+DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command SCREENSHOT instead
+DOCU
 REM ===============================================
-DOCU 
-DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to disk in PPM format.
-DOCU 
-DOCU **Usage**: ScreenshotToDisk(path_to_ppm_file$)
-DOCU 
-DOCU If no filepath is given, the file will be saved as `/boot/home/Desktop/RenkuBASIC_screenshot.ppm`
-DOCU 
-DOCU **Why PPM?**
-DOCU 
-DOCU PPM is a bit of an obscure format these days, but it has the 
-DOCU advantage of being a pure ASCII representation of the graphic.
-DOCU (you may have to tweak the settings in the DataTranslations Preference).
-DOCU I like to hide PPM graphics in DATA statements, which you can't do with
-DOCU any other format.
-DOCU 
-DOCU **Example**
-DOCU 
-DOCU ```
-DOCU import stdlib_core: import stdlib_renkuos: clear screen
-DOCU ScreenshotToDisk("")
-DOCU ```
-DOCU 
-EXPORT SUB ScreenshotToDisk(filepath$)
-	if filepath$ = "" filepath$ = "/boot/home/Desktop/RenkuBASIC_screenshot.ppm"
-	system("screenshot -s -w -b -f ppm " + filepath$)
-END SUB
+REM DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to disk in PPM format.
+REM DOCU 
+REM DOCU **Usage**: ScreenshotToDisk(path_to_ppm_file$)
+REM DOCU 
+REM DOCU If no filepath is given, the file will be saved as `/boot/home/Desktop/RenkuBASIC_screenshot.ppm`
+REM DOCU 
+REM DOCU **Why PPM?**
+REM DOCU 
+REM DOCU PPM is a bit of an obscure format these days, but it has the 
+REM DOCU advantage of being a pure ASCII representation of the graphic.
+REM DOCU (you may have to tweak the settings in the DataTranslations Preference).
+REM DOCU I like to hide PPM graphics in DATA statements, which you can't do with
+REM DOCU any other format.
+REM DOCU 
+REM DOCU **Example**
+REM DOCU 
+REM DOCU ```
+REM DOCU import stdlib_core: import stdlib_renkuos: clear screen
+REM DOCU ScreenshotToDisk("")
+REM DOCU ```
+REM DOCU 
+REM EXPORT SUB ScreenshotToDisk(filepath$)
+REM 	if filepath$ = "" filepath$ = "/boot/home/Desktop/RenkuBASIC_screenshot.ppm"
+REM 	system("screenshot -s -w -b -f ppm " + filepath$)
+REM END SUB
 REM ===============================================
 
 REM ===============================================

@@ -109,15 +109,8 @@ is in a different format than RenkuBASIC's native format.
 
 ## FindTempDir$()
 
-Find RenkuOS's TMP directory (it has been moved around, historically)
-
-**Usage**: `a$ = FindTempDir$()`
-
-Other standard directories that can be found by adapting this 
-routine can be viewed at:  
-[file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which](file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which)  
-or  
-[https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which](https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which)
+THIS FUNCTION IS DEPRECATED
+Use the built in constant TEMPDIR$ instead
 
 ## FreeFile()
 
@@ -370,6 +363,11 @@ On my machine that gives us:
 `RenkuOS shredder 1 hrev57937+129 Dec 10 2024 21:49 x86_64 x86_64 RenkuOS`
 
 A bit repetitive, but you can use SPLIT or TOKEN to get at the bits you actually need.
+
+## WhereAmI$()
+
+THIS FUNCTION IS DEPRECATED
+Use the built in variable CURRENTDIR$ instead
 
 
 ---------------------------------------------------------------

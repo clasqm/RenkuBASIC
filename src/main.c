@@ -189,7 +189,9 @@ int mmain(int argc,char **argv, YabInterface* y)
     if (!fromlibpath) strcat(library_path,"lib\\");
   }
 #endif
-    
+
+  init_dir_constants(main_file_name, (interactive || explicit) ? TRUE : FALSE, yab);
+
   time(&compilation_start);
   error(DEBUG,"this is RenkuBASIC " VERSION);
   initialize();

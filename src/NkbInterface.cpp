@@ -11,7 +11,9 @@
 #include <ClassInfo.h>
 #include <Clipboard.h>
 #include <ColorControl.h>
+#include <DataIO.h>
 #include <Deskbar.h>
+#include <Directory.h>
 #include <Entry.h>
 #include <File.h>
 #include <FindDirectory.h>
@@ -86,6 +88,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "NkbInterface.h"
@@ -13102,6 +13107,227 @@ int yi_Notify(const char* text, YabInterface*)
 	notification.SetTitle(BString("RenkuBASIC Notification"));
 	notification.SetContent(BString(text));
 	return notification.Send(10000000LL) == B_OK ? 0 : 1;
+}
+
+static bool DirectoryHasFile(const char* directory, const char* leaf)
+{
+	if (directory == NULL || directory[0] == '\0')
+		return false;
+	BString path;
+	path << directory << "/" << leaf;
+	BEntry entry(path.String());
+	return entry.InitCheck() == B_OK && entry.Exists();
+}
+
+const char* yi_GetStandardDirectory(const char* which, YabInterface* yab)
+{
+	static BString result;
+	result = "";
+	if (which == NULL)
+		return result.String();
+
+	BString bindir;
+	if (strcmp(which, "bindir") == 0 || strcmp(which, "syslibdir") == 0) {
+		app_info info;
+		BApplication* app = (BApplication*)yab;
+		if (app != NULL && app->GetAppInfo(&info) == B_OK) {
+			BEntry entry(&info.ref);
+			BEntry parent;
+			if (entry.GetParent(&parent) == B_OK) {
+				BPath path(&parent);
+				if (path.InitCheck() == B_OK)
+					bindir = path.Path();
+			}
+		}
+		if (bindir.IsEmpty()) {
+			BPath path;
+			if (find_directory(B_SYSTEM_BIN_DIRECTORY, &path) == B_OK)
+				bindir = path.Path();
+		}
+	}
+
+	if (strcmp(which, "bindir") == 0) {
+		result = bindir;
+	} else if (strcmp(which, "syslibdir") == 0) {
+		if (DirectoryHasFile(bindir.String(), "librenkubasic.so"))
+			result = bindir;
+		else {
+			BPath path;
+			if (find_directory(B_SYSTEM_LIB_DIRECTORY, &path) == B_OK)
+				result = path.Path();
+		}
+	} else {
+		bool known = true;
+		directory_which whichDir = B_USER_DIRECTORY;
+		if (strcmp(which, "desktopdir") == 0)
+			whichDir = B_DESKTOP_DIRECTORY;
+		else if (strcmp(which, "trashdir") == 0)
+			whichDir = B_TRASH_DIRECTORY;
+		else if (strcmp(which, "tempdir") == 0)
+			whichDir = B_COMMON_TEMP_DIRECTORY;
+		else
+			known = false;
+		if (known) {
+			BPath path;
+			if (find_directory(whichDir, &path) == B_OK)
+				result = path.Path();
+		}
+	}
+
+	while (result.Length() > 1 && result.EndsWith("/"))
+		result.Truncate(result.Length() - 1);
+	return result.String();
+}
+
+static void ensure_png_extension(BString& path)
+{
+	int32 len = path.Length();
+	if (len >= 4 && strcasecmp(path.String() + len - 4, ".png") == 0)
+		return;
+	int32 slash = path.FindLast("/");
+	int32 dot = path.FindLast(".");
+	if (dot > slash + 1)
+		path.Truncate(dot);
+	path << ".png";
+}
+
+static int SaveBitmapAsPng(BBitmap* bitmap, const char* filename)
+{
+	BTranslatorRoster* roster = BTranslatorRoster::Default();
+	if (roster == NULL)
+		return 1;
+	BFile file(filename, B_CREATE_FILE | B_WRITE_ONLY | B_ERASE_FILE);
+	if (file.InitCheck() != B_OK)
+		return 1;
+	BBitmapStream stream(bitmap);
+	status_t status = roster->Translate(&stream, NULL, NULL, &file, B_PNG_FORMAT);
+	BBitmap* detached = NULL;
+	stream.DetachBitmap(&detached);
+	return status == B_OK ? 0 : 1;
+}
+
+static int SaveBitmapToClipboard(BBitmap* bitmap)
+{
+	BTranslatorRoster* roster = BTranslatorRoster::Default();
+	if (roster == NULL)
+		return 1;
+	BMallocIO* data = new BMallocIO();
+	BBitmapStream stream(bitmap);
+	status_t status = roster->Translate(&stream, NULL, NULL, data, B_PNG_FORMAT);
+	BBitmap* detached = NULL;
+	stream.DetachBitmap(&detached);
+	if (status != B_OK) {
+		delete data;
+		return 1;
+	}
+	BClipboard clipboard("system");
+	if (!clipboard.Lock()) {
+		delete data;
+		return 1;
+	}
+	clipboard.Clear();
+	int result = 1;
+	BMessage* clip = clipboard.Data();
+	if (clip != NULL && clip->AddData("image/png", B_MIME_TYPE, data->Buffer(), data->BufferLength()) == B_OK) {
+		clipboard.Commit();
+		result = 0;
+	}
+	clipboard.Unlock();
+	delete data;
+	return result;
+}
+
+int yi_ScreenshotFull(const char* destination, YabInterface* yab)
+{
+	BScreen screen(B_MAIN_SCREEN_ID);
+	if (!screen.IsValid())
+		return 1;
+
+	BRect frame = screen.Frame();
+	BBitmap* bitmap = new BBitmap(frame, B_RGBA32, true);
+	if (bitmap == NULL || bitmap->InitCheck() != B_OK) {
+		delete bitmap;
+		return 1;
+	}
+	BView* view = new BView(frame, "screenshot", B_FOLLOW_NONE, 0);
+	bitmap->AddChild(view);
+	screen.WaitForRetrace();
+	if (screen.ReadBitmap(bitmap, false, &frame) != B_OK) {
+		delete bitmap;
+		return 1;
+	}
+
+	int result = 1;
+	if (destination != NULL && strcasecmp(destination, "clipboard") == 0) {
+		result = SaveBitmapToClipboard(bitmap);
+	} else {
+		BString path(destination ? destination : "");
+		if (path.Length() == 0) {
+			BPath desktop;
+			if (find_directory(B_DESKTOP_DIRECTORY, &desktop) != B_OK)
+				desktop.SetTo("/boot/home/Desktop");
+			const char* chosen = NULL;
+			if (yab != NULL)
+				chosen = yab->SaveFilePanel("Save-File", "Save screenshot", desktop.Path(), "screenshot.png");
+			path = chosen ? chosen : "";
+		}
+		if (path.Length() > 0 && !path.EndsWith("/")) {
+			ensure_png_extension(path);
+			result = SaveBitmapAsPng(bitmap, path.String());
+		}
+	}
+
+	delete bitmap;
+	return result;
+}
+
+int yi_KillFile(const char* filename, YabInterface*)
+{
+	if (filename == NULL || filename[0] == '\0' || strchr(filename, '*') != NULL || strchr(filename, '?') != NULL)
+		return 2;
+	BEntry entry(filename);
+	if (entry.InitCheck() != B_OK || !entry.Exists())
+		return 1;
+	struct stat status;
+	if (entry.GetStat(&status) != B_OK || S_ISDIR(status.st_mode))
+		return 4;
+	return entry.Remove() == B_OK ? 0 : 4;
+}
+
+int yi_TrashFile(const char* filename, YabInterface*)
+{
+	if (filename == NULL || filename[0] == '\0' || strchr(filename, '*') != NULL || strchr(filename, '?') != NULL)
+		return 2;
+	BEntry entry(filename);
+	if (entry.InitCheck() != B_OK || !entry.Exists())
+		return 1;
+	struct stat status;
+	if (entry.GetStat(&status) != B_OK || S_ISDIR(status.st_mode))
+		return 4;
+	BPath trashPath;
+	if (find_directory(B_TRASH_DIRECTORY, &trashPath) != B_OK)
+		return 4;
+	BDirectory trash(trashPath.Path());
+	if (trash.InitCheck() != B_OK)
+		return 4;
+	BString name(filename);
+	int32 slash = name.FindLast("/");
+	if (slash >= 0)
+		name.Remove(0, slash + 1);
+	if (name.Length() == 0)
+		return 4;
+	BString target(name);
+	int suffix = 2;
+	for (;;) {
+		BString candidate;
+		candidate << trashPath.Path() << "/" << target;
+		BEntry existing(candidate.String());
+		if (existing.InitCheck() != B_OK || !existing.Exists())
+			break;
+		target = name;
+		target << " " << suffix++;
+	}
+	return entry.MoveTo(&trash, target.String()) == B_OK ? 0 : 4;
 }
 
 void yi_Attribute1(const char* type, const char* name, const char* value, const char* filename, YabInterface* yab) 
