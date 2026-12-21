@@ -38,6 +38,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `bfile_link$()` - [08](08-Interazioni_con_il_sistema.html)
 - `bfile_size$()` - [08](08-Interazioni_con_il_sistema.html)
 - `bin$()` - [02](02-Numeri.html)
+- `bindir$` - [08](08-Interazioni_con_il_sistema.html)
 - `bitmap` - [15](15-Gestione_multimediale.html)
 - `bitmap color` - [15](15-Gestione_multimediale.html)
 - `bitmap get` - [15](15-Gestione_multimediale.html)
@@ -66,6 +67,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
   `columnbox clear`, `treebox clear`, `textcontrol clear`, `textedit clear`
 - `clear screen` - [07](07-Stampa_sulla_console.html)
 - `clipboard copy` / `clipboard paste$` - [08](08-Interazioni_con_il_sistema.html)
+- `cls` - vedi `clear screen`
 - `close` - [06](06-Gestione_dei_file.html)
 - `color` / `colour` - [07](07-Stampa_sulla_console.html)
 - `colorcontrol` - [12](12-Widget.html)
@@ -84,6 +86,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `cos()` - [02](02-Numeri.html)
 - `count` - vedi `listbox count`, `dropbox count`, `columnbox count`,
   `treebox count`, `window count`
+- `currentdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `curve` - vedi `draw curve`
 
 ## D
@@ -93,6 +96,8 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `dec()` - [02](02-Numeri.html)
 - `default` - [04](04-Cicli_e_condizioni.html)
 - `defaulttimezone` - [08](08-Interazioni_con_il_sistema.html)
+- `del` - vedi `kill`
+- `desktopdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `dim` - [05](05-Array.html)
 - `do` - [04](04-Cicli_e_condizioni.html)
 - `doc` / `docu` / `documentation` - [08](08-Interazioni_con_il_sistema.html)
@@ -179,6 +184,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 - `keyboard` - [10](10-Finestre.html)
 - `keyboard message$()` - [10](10-Finestre.html)
+- `kill` / `rm` - [06](06-Gestione_dei_file.html)
 
 ## L
 
@@ -187,6 +193,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `language_available$()` - [08](08-Interazioni_con_il_sistema.html)
 - `launch` - [08](08-Interazioni_con_il_sistema.html)
 - `layout` - [11](11-Viste.html)
+- `lcase$()` - [03](03-Stringhe.html)
 - `left$()` - [03](03-Stringhe.html)
 - `len()` - [03](03-Stringhe.html)
 - `line input` - [07](07-Stampa_sulla_console.html)
@@ -251,6 +258,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `print` - [07](07-Stampa_sulla_console.html)
 - `printer` - [15](15-Gestione_multimediale.html)
 - `printer setup` - [15](15-Gestione_multimediale.html)
+- `programdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `putscreen` - [07](07-Stampa_sulla_console.html)
 
 ## R
@@ -269,6 +277,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `reverse` - [07](07-Stampa_sulla_console.html)
 - `right$()` - [03](03-Stringhe.html)
 - `rinstr()` - [03](03-Stringhe.html)
+- `rm` - vedi `kill`
 - `round()` - [02](02-Numeri.html)
 - `rtrim$()` - [03](03-Stringhe.html)
 
@@ -276,7 +285,9 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 - `save` - vedi `bitmap save`
 - `scale` - vedi `view scale`
+- `screenblanker` - [16](16-Miscellanea.html)
 - `screenshot` - [15](15-Gestione_multimediale.html)
+- `screenshot destination$` - [16](16-Miscellanea.html)
 - `scrollbar` - [11](11-Viste.html)
 - `scrollbar get` / `scrollbar set` - [11](11-Viste.html)
 - `seek()` - [06](06-Gestione_dei_file.html)
@@ -289,6 +300,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
   `splitview set`, `stackview set`, `tabview set`, `text set`,
   `textcontrol set`, `textedit set`, `window set`, `loudness set`
 - `setup` - vedi `printer setup`
+- `shell()` / `shell$()` - [08](08-Interazioni_con_il_sistema.html)
 - `shortcut` - [10](10-Finestre.html)
 - `shl()` / `shr()` - [02](02-Numeri.html)
 - `sig()` - [02](02-Numeri.html)
@@ -306,6 +318,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `sqr()` / `sqrt()` - [02](02-Numeri.html)
 - `stackview` - [11](11-Viste.html)
 - `stackview get` / `stackview set` - [11](11-Viste.html)
+- `startdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `static` - [04](04-Cicli_e_condizioni.html)
 - `statusbar` - [12](12-Widget.html)
 - `statusbar set` - [12](12-Widget.html)
@@ -317,6 +330,8 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `submenu` / `submenu set` - [14](14-Menu.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menu.html)
 - `switch` - [04](04-Cicli_e_condizioni.html)
+- `sys()` / `sys$()` - [08](08-Interazioni_con_il_sistema.html)
+- `syslibdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `system()` / `system$()` - [08](08-Interazioni_con_il_sistema.html)
 
 ## T
@@ -325,6 +340,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `tabview add` / `tabview get` / `tabview set` - [11](11-Viste.html)
 - `tan()` - [02](02-Numeri.html)
 - `tell()` - [06](06-Gestione_dei_file.html)
+- `tempdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `text` - [12](12-Widget.html)
 - `text set` - [12](12-Widget.html)
 - `textcontrol` - [12](12-Widget.html)
@@ -341,6 +357,8 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `token()` - [03](03-Stringhe.html)
 - `tooltip` / `tooltip color` - [12](12-Widget.html)
 - `translate$()` - [08](08-Interazioni_con_il_sistema.html)
+- `trash` - [06](06-Gestione_dei_file.html)
+- `trashdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `treebox` - [13](13-Widget_di_elenco.html)
 - `treebox add` - [13](13-Widget_di_elenco.html)
 - `treebox clear` - [13](13-Widget_di_elenco.html)
@@ -355,8 +373,10 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 ## U
 
+- `ucase$()` - [03](03-Stringhe.html)
 - `until` - [04](04-Cicli_e_condizioni.html)
 - `upper$()` - [03](03-Stringhe.html)
+- `userlibdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `using` - [07](07-Stampa_sulla_console.html)
 
 ## V

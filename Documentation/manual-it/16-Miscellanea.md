@@ -124,6 +124,43 @@ caricato. `expander` restituisce 0 in caso di successo e 1 in caso di errore;
 x = expander "archive.zip"
 ```
 
+## screenblanker
+
+`screenblanker` attiva subito lo screensaver attuale di RenkuOS. Funziona su
+tutto lo schermo, non solo su un Terminale, e lo screensaver può metterci un
+momento a restituire il controllo. `screenblanker` restituisce 0 in caso di
+successo e 1 in caso di errore; `x = screenblanker` è valido.
+
+```basic
+x = screenblanker
+if (x <> 0) print "could not start the screen saver"
+```
+
+## screenshot destination$
+
+`screenshot destination$` fa una schermata di tutto lo schermo e la salva come
+file PNG. La parola chiave restituisce 0 in caso di successo e 1 in caso di
+errore; sia `screenshot destination$` sia `x = screenshot destination$` sono
+validi.
+
+- Se `destination$` è `"clipboard"`, la schermata va negli appunti di sistema in
+  formato PNG.
+- Se `destination$` è un percorso di file, la schermata viene salvata in quel
+  file. Il formato è sempre PNG: un'altra estensione viene tolta e `.png` viene
+  aggiunto quando serve.
+- Se `destination$` è vuoto, si apre un pannello dei file. Parte dalla directory
+  del desktop e propone il nome `screenshot.png`.
+
+```basic
+x = screenshot tempdir$ + "/desktop.png"
+if (x <> 0) print "screenshot failed"
+screenshot "clipboard"
+```
+
+Il comando `screenshot x1, y1 to x2, y2, bitmap$` del
+[capitolo 15](15-Gestione_multimediale.html#screenshot) copia invece parte del
+desktop in una variabile bitmap.
+
 ## Parole riservate
 
 Ogni nome di comando e di funzione è una parola chiave e non si può usare come nome

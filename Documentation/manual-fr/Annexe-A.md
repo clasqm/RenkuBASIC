@@ -37,6 +37,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `bfile_link$()` - [08](08-Interactions_avec_le_systeme.html)
 - `bfile_size$()` - [08](08-Interactions_avec_le_systeme.html)
 - `bin$()` - [02](02-Nombres.html)
+- `bindir$` - [08](08-Interactions_avec_le_systeme.html)
 - `bitmap` - [15](15-Gestion_des_medias.html)
 - `bitmap color` - [15](15-Gestion_des_medias.html)
 - `bitmap get` - [15](15-Gestion_des_medias.html)
@@ -65,6 +66,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
   `columnbox clear`, `treebox clear`, `textcontrol clear`, `textedit clear`
 - `clear screen` - [07](07-Affichage_sur_la_console.html)
 - `clipboard copy` / `clipboard paste$` - [08](08-Interactions_avec_le_systeme.html)
+- `cls` - voir `clear screen`
 - `close` - [06](06-Gestion_des_fichiers.html)
 - `color` / `colour` - [07](07-Affichage_sur_la_console.html)
 - `colorcontrol` - [12](12-Widgets.html)
@@ -83,6 +85,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `cos()` - [02](02-Nombres.html)
 - `count` - voir `listbox count`, `dropbox count`, `columnbox count`,
   `treebox count`, `window count`
+- `currentdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `curve` - voir `draw curve`
 
 ## D
@@ -92,6 +95,8 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `dec()` - [02](02-Nombres.html)
 - `default` - [04](04-Boucles_et_conditions.html)
 - `defaulttimezone` - [08](08-Interactions_avec_le_systeme.html)
+- `del` - voir `kill`
+- `desktopdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `dim` - [05](05-Tableaux.html)
 - `do` - [04](04-Boucles_et_conditions.html)
 - `doc` / `docu` / `documentation` - [08](08-Interactions_avec_le_systeme.html)
@@ -178,6 +183,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 - `keyboard` - [10](10-Fenetres.html)
 - `keyboard message$()` - [10](10-Fenetres.html)
+- `kill` / `rm` - [06](06-Gestion_des_fichiers.html)
 
 ## L
 
@@ -186,6 +192,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `language_available$()` - [08](08-Interactions_avec_le_systeme.html)
 - `launch` - [08](08-Interactions_avec_le_systeme.html)
 - `layout` - [11](11-Vues.html)
+- `lcase$()` - [03](03-Chaines.html)
 - `left$()` - [03](03-Chaines.html)
 - `len()` - [03](03-Chaines.html)
 - `line input` - [07](07-Affichage_sur_la_console.html)
@@ -250,6 +257,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `print` - [07](07-Affichage_sur_la_console.html)
 - `printer` - [15](15-Gestion_des_medias.html)
 - `printer setup` - [15](15-Gestion_des_medias.html)
+- `programdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `putscreen` - [07](07-Affichage_sur_la_console.html)
 
 ## R
@@ -268,6 +276,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `reverse` - [07](07-Affichage_sur_la_console.html)
 - `right$()` - [03](03-Chaines.html)
 - `rinstr()` - [03](03-Chaines.html)
+- `rm` - voir `kill`
 - `round()` - [02](02-Nombres.html)
 - `rtrim$()` - [03](03-Chaines.html)
 
@@ -275,7 +284,9 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 - `save` - voir `bitmap save`
 - `scale` - voir `view scale`
+- `screenblanker` - [16](16-Divers.html)
 - `screenshot` - [15](15-Gestion_des_medias.html)
+- `screenshot destination$` - [16](16-Divers.html)
 - `scrollbar` - [11](11-Vues.html)
 - `scrollbar get` / `scrollbar set` - [11](11-Vues.html)
 - `seek()` - [06](06-Gestion_des_fichiers.html)
@@ -288,6 +299,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
   `splitview set`, `stackview set`, `tabview set`, `text set`,
   `textcontrol set`, `textedit set`, `window set`, `loudness set`
 - `setup` - voir `printer setup`
+- `shell()` / `shell$()` - [08](08-Interactions_avec_le_systeme.html)
 - `shortcut` - [10](10-Fenetres.html)
 - `shl()` / `shr()` - [02](02-Nombres.html)
 - `sig()` - [02](02-Nombres.html)
@@ -305,6 +317,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `sqr()` / `sqrt()` - [02](02-Nombres.html)
 - `stackview` - [11](11-Vues.html)
 - `stackview get` / `stackview set` - [11](11-Vues.html)
+- `startdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `static` - [04](04-Boucles_et_conditions.html)
 - `statusbar` - [12](12-Widgets.html)
 - `statusbar set` - [12](12-Widgets.html)
@@ -316,6 +329,8 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `submenu` / `submenu set` - [14](14-Menus.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menus.html)
 - `switch` - [04](04-Boucles_et_conditions.html)
+- `sys()` / `sys$()` - [08](08-Interactions_avec_le_systeme.html)
+- `syslibdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `system()` / `system$()` - [08](08-Interactions_avec_le_systeme.html)
 
 ## T
@@ -324,6 +339,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `tabview add` / `tabview get` / `tabview set` - [11](11-Vues.html)
 - `tan()` - [02](02-Nombres.html)
 - `tell()` - [06](06-Gestion_des_fichiers.html)
+- `tempdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `text` - [12](12-Widgets.html)
 - `text set` - [12](12-Widgets.html)
 - `textcontrol` - [12](12-Widgets.html)
@@ -340,6 +356,8 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `token()` - [03](03-Chaines.html)
 - `tooltip` / `tooltip color` - [12](12-Widgets.html)
 - `translate$()` - [08](08-Interactions_avec_le_systeme.html)
+- `trash` - [06](06-Gestion_des_fichiers.html)
+- `trashdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `treebox` - [13](13-Widgets_de_liste.html)
 - `treebox add` - [13](13-Widgets_de_liste.html)
 - `treebox clear` - [13](13-Widgets_de_liste.html)
@@ -354,8 +372,10 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 ## U
 
+- `ucase$()` - [03](03-Chaines.html)
 - `until` - [04](04-Boucles_et_conditions.html)
 - `upper$()` - [03](03-Chaines.html)
+- `userlibdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `using` - [07](07-Affichage_sur_la_console.html)
 
 ## V

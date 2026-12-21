@@ -217,10 +217,12 @@ Affiche `3 tokens`.
 ### upper$() et lower$()
 
 `upper$(s$)` renvoie la chaîne en majuscules, `lower$(s$)` en minuscules. Seules
-les lettres ASCII sont changées.
+les lettres ASCII sont changées. `ucase$()` et `lcase$()` sont des synonymes de
+`upper$()` et `lower$()`.
 
 ```basic
 print upper$("Renku"), lower$("BASIC")
+print ucase$("Renku"), lcase$("BASIC")
 ```
 ### ltrim$(), rtrim$() et trim$()
 

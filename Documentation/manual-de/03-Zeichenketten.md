@@ -216,10 +216,12 @@ Gibt `3 tokens` aus.
 ### upper$() und lower$()
 
 `upper$(s$)` gibt die Zeichenkette in Großbuchstaben zurück, `lower$(s$)` in
-Kleinbuchstaben. Nur ASCII-Buchstaben werden geändert.
+Kleinbuchstaben. Nur ASCII-Buchstaben werden geändert. `ucase$()` und `lcase$()`
+sind Synonyme für `upper$()` und `lower$()`.
 
 ```basic
 print upper$("Renku"), lower$("BASIC")
+print ucase$("Renku"), lcase$("BASIC")
 ```
 ### ltrim$(), rtrim$() und trim$()
 

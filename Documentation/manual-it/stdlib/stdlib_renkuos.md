@@ -198,53 +198,22 @@ Adatto soprattutto ai piccoli bip e boati di un programma.
 
 ## ScreenBlanker()
 
-Attiva subito lo screensaver di RenkuOS attualmente scelto.
-Riguarda tutto lo schermo, non solo il Terminale.
-Può volerci un secondo per riprendere il controllo
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato SCREENBLANKER.
 
 ## Screenshot
 
 Routine per lavorare con le schermate
 
-### ScreenshotToClipboard()
+## ScreenshotToClipboard()
 
-Fa una schermata della finestra attuale (compresi i bordi, ma non il puntatore del mouse) e la salva negli appunti in formato PNG.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato SCREENSHOT.
 
-Attenzione: se volete incollare il risultato in un programma grafico,
-sappiate che le soluzioni native come ArtPaint lo gestiscono meglio di
-quelle esterne come GIMP.
+## ScreenshotToDisk()
 
-**Uso**: `ScreenshotToClipboard()`
-
-**Esempio**
-
-```
-import stdlib_core: import stdlib_renkuos: clear screen
-ScreenshotToClipboard()
-```
-
-### ScreenshotToDisk()
-
-Fa una schermata della finestra attuale (compresi i bordi, ma non il puntatore del mouse) e la salva su disco in formato PPM.
-
-**Uso**: ScreenshotToDisk(path_to_ppm_file$)
-
-Se non date un percorso, il file viene salvato come `/boot/home/Desktop/RenkuBASIC_screenshot.ppm`
-
-**Perché PPM?**
-
-PPM è un formato un po' oscuro di questi tempi, ma ha il
-vantaggio di essere una rappresentazione puramente ASCII della grafica.
-(potrebbe servirvi ritoccare le impostazioni nelle Preferenze DataTranslations).
-Mi piace nascondere la grafica PPM nelle istruzioni DATA, cosa che non si può fare
-con nessun altro formato.
-
-**Esempio**
-
-```
-import stdlib_core: import stdlib_renkuos: clear screen
-ScreenshotToDisk("")
-```
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato SCREENSHOT.
 
 ## SetVolume()
 

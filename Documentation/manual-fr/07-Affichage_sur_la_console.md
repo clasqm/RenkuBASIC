@@ -94,8 +94,9 @@ print len(text$), " characters"
 
 Les commandes d'écran avancées demandent d'abord un écran nettoyé. `clear screen`
 efface le terminal et met RenkuBASIC en mode plein écran, dans lequel le curseur
-peut se placer n'importe où. Voyez-la comme l'équivalent de `tput init` dans un
-script bash : les deux servent à activer `ncurses`.
+peut se placer n'importe où. `cls` est un synonyme de `clear screen`. Voyez-la
+comme l'équivalent de `tput init` dans un script bash : les deux servent à
+activer `ncurses`.
 
 ```basic
 clear screen

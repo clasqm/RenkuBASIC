@@ -17,7 +17,7 @@
 
 `system(command$)` übergibt einen Befehl an die Shell und gibt seinen Exit-Code
 zurück. Die Ausgabe des Befehls wird nicht gezeigt; verwenden Sie `system$()`,
-wenn Sie sie wollen.
+wenn Sie sie wollen. `sys()` ist ein Synonym für `system()`.
 
 ```basic
 if (system("mkdir " + dir$) <> 0) error "could not create the directory"
@@ -25,8 +25,9 @@ if (system("mkdir " + dir$) <> 0) error "could not create the directory"
 ### system$()
 
 `system$()` führt einen Befehl aus und gibt seine gesamte Ausgabe als eine
-Zeichenkette zurück, einschließlich des abschließenden Zeilenwechsels. `chomp$()`
-entfernt diesen Zeilenwechsel (siehe
+Zeichenkette zurück, einschließlich des abschließenden Zeilenwechsels. `shell()`,
+`sys$()` und `shell$()` sind Synonyme für `system$()`. `chomp$()` entfernt diesen
+Zeilenwechsel (siehe
 [Kapitel 3](03-Zeichenketten.html#chomp)).
 
 ```basic
@@ -230,6 +231,37 @@ print clipboard paste$
 Diese Funktionen arbeiten mit Dateien über den Namen statt über nummerierte
 Streams, und sie ergänzen die Befehle in
 [Kapitel 6](06-Dateiverwaltung.html). Alle geben Zeichenketten zurück.
+
+### Verzeichniskonstanten und currentdir$
+
+RenkuBASIC setzt diese schreibgeschützten Zeichenkettenkonstanten beim Start.
+Das Programm kann sie nicht ändern. Jeder Pfad kommt ohne abschließenden
+Schrägstrich und ohne abschließenden Zeilenwechsel.
+
+|Konstante|Wert|
+|---|---|
+|`programdir$`|das Verzeichnis, das das aktuelle Programm enthält, z. B. `/boot/home/Desktop`; im Direktmodus leer|
+|`startdir$`|das Verzeichnis, aus dem das Programm gestartet wurde; im Direktmodus leer|
+|`bindir$`|das Verzeichnis, das die ausführbare Datei `renkubasic` enthält|
+|`syslibdir$`|das Verzeichnis, das die Bibliothek `librenkubasic.so` enthält|
+|`userlibdir$`|das Verzeichnis, das die RenkuBASIC-Bibliotheken enthält, z. B. die Standardbibliotheken|
+|`desktopdir$`|das Desktop-Verzeichnis (`B_DESKTOP_DIRECTORY`)|
+|`trashdir$`|das Systempapierkorb-Verzeichnis (`B_TRASH_DIRECTORY`)|
+|`tempdir$`|das System-Temporärverzeichnis (`B_SYSTEM_TEMP_DIRECTORY`)|
+
+Direktmodus bedeutet, RenkuBASIC ohne Programmdatei auszuführen. `currentdir$`
+ist eine Zeichenkettenvariable, keine Konstante. Sie enthält das aktive
+Verzeichnis, wie `chomp$(system$("pwd"))`, und wird bei jeder Verwendung neu
+gelesen. Wenn ein Programm ihr einen Wert zuweist, gibt die nächste Verwendung
+noch das aktive Verzeichnis zurück. Alle diese Namen sind unabhängig von Groß-
+und Kleinschreibung.
+
+```basic
+print "program: ", programdir$
+print "started in: ", startdir$
+print "now in: ", currentdir$
+print "temp: ", tempdir$
+```
 
 
 |Funktion                          |Ergebnis                                                     |

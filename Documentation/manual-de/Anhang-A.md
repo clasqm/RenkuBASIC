@@ -39,6 +39,7 @@ Teilen.
 - `bfile_link$()` - [08](08-Systeminteraktionen.html)
 - `bfile_size$()` - [08](08-Systeminteraktionen.html)
 - `bin$()` - [02](02-Zahlen.html)
+- `bindir$` - [08](08-Systeminteraktionen.html)
 - `bitmap` - [15](15-Medien.html)
 - `bitmap color` - [15](15-Medien.html)
 - `bitmap get` - [15](15-Medien.html)
@@ -67,6 +68,7 @@ Teilen.
   `treebox clear`, `textcontrol clear`, `textedit clear`
 - `clear screen` - [07](07-Bildschirmausgabe.html)
 - `clipboard copy` / `clipboard paste$` - [08](08-Systeminteraktionen.html)
+- `cls` - see `clear screen`
 - `close` - [06](06-Dateiverwaltung.html)
 - `color` / `colour` - [07](07-Bildschirmausgabe.html)
 - `colorcontrol` - [12](12-Widgets.html)
@@ -85,6 +87,7 @@ Teilen.
 - `cos()` - [02](02-Zahlen.html)
 - `count` - see `listbox count`, `dropbox count`, `columnbox count`,
   `treebox count`, `window count`
+- `currentdir$` - [08](08-Systeminteraktionen.html)
 - `curve` - see `draw curve`
 
 ## D
@@ -94,6 +97,8 @@ Teilen.
 - `dec()` - [02](02-Zahlen.html)
 - `default` - [04](04-Schleifen_und_Bedingungen.html)
 - `defaulttimezone` - [08](08-Systeminteraktionen.html)
+- `del` - see `kill`
+- `desktopdir$` - [08](08-Systeminteraktionen.html)
 - `dim` - [05](05-Felder.html)
 - `do` - [04](04-Schleifen_und_Bedingungen.html)
 - `doc` / `docu` / `documentation` - [08](08-Systeminteraktionen.html)
@@ -180,6 +185,7 @@ Teilen.
 
 - `keyboard` - [10](10-Fenster.html)
 - `keyboard message$()` - [10](10-Fenster.html)
+- `kill` / `rm` - [06](06-Dateiverwaltung.html)
 
 ## L
 
@@ -188,6 +194,7 @@ Teilen.
 - `language_available$()` - [08](08-Systeminteraktionen.html)
 - `launch` - [08](08-Systeminteraktionen.html)
 - `layout` - [11](11-Ansichten.html)
+- `lcase$()` - [03](03-Zeichenketten.html)
 - `left$()` - [03](03-Zeichenketten.html)
 - `len()` - [03](03-Zeichenketten.html)
 - `line input` - [07](07-Bildschirmausgabe.html)
@@ -252,6 +259,7 @@ Teilen.
 - `print` - [07](07-Bildschirmausgabe.html)
 - `printer` - [15](15-Medien.html)
 - `printer setup` - [15](15-Medien.html)
+- `programdir$` - [08](08-Systeminteraktionen.html)
 - `putscreen` - [07](07-Bildschirmausgabe.html)
 
 ## R
@@ -270,6 +278,7 @@ Teilen.
 - `reverse` - [07](07-Bildschirmausgabe.html)
 - `right$()` - [03](03-Zeichenketten.html)
 - `rinstr()` - [03](03-Zeichenketten.html)
+- `rm` - see `kill`
 - `round()` - [02](02-Zahlen.html)
 - `rtrim$()` - [03](03-Zeichenketten.html)
 
@@ -277,7 +286,9 @@ Teilen.
 
 - `save` - see `bitmap save`
 - `scale` - see `view scale`
+- `screenblanker` - [16](16-Verschiedenes.html)
 - `screenshot` - [15](15-Medien.html)
+- `screenshot destination$` - [16](16-Verschiedenes.html)
 - `scrollbar` - [11](11-Ansichten.html)
 - `scrollbar get` / `scrollbar set` - [11](11-Ansichten.html)
 - `seek()` - [06](06-Dateiverwaltung.html)
@@ -290,6 +301,7 @@ Teilen.
   `splitview set`, `stackview set`, `tabview set`, `text set`,
   `textcontrol set`, `textedit set`, `window set`, `loudness set`
 - `setup` - see `printer setup`
+- `shell()` / `shell$()` - [08](08-Systeminteraktionen.html)
 - `shortcut` - [10](10-Fenster.html)
 - `shl()` / `shr()` - [02](02-Zahlen.html)
 - `sig()` - [02](02-Zahlen.html)
@@ -307,6 +319,7 @@ Teilen.
 - `sqr()` / `sqrt()` - [02](02-Zahlen.html)
 - `stackview` - [11](11-Ansichten.html)
 - `stackview get` / `stackview set` - [11](11-Ansichten.html)
+- `startdir$` - [08](08-Systeminteraktionen.html)
 - `static` - [04](04-Schleifen_und_Bedingungen.html)
 - `statusbar` - [12](12-Widgets.html)
 - `statusbar set` - [12](12-Widgets.html)
@@ -318,6 +331,8 @@ Teilen.
 - `submenu` / `submenu set` - [14](14-Menues.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menues.html)
 - `switch` - [04](04-Schleifen_und_Bedingungen.html)
+- `sys()` / `sys$()` - [08](08-Systeminteraktionen.html)
+- `syslibdir$` - [08](08-Systeminteraktionen.html)
 - `system()` / `system$()` - [08](08-Systeminteraktionen.html)
 
 ## T
@@ -326,6 +341,7 @@ Teilen.
 - `tabview add` / `tabview get` / `tabview set` - [11](11-Ansichten.html)
 - `tan()` - [02](02-Zahlen.html)
 - `tell()` - [06](06-Dateiverwaltung.html)
+- `tempdir$` - [08](08-Systeminteraktionen.html)
 - `text` - [12](12-Widgets.html)
 - `text set` - [12](12-Widgets.html)
 - `textcontrol` - [12](12-Widgets.html)
@@ -342,6 +358,8 @@ Teilen.
 - `token()` - [03](03-Zeichenketten.html)
 - `tooltip` / `tooltip color` - [12](12-Widgets.html)
 - `translate$()` - [08](08-Systeminteraktionen.html)
+- `trash` - [06](06-Dateiverwaltung.html)
+- `trashdir$` - [08](08-Systeminteraktionen.html)
 - `treebox` - [13](13-Listenwidgets.html)
 - `treebox add` - [13](13-Listenwidgets.html)
 - `treebox clear` - [13](13-Listenwidgets.html)
@@ -356,8 +374,10 @@ Teilen.
 
 ## U
 
+- `ucase$()` - [03](03-Zeichenketten.html)
 - `until` - [04](04-Schleifen_und_Bedingungen.html)
 - `upper$()` - [03](03-Zeichenketten.html)
+- `userlibdir$` - [08](08-Systeminteraktionen.html)
 - `using` - [07](07-Bildschirmausgabe.html)
 
 ## V

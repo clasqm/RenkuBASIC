@@ -111,15 +111,8 @@ est dans un format différent du format natif de RenkuBASIC.
 
 ## FindTempDir$()
 
-Trouve le dossier TMP de RenkuOS (il a été déplacé au fil du temps)
-
-**Usage** : `a$ = FindTempDir$()`
-
-D'autres dossiers standard qu'on peut trouver en adaptant cette
-routine sont visibles ici :  
-[file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which](file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which)  
-ou  
-[https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which](https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which)
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la constante intégrée TEMPDIR$.
 
 ## FreeFile()
 
@@ -383,6 +376,11 @@ Sur ma machine, cela donne :
 
 Un peu répétitif, mais vous pouvez utiliser SPLIT ou TOKEN pour prendre les
 morceaux qui vous intéressent vraiment.
+
+## WhereAmI$()
+
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la variable intégrée CURRENTDIR$.
 
 
 ---------------------------------------------------------------

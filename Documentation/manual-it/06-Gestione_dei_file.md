@@ -107,6 +107,38 @@ close #handle
 ```
 Se tutti i canali sono in uso, `freefile` restituisce 0.
 
+## kill, rm e del
+
+`kill filename$` cancella completamente un file. `rm` e `del` sono sinonimi di
+`kill`. Il nome deve essere un singolo file: se contiene `*` o `?`, `kill` non
+cancella nulla e restituisce 2. `kill` restituisce:
+
+|Codice|Significato|
+|---|---|
+|0|il file è stato cancellato|
+|1|il file non esiste|
+|2|il nome contiene `*` o `?`, oppure non è un nome di file singolo|
+|4|un altro errore, per esempio una directory o nessun permesso|
+
+Sia `kill "old.txt"` sia `x = kill "old.txt"` sono validi.
+
+```basic
+x = kill "old.txt"
+if (x = 1) print "no such file"
+```
+
+## trash
+
+`trash filename$` sposta un file nel cestino di sistema. Come `kill`, accetta solo
+un nome di file. I codici di ritorno sono gli stessi di `kill`: 0 in caso di
+successo, 1 se il file non esiste, 2 se il nome contiene `*` o `?`, e 4 per
+qualsiasi altro errore. `x = trash "old.txt"` è valido.
+
+```basic
+x = trash "old.txt"
+if (x <> 0) print "could not move the file to the trash: ", x
+```
+
 ## Leggere: input # e line input
 
 `line input #n` legge una riga completa, spazi compresi, senza la nuova riga

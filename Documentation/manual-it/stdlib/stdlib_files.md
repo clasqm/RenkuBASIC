@@ -70,12 +70,8 @@ Restituisce: 1 per sì, 0 per no
 
 ## Killfile()
 
-Cancella un file
-
-**Uso**: KillFile(filename$)
-
-No, non farò una versione per cancellare un mucchio di file. La possibilità di
-trovare spazi nei nomi dei file è troppo da gestire. Provate un ciclo FOR...NEXT.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato KILL.
 
 ## LineCount()
 

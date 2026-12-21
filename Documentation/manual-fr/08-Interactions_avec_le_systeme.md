@@ -17,7 +17,7 @@
 
 `system(command$)` passe une commande au shell et renvoie son code de sortie. La
 sortie de la commande n'est pas affichée ; utilisez `system$()` si vous la
-voulez.
+voulez. `sys()` est un synonyme de `system()`.
 
 ```basic
 if (system("mkdir " + dir$) <> 0) error "could not create the directory"
@@ -25,7 +25,8 @@ if (system("mkdir " + dir$) <> 0) error "could not create the directory"
 ### system$()
 
 `system$()` exécute une commande et renvoie toute sa sortie comme une seule
-chaîne, y compris le saut de ligne final. `chomp$()` retire ce saut de ligne
+chaîne, y compris le saut de ligne final. `shell()`, `sys$()` et `shell$()` sont
+des synonymes de `system$()`. `chomp$()` retire ce saut de ligne
 (voir le [chapitre 3](03-Chaines.html#chomp)).
 
 ```basic
@@ -228,6 +229,36 @@ print clipboard paste$
 Ces fonctions travaillent sur les fichiers par leur nom au lieu de flux
 numérotés, et elles complètent les commandes du
 [chapitre 6](06-Gestion_des_fichiers.html). Toutes renvoient des chaînes.
+
+### Constantes de dossier et currentdir$
+
+RenkuBASIC définit ces constantes de chaîne en lecture seule au démarrage. Le
+programme ne peut pas les modifier. Chaque chemin vient sans barre oblique finale
+et sans saut de ligne final.
+
+|Constante|Valeur|
+|---|---|
+|`programdir$`|le dossier qui contient le programme actuel, par exemple `/boot/home/Desktop` ; vide en mode direct|
+|`startdir$`|le dossier depuis lequel le programme a été démarré ; vide en mode direct|
+|`bindir$`|le dossier qui contient l'exécutable `renkubasic`|
+|`syslibdir$`|le dossier qui contient la bibliothèque `librenkubasic.so`|
+|`userlibdir$`|le dossier qui contient les bibliothèques RenkuBASIC, comme les bibliothèques standard|
+|`desktopdir$`|le dossier du bureau (`B_DESKTOP_DIRECTORY`)|
+|`trashdir$`|le dossier de la corbeille du système (`B_TRASH_DIRECTORY`)|
+|`tempdir$`|le dossier temporaire du système (`B_SYSTEM_TEMP_DIRECTORY`)|
+
+Le mode direct consiste à lancer RenkuBASIC sans fichier de programme.
+`currentdir$` est une variable de chaîne, pas une constante. Elle contient le
+dossier actif, comme `chomp$(system$("pwd"))`, et elle est relue à chaque
+utilisation. Si un programme lui affecte une valeur, l'utilisation suivante
+renvoie quand même le dossier actif. Tous ces noms sont insensibles à la casse.
+
+```basic
+print "program: ", programdir$
+print "started in: ", startdir$
+print "now in: ", currentdir$
+print "temp: ", tempdir$
+```
 
 
 |Fonction                          |Renvoie                                                      |

@@ -215,10 +215,12 @@ Stampa `3 tokens`.
 ### upper$() e lower$()
 
 `upper$(s$)` restituisce la stringa in maiuscolo, `lower$(s$)` in minuscolo.
-Cambiano solo le lettere ASCII.
+Cambiano solo le lettere ASCII. `ucase$()` e `lcase$()` sono sinonimi di `upper$()`
+e `lower$()`.
 
 ```basic
 print upper$("Renku"), lower$("BASIC")
+print ucase$("Renku"), lcase$("BASIC")
 ```
 ### ltrim$(), rtrim$() e trim$()
 

@@ -109,15 +109,8 @@ Restituisce l'output predefinito del comando `date` di RenkuOS, che
 
 ## FindTempDir$()
 
-Trova la directory TMP di RenkuOS (nel tempo è stata spostata)
-
-**Uso**: `a$ = FindTempDir$()`
-
-Altre directory standard che si possono trovare adattando questa
-routine sono elencate in:  
-[file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which](file:///boot/system/documentation/BeBook/BDirectory.html#Constants_directory_which)  
-oppure  
-[https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which](https://www.RenkuOS-os.org/legacy-docs/bebook/BDirectory.html#Constants_directory_which)
+QUESTA FUNZIONE È OBSOLETA
+Usate invece la costante incorporata TEMPDIR$.
 
 ## FreeFile()
 
@@ -376,6 +369,11 @@ Sulla mia macchina dà:
 
 Un po' ripetitivo, ma potete usare SPLIT o TOKEN per prendere i pezzi che vi
 servono davvero.
+
+## WhereAmI$()
+
+QUESTA FUNZIONE È OBSOLETA
+Usate invece la variabile incorporata CURRENTDIR$.
 
 
 ---------------------------------------------------------------

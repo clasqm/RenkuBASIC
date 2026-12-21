@@ -70,13 +70,8 @@ Renvoie : 1 pour oui, 0 pour non
 
 ## Killfile()
 
-Supprime un fichier
-
-**Usage** : KillFile(filename$)
-
-Non, je ne ferai pas de version pour supprimer un tas de fichiers. La possibilité
-de rencontrer des espaces dans les noms de fichiers est trop lourde à gérer.
-Essayez une boucle FOR...NEXT.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée KILL.
 
 ## LineCount()
 

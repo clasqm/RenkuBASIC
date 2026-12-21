@@ -17,6 +17,7 @@
 
 `system(command$)` passa un comando alla shell e restituisce il suo codice di
 uscita. L'output del comando non viene mostrato; usate `system$()` se lo volete.
+`sys()` è un sinonimo di `system()`.
 
 ```basic
 if (system("mkdir " + dir$) <> 0) error "could not create the directory"
@@ -24,7 +25,8 @@ if (system("mkdir " + dir$) <> 0) error "could not create the directory"
 ### system$()
 
 `system$()` esegue un comando e restituisce tutto il suo output come una sola
-stringa, compresa la nuova riga finale. `chomp$()` toglie quella nuova riga (vedi
+stringa, compresa la nuova riga finale. `shell()`, `sys$()` e `shell$()` sono
+sinonimi di `system$()`. `chomp$()` toglie quella nuova riga (vedi
 il [capitolo 3](03-Stringhe.html#chomp)).
 
 ```basic
@@ -224,6 +226,37 @@ print clipboard paste$
 Queste funzioni lavorano sui file per nome invece che attraverso stream numerati,
 e completano i comandi del [capitolo 6](06-Gestione_dei_file.html). Tutte
 restituiscono stringhe.
+
+### Costanti di directory e currentdir$
+
+RenkuBASIC imposta queste costanti di stringa in sola lettura all'avvio. Il
+programma non può modificarle. Ogni percorso arriva senza barra finale e senza
+nuova riga finale.
+
+|Costante|Valore|
+|---|---|
+|`programdir$`|la directory che contiene il programma attuale, per esempio `/boot/home/Desktop`; vuota in modalità diretta|
+|`startdir$`|la directory da cui è stato avviato il programma; vuota in modalità diretta|
+|`bindir$`|la directory che contiene l'eseguibile `renkubasic`|
+|`syslibdir$`|la directory che contiene la libreria `librenkubasic.so`|
+|`userlibdir$`|la directory che contiene le librerie RenkuBASIC, come le librerie standard|
+|`desktopdir$`|la directory del desktop (`B_DESKTOP_DIRECTORY`)|
+|`trashdir$`|la directory del cestino di sistema (`B_TRASH_DIRECTORY`)|
+|`tempdir$`|la directory temporanea di sistema (`B_SYSTEM_TEMP_DIRECTORY`)|
+
+La modalità diretta consiste nell'eseguire RenkuBASIC senza un file di
+programma. `currentdir$` è una variabile di stringa, non una costante. Contiene
+la directory attiva, come `chomp$(system$("pwd"))`, e viene riletta ogni volta
+che la usate. Se un programma le assegna un valore, l'uso successivo restituisce
+ancora la directory attiva. Tutti questi nomi non distinguono maiuscole e
+minuscole.
+
+```basic
+print "program: ", programdir$
+print "started in: ", startdir$
+print "now in: ", currentdir$
+print "temp: ", tempdir$
+```
 
 
 |Funzione                          |Restituisce                                                      |

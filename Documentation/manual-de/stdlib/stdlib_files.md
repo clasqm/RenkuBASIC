@@ -70,13 +70,8 @@ Ergebnis: 1 für ja, 0 für nein
 
 ## Killfile()
 
-Löscht eine Datei
-
-**Verwendung**: KillFile(filename$)
-
-Nein, ich mache keine Version zum Löschen vieler Dateien. Die Möglichkeit von
-Leerzeichen in den Dateinamen ist zu viel Aufwand. Versuchen Sie eine
-FOR...NEXT-Schleife.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl KILL.
 
 ## LineCount()
 

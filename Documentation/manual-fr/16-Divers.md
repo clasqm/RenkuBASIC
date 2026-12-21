@@ -126,6 +126,42 @@ chargé. `expander` renvoie 0 en cas de succès et 1 en cas d'échec ;
 x = expander "archive.zip"
 ```
 
+## screenblanker
+
+`screenblanker` active tout de suite l'économiseur d'écran actuel de RenkuOS. Il
+agit sur tout l'écran, pas seulement sur un Terminal, et l'économiseur d'écran
+peut mettre un moment à rendre le contrôle. `screenblanker` renvoie 0 en cas de
+succès et 1 en cas d'échec ; `x = screenblanker` est valide.
+
+```basic
+x = screenblanker
+if (x <> 0) print "could not start the screen saver"
+```
+
+## screenshot destination$
+
+`screenshot destination$` fait une capture de tout l'écran et l'enregistre comme
+fichier PNG. Le mot-clé renvoie 0 en cas de succès et 1 en cas d'échec ;
+`screenshot destination$` et `x = screenshot destination$` sont tous deux valides.
+
+- Si `destination$` vaut `"clipboard"`, la capture va dans le presse-papiers du
+  système au format PNG.
+- Si `destination$` est un chemin de fichier, la capture est enregistrée dans ce
+  fichier. Le format est toujours PNG : une autre extension est retirée et `.png`
+  est ajouté au besoin.
+- Si `destination$` est vide, un panneau de fichiers s'ouvre. Il commence dans le
+  dossier du bureau et propose le nom `screenshot.png`.
+
+```basic
+x = screenshot tempdir$ + "/desktop.png"
+if (x <> 0) print "screenshot failed"
+screenshot "clipboard"
+```
+
+La commande `screenshot x1, y1 to x2, y2, bitmap$` du
+[chapitre 15](15-Gestion_des_medias.html#screenshot) copie plutôt une partie du
+bureau dans une variable bitmap.
+
 ## Mots réservés [mots-reserves]
 
 Chaque nom de commande et de fonction est un mot-clé et ne peut pas servir de nom
