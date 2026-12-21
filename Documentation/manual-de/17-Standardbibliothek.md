@@ -35,15 +35,6 @@ Unterprogramme, die Text- und Hintergrundfarben eines Terminals bearbeiten,
 Klicken Sie [hier](./stdlib/stdlib_colors.html) für mehr Einzelheiten zu den
 verfügbaren Routinen.
 
-### stdlib_compat.yab: Kompatibilitäts-Unterprogramme
-
-**Experimentell!!** - Erstellt, um das Einlesen von BASIC-Programmen aus anderen
-Dialekten etwas leichter zu machen, indem Aliasnamen für vorhandene
-`yabasic`-Befehle angelegt werden.
-
-Klicken Sie [hier](./stdlib/stdlib_compat.html) für mehr Einzelheiten zu den
-verfügbaren Routinen.
-
 ### stdlib_core.yab: Kern-Unterprogramme
 
 Unterprogramme, die aus anderen Routinen aufgerufen werden können.

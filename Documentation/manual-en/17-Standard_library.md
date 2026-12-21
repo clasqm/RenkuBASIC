@@ -33,12 +33,6 @@ Subroutines that manipulate text and background colors of a Terminal beyond what
 
 Click [here](./stdlib/stdlib_colors.html) for more details of the available routines.
 
-### stdlib_compat.yab: Compatibility-related subroutines
-
-**Experimental!!** - Created to make the importing of BASIC programs from other dialects a little easier  by creating aliases for existing `yabasic` commands.
-
-Click [here](./stdlib/stdlib_compat.html) for more details of the available routines.
-
 ### stdlib_core.yab: Core subroutines
 
 Subroutines that may be called from other routines.

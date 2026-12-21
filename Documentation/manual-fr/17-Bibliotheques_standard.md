@@ -34,12 +34,6 @@ Des sous-programmes qui gèrent les couleurs du texte et du fond d'un Terminal a
 
 Cliquez [ici](./stdlib/stdlib_colors.html) pour plus de détails sur les routines disponibles.
 
-### stdlib_compat.yab : sous-programmes de compatibilité
-
-**Expérimental !!** - Créé pour rendre un peu plus facile l'importation de programmes BASIC d'autres dialectes, en créant des alias pour les commandes `yabasic` existantes.
-
-Cliquez [ici](./stdlib/stdlib_compat.html) pour plus de détails sur les routines disponibles.
-
 ### stdlib_core.yab : sous-programmes de base
 
 Des sous-programmes qui peuvent être appelés depuis d'autres routines.
