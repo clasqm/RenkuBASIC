@@ -3411,10 +3411,10 @@ void YabInterface::WindowReplicant(const char* window)
 			if(!myView->dragger)
 			{
 				w->Lock();
-				float height = w->Bounds().Height();
+				float height = myView->Bounds().Height();
 				BRect frame(0, height - 7, 6, height - 1);
 				myView->dragger = new BDragger(frame, myView, B_FOLLOW_LEFT | B_FOLLOW_BOTTOM);
-				w->AddChild(myView->dragger);
+				myView->AddChild(myView->dragger);
 				w->Unlock();
 			}
 		}
