@@ -445,6 +445,9 @@ static void parse_arguments(int cargc,char *cargv[])
 	  equal("-license",option,4)) {
 	do_help(option);
 	end_it();
+      } else if (equal("-fallbacks",option,2)) {
+	print_document_fallbacks(stdout);
+	end_it();
       } else if (equal("-check",option,2)) {
 	check_compat=1;
       } else if (!strcmp("--",option)) {
@@ -654,6 +657,7 @@ void do_help(char *op) /* process help option */
 //    fprintf(stderr,"                         modern,roman,script or swiss) and size, e.g. swiss10\n");
 #endif
     fprintf(stderr,"   -docu NAME          : print embedded docu of program or library\n");
+    fprintf(stderr,"   --fallbacks         : list the preferred and fallback programs for document commands\n");
     fprintf(stderr,"   -check              : check for possible compatibility problems\n");
     fprintf(stderr,"   --                  : pass any subsequent words as arguments to the RenkuBASIC program\n");
     fprintf(stderr,"   -librarypath PATH   : directory to search libraries not found in\n");

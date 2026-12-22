@@ -53,7 +53,9 @@ close 1
 print "stylededit file (expect 0): ", stylededit a$
 print "lpe file (expect 0): ", lpe a$
 print
-print "Default applications (0 = started, 1 = no default app or failure)."
+print "pdf and html use the default application. The document commands use"
+print "their preferred program, then the fallback programs (run renkubasic --fallbacks)."
+print "0 = started, 1 = no program found or failure."
 print "xcf and psd use GIMP directly for now:"
 print "pdf:  ", pdf
 print "html: ", html

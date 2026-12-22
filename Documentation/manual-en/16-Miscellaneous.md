@@ -208,14 +208,25 @@ failure. It also returns 1 if no default application is defined for HTML files;
 x = html "page.html"
 ```
 
+The document commands below look for a program in a fixed list. They use the
+preferred program if it exists. If it does not exist, they try fallback1, then
+fallback2, and so on. Run `renkubasic --fallbacks` to print the list of all
+document commands and their preferred and fallback programs.
+
 ## docx
 
-`docx file$` opens `file$` in the system default `.docx` editor. Without an
-argument, `docx` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `docx` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.docx`
-files; `x = docx` is valid.
+`docx file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. fallback1: `/boot/system/apps/Calligra/Words`
+3. fallback2: `/boot/system/apps/PureWriter/PureWriter`
+4. fallback3: `/boot/system/apps/Ixel`
+
+Without an argument, `docx` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `docx` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = docx` is valid.
 
 ```basic
 x = docx "report.docx"
@@ -223,12 +234,17 @@ x = docx "report.docx"
 
 ## xlsx
 
-`xlsx file$` opens `file$` in the system default `.xlsx` editor. Without an
-argument, `xlsx` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `xlsx` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.xlsx`
-files; `x = xlsx` is valid.
+`xlsx file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. fallback1: `/boot/system/apps/Calligra/Sheets`
+3. fallback2: `/boot/system/apps/Atomo123/Atomo123`
+
+Without an argument, `xlsx` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `xlsx` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = xlsx` is valid.
 
 ```basic
 x = xlsx "sheet.xlsx"
@@ -236,12 +252,16 @@ x = xlsx "sheet.xlsx"
 
 ## pptx
 
-`pptx file$` opens `file$` in the system default `.pptx` editor. Without an
-argument, `pptx` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `pptx` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.pptx`
-files; `x = pptx` is valid.
+`pptx file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. fallback1: `/boot/system/apps/Calligra/Stage`
+
+Without an argument, `pptx` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `pptx` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = pptx` is valid.
 
 ```basic
 x = pptx "slides.pptx"
@@ -249,12 +269,18 @@ x = pptx "slides.pptx"
 
 ## odt
 
-`odt file$` opens `file$` in the system default `.odt` editor. Without an
-argument, `odt` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `odt` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.odt`
-files; `x = odt` is valid.
+`odt file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. fallback1: `/boot/system/apps/Calligra/Words`
+3. fallback2: `/boot/system/apps/PureWriter/PureWriter`
+4. fallback3: `/boot/system/apps/Zwriter`
+
+Without an argument, `odt` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `odt` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = odt` is valid.
 
 ```basic
 x = odt "document.odt"
@@ -262,12 +288,17 @@ x = odt "document.odt"
 
 ## ods
 
-`ods file$` opens `file$` in the system default `.ods` editor. Without an
-argument, `ods` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `ods` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.ods`
-files; `x = ods` is valid.
+`ods file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. fallback1: `/boot/system/apps/Calligra/Sheets`
+3. fallback2: `/boot/system/apps/Atomo123/Atomo123`
+
+Without an argument, `ods` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `ods` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = ods` is valid.
 
 ```basic
 x = ods "sheet.ods"
@@ -275,12 +306,16 @@ x = ods "sheet.ods"
 
 ## odp
 
-`odp file$` opens `file$` in the system default `.odp` editor. Without an
-argument, `odp` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `odp` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.odp`
-files; `x = odp` is valid.
+`odp file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. fallback1: `/boot/system/apps/Calligra/Stage`
+
+Without an argument, `odp` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `odp` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = odp` is valid.
 
 ```basic
 x = odp "slides.odp"
@@ -288,12 +323,16 @@ x = odp "slides.odp"
 
 ## odg
 
-`odg file$` opens `file$` in the system default `.odg` editor. Without an
-argument, `odg` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `odg` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.odg`
-files; `x = odg` is valid.
+`odg file$` opens `file$` in the first program in its list that exists:
+
+1. preferred: `/boot/system/apps/LibreOffice/LibreOffice Draw`
+2. fallback1: `/boot/system/apps/Calligra/Karbon`
+
+Without an argument, `odg` opens the program with no file loaded. No file
+type check is done on `file$`. The program starts as an external program, and
+control and focus return to the RenkuBASIC program. `odg` returns 0 on
+success and 1 on failure. It also returns 1 if no program in the list exists;
+`x = odg` is valid.
 
 ```basic
 x = odg "drawing.odg"

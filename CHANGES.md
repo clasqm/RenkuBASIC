@@ -4,7 +4,9 @@ RenkuBASIC 1.8.3.3 adds font shortcuts and new built-in commands and functions:
 - New font shortcuts for `draw set` and `textedit set`: `"system-italic"`, `"system-underline"`, `"system-strikeout"`, `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`, `"system-italic-double"`, `"system-underline-double"` and `"system-strikeout-double"`.
 - `ulen(a$)` returns the number of Unicode characters in a UTF-8 string. `len()` still returns the byte count.
 - `stylededit file$` opens a file, or no file, in StyledEdit. `lpe file$` does the same in Pe. Both return 0 on success and 1 on failure.
-- `pdf`, `html`, `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp` and `odg` open a file, or no file, in the system default application for that file type. They return 0 on success and 1 on failure, including when no default application is defined.
+- `pdf` and `html` open a file, or no file, in the system default application for that file type. They return 0 on success and 1 on failure, including when no default application is defined.
+- `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp` and `odg` open a file, or no file, in the first program in their list that exists: the preferred program, then fallback1, fallback2 and so on. They return 0 on success and 1 on failure, including when no program in the list exists.
+- The new `renkubasic --fallbacks` option prints the preferred and fallback programs for the document commands and exits.
 - `xcf` and `psd` open a file, or no file, in GIMP. They currently call `gimp` directly as a temporary workaround. This will be replaced with a MIME-based call later.
 - The `shell` synonym now calls `system`, not `system$`.
 - The new built-ins replace these standard library helpers, which are now marked as deprecated: `OpenStyledEdit()`, `OpenStyledEditWithFile(f$)`, `OpenPe()`, `OpenPeWithFile(a$)`, `OpenBePDF()` and `OpenBePDFWithFile(a$)`.

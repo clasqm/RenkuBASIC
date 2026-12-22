@@ -117,6 +117,7 @@ editor for anything you want to keep.
 |`\-execute COMMANDS`|run the commands given as one string, e.g. `renkubasic -execute "print 2+2"`      |
 |`\-check`        |compile only and report possible compatibility problems                           |
 |`\-docu NAME`    |print the embedded documentation of a program or library (see `doc`)              |
+|`\--fallbacks`   |print the preferred and fallback programs for the document commands and exit      |
 |`\-librarypath DIR`|look for libraries in DIR before the default library directory                    |
 |`\-infolevel LEVEL`|how much diagnostic output to show: `debug`, `note`, `warning` (default), `error` or `fatal`|
 |`\-enter`        |wait for Return after the program has finished                                    |

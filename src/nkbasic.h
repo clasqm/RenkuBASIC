@@ -145,6 +145,7 @@ extern char library_path[]; /* full path to search libraries */
 extern int program_state;  /* state of program */
 extern int check_compat; /* true, if compatibility should be checked */
 extern char* appdirectory; /* appdir */
+extern void print_document_fallbacks(FILE *out); /* list preferred and fallback document programs */
 
 
 /* io.c */

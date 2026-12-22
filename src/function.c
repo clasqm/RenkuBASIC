@@ -51,6 +51,7 @@ static int do_expander(char *); /* open Expander */
 static int do_screenblanker(void); /* activate the screen saver */
 static int do_open_with_app(const char *, char *, YabInterface *, int, const char *); /* open a file with a named app */
 static int do_open_with_mime(const char *, char *, YabInterface *, int, const char *); /* open a file with the default app */
+static int do_open_with_document(const char *, char *, YabInterface *, int, const char *); /* open a document with its preferred or fallback app */
 static int do_open_with_gimp(char *); /* temporary GIMP workaround for xcf and psd */
 static char *trim_trailing_slash(const char *); /* copy a path without its trailing slash */
 static char *directory_of_path(const char *); /* get the directory part of a path */
@@ -155,6 +156,65 @@ static int do_open_with_mime(const char *mime_type, char *filename, YabInterface
 {
   yi_SetCurrentLineNumber(linenum, libname, yab);
   return yi_OpenWithMime(mime_type, filename, yab);
+}
+
+
+/* Preferred and fallback programs for the LibreOffice and MS Office document commands. */
+struct document_app_list {
+  const char *command;
+  const char *programs[6]; /* first entry is the preferred program, then fallbacks */
+};
+
+static const struct document_app_list document_app_lists[] = {
+  {"odt",  {"/boot/system/apps/LibreOffice/LibreOffice Writer", "/boot/system/apps/Calligra/Words", "/boot/system/apps/PureWriter/PureWriter", "/boot/system/apps/Zwriter", NULL}},
+  {"docx", {"/boot/system/apps/LibreOffice/LibreOffice Writer", "/boot/system/apps/Calligra/Words", "/boot/system/apps/PureWriter/PureWriter", "/boot/system/apps/Ixel", NULL}},
+  {"ods",  {"/boot/system/apps/LibreOffice/LibreOffice Calc", "/boot/system/apps/Calligra/Sheets", "/boot/system/apps/Atomo123/Atomo123", NULL}},
+  {"xlsx", {"/boot/system/apps/LibreOffice/LibreOffice Calc", "/boot/system/apps/Calligra/Sheets", "/boot/system/apps/Atomo123/Atomo123", NULL}},
+  {"odp",  {"/boot/system/apps/LibreOffice/LibreOffice Impress", "/boot/system/apps/Calligra/Stage", NULL}},
+  {"pptx", {"/boot/system/apps/LibreOffice/LibreOffice Impress", "/boot/system/apps/Calligra/Stage", NULL}},
+  {"odg",  {"/boot/system/apps/LibreOffice/LibreOffice Draw", "/boot/system/apps/Calligra/Karbon", NULL}},
+  {NULL, {NULL}}
+};
+
+
+static const struct document_app_list *find_document_app_list(const char *command)
+{
+  int i;
+
+  if (!command) return NULL;
+  for (i=0;document_app_lists[i].command;i++)
+    if (!strcmp(document_app_lists[i].command,command)) return &document_app_lists[i];
+  return NULL;
+}
+
+
+void print_document_fallbacks(FILE *out)
+{
+  int i,j;
+
+  for (i=0;document_app_lists[i].command;i++) {
+    fprintf(out,"%s\n",document_app_lists[i].command);
+    for (j=0;document_app_lists[i].programs[j];j++) {
+      if (j==0)
+        fprintf(out,"  preferred  %s\n",document_app_lists[i].programs[j]);
+      else
+        fprintf(out,"  fallback%d  %s\n",j,document_app_lists[i].programs[j]);
+    }
+  }
+}
+
+
+static int do_open_with_document(const char *command, char *filename, YabInterface *yab, int linenum, const char *libname)
+{
+  const struct document_app_list *list=find_document_app_list(command);
+  int i;
+
+  if (!list) return 1;
+  for (i=0;list->programs[i];i++) {
+    if (access(list->programs[i],X_OK)==0)
+      return do_open_with_app(list->programs[i],filename,yab,linenum,libname);
+  }
+  return 1;
 }
 
 
@@ -923,37 +983,37 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
     break;
   case fDOCX:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.openxmlformats-officedocument.wordprocessingml.document",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("docx",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fXLSX:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("xlsx",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fPPTX:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.openxmlformats-officedocument.presentationml.presentation",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("pptx",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fODT:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.oasis.opendocument.text",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("odt",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fODS:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.oasis.opendocument.spreadsheet",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("ods",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fODP:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.oasis.opendocument.presentation",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("odp",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fODG:
     str=a1->pointer;
-    value=do_open_with_mime("application/vnd.oasis.opendocument.graphics",str,yab,linenum,current->lib->s);
+    value=do_open_with_document("odg",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fXCF:
