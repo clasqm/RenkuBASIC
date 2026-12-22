@@ -51,6 +51,7 @@ static int do_expander(char *); /* open Expander */
 static int do_screenblanker(void); /* activate the screen saver */
 static int do_open_with_app(const char *, char *, YabInterface *, int, const char *); /* open a file with a named app */
 static int do_open_with_mime(const char *, char *, YabInterface *, int, const char *); /* open a file with the default app */
+static int do_open_with_gimp(char *); /* temporary GIMP workaround for xcf and psd */
 static char *trim_trailing_slash(const char *); /* copy a path without its trailing slash */
 static char *directory_of_path(const char *); /* get the directory part of a path */
 
