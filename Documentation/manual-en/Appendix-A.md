@@ -101,6 +101,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `dim` - [05](05-Arrays.html)
 - `do` - [04](04-Loops_and-conditions.html)
 - `doc` / `docu` / `documentation` - [08](08-System_interactions.html)
+- `docx` - [16](16-Miscellaneous.html)
 - `dot` - see `draw dot`
 - `draw` - [11](11-Views.html)
 - `draw arc` - [11](11-Views.html)
@@ -166,6 +167,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## H
 
 - `hex$()` - [02](02-Numbers.html)
+- `html` - [16](16-Miscellaneous.html)
 
 ## I
 
@@ -211,6 +213,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `loop` - [04](04-Loops_and-conditions.html)
 - `loudness set` - [15](15-Media_handling.html)
 - `lower$()` - [03](03-Strings.html)
+- `lpe` - [16](16-Miscellaneous.html)
 - `ltrim$()` - [03](03-Strings.html)
 
 ## M
@@ -239,6 +242,10 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 ## O
 
+- `odg` - [16](16-Miscellaneous.html)
+- `odp` - [16](16-Miscellaneous.html)
+- `ods` - [16](16-Miscellaneous.html)
+- `odt` - [16](16-Miscellaneous.html)
 - `on gosub` / `on goto` - [04](04-Loops_and-conditions.html)
 - `on interrupt` - [04](04-Loops_and-conditions.html)
 - `open` - [06](06-File_handling.html)
@@ -249,16 +256,19 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 - `pause` - [08](08-System_interactions.html)
 - `pcworkspaces` - [10](10-Windows.html)
+- `pdf` - [16](16-Miscellaneous.html)
 - `peek()` / `peek$()` - [08](08-System_interactions.html)
 - `pi` - [02](02-Numbers.html)
 - `play` - see `sound play`, `mediasound play`
 - `poke` - [08](08-System_interactions.html)
 - `polygon` - see `draw polygon`
 - `popupmenu` - [14](14-Menus.html)
+- `pptx` - [16](16-Miscellaneous.html)
 - `print` - [07](07-Console_printing.html)
 - `printer` - [15](15-Media_handling.html)
 - `printer setup` - [15](15-Media_handling.html)
 - `programdir$` - [08](08-System_interactions.html)
+- `psd` - [16](16-Miscellaneous.html)
 - `putscreen` - [07](07-Console_printing.html)
 
 ## R
@@ -326,6 +336,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `stop` - see `sound stop`, `mediasound stop`
 - `str$()` - [03](03-Strings.html)
 - `str_replace$()` - [03](03-Strings.html)
+- `stylededit` - [16](16-Miscellaneous.html)
 - `sub` - [04](04-Loops_and-conditions.html)
 - `submenu` / `submenu set` - [14](14-Menus.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menus.html)
@@ -374,6 +385,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## U
 
 - `ucase$()` - [03](03-Strings.html)
+- `ulen()` - [03](03-Strings.html)
 - `until` - [04](04-Loops_and-conditions.html)
 - `upper$()` - [03](03-Strings.html)
 - `userlibdir$` - [08](08-System_interactions.html)
@@ -399,4 +411,6 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 ## X
 
+- `xcf` - [16](16-Miscellaneous.html)
+- `xlsx` - [16](16-Miscellaneous.html)
 - `xor()` - [02](02-Numbers.html)

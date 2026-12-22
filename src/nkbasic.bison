@@ -123,7 +123,7 @@ void report_missing(int severity,char *text) {
 
 %token tSIN tASIN tCOS tACOS tTAN tATAN tEXP tLOG
 %token tSQRT tSQR tMYEOF tABS tSIG
-%token tINT tCEIL tFLOOR tFRAC tROUND tMOD tRAN tLEN tVAL tLEFT tRIGHT tMID tMIN tMAX
+%token tINT tCEIL tFLOOR tFRAC tROUND tMOD tRAN tLEN tULEN tVAL tLEFT tRIGHT tMID tMIN tMAX
 %token tSTR tINKEY tCHR tASC tHEX tDEC tBIN tUPPER tLOWER 
 %token tTRIM tLTRIM tRTRIM tINSTR tRINSTR tCHOMP tSTR_REPLACE
 %token tSYSTEM tSYSTEM2 tPEEK tPEEK2 tPOKE 
@@ -131,6 +131,7 @@ void report_missing(int severity,char *text) {
 %token tMESSAGE tIMAGE tSVG tTRANSLATE tGET tMOUSE tISMOUSEIN tREGION
 %token tKEYBOARD tPASTE tGETNUM
 %token tNANO tEXPANDER tNOTIFY tFREEFILE tLANGUAGE
+%token tSTYLEDEDIT tLPE tPDF tHTML tDOCX tXLSX tPPTX tODT tODS tODP tODG tXCF tPSD
 %token tSCREENBLANKER tKILL tTRASH tCLS
 %token tPROGRAMDIR tSTARTDIR tBINDIR tSYSLIBDIR tUSERLIBDIR tDESKTOPDIR tTRASHDIR tTEMPDIR tCURRENTDIR
 %token tBFILESIZE tBDIRSIZE tBFILECOPY tBFILELINK tBFILEDIREXISTS tBFILEDELETE
@@ -393,6 +394,45 @@ statement:  /* empty */
   | tNOTIFY {create_function(fNOTIFY0);add_command(cPOP,NULL);}
   | tNOTIFY '(' ')' {create_function(fNOTIFY0);add_command(cPOP,NULL);}
   | tNOTIFY string_expression {create_function(fNOTIFY1);add_command(cPOP,NULL);}
+  | tSTYLEDEDIT {create_pushstr("");create_function(fSTYLEDEDIT);add_command(cPOP,NULL);}
+  | tSTYLEDEDIT '(' ')' {create_pushstr("");create_function(fSTYLEDEDIT);add_command(cPOP,NULL);}
+  | tSTYLEDEDIT string_expression {create_function(fSTYLEDEDIT);add_command(cPOP,NULL);}
+  | tLPE {create_pushstr("");create_function(fLPE);add_command(cPOP,NULL);}
+  | tLPE '(' ')' {create_pushstr("");create_function(fLPE);add_command(cPOP,NULL);}
+  | tLPE string_expression {create_function(fLPE);add_command(cPOP,NULL);}
+  | tPDF {create_pushstr("");create_function(fPDF);add_command(cPOP,NULL);}
+  | tPDF '(' ')' {create_pushstr("");create_function(fPDF);add_command(cPOP,NULL);}
+  | tPDF string_expression {create_function(fPDF);add_command(cPOP,NULL);}
+  | tHTML {create_pushstr("");create_function(fHTML);add_command(cPOP,NULL);}
+  | tHTML '(' ')' {create_pushstr("");create_function(fHTML);add_command(cPOP,NULL);}
+  | tHTML string_expression {create_function(fHTML);add_command(cPOP,NULL);}
+  | tDOCX {create_pushstr("");create_function(fDOCX);add_command(cPOP,NULL);}
+  | tDOCX '(' ')' {create_pushstr("");create_function(fDOCX);add_command(cPOP,NULL);}
+  | tDOCX string_expression {create_function(fDOCX);add_command(cPOP,NULL);}
+  | tXLSX {create_pushstr("");create_function(fXLSX);add_command(cPOP,NULL);}
+  | tXLSX '(' ')' {create_pushstr("");create_function(fXLSX);add_command(cPOP,NULL);}
+  | tXLSX string_expression {create_function(fXLSX);add_command(cPOP,NULL);}
+  | tPPTX {create_pushstr("");create_function(fPPTX);add_command(cPOP,NULL);}
+  | tPPTX '(' ')' {create_pushstr("");create_function(fPPTX);add_command(cPOP,NULL);}
+  | tPPTX string_expression {create_function(fPPTX);add_command(cPOP,NULL);}
+  | tODT {create_pushstr("");create_function(fODT);add_command(cPOP,NULL);}
+  | tODT '(' ')' {create_pushstr("");create_function(fODT);add_command(cPOP,NULL);}
+  | tODT string_expression {create_function(fODT);add_command(cPOP,NULL);}
+  | tODS {create_pushstr("");create_function(fODS);add_command(cPOP,NULL);}
+  | tODS '(' ')' {create_pushstr("");create_function(fODS);add_command(cPOP,NULL);}
+  | tODS string_expression {create_function(fODS);add_command(cPOP,NULL);}
+  | tODP {create_pushstr("");create_function(fODP);add_command(cPOP,NULL);}
+  | tODP '(' ')' {create_pushstr("");create_function(fODP);add_command(cPOP,NULL);}
+  | tODP string_expression {create_function(fODP);add_command(cPOP,NULL);}
+  | tODG {create_pushstr("");create_function(fODG);add_command(cPOP,NULL);}
+  | tODG '(' ')' {create_pushstr("");create_function(fODG);add_command(cPOP,NULL);}
+  | tODG string_expression {create_function(fODG);add_command(cPOP,NULL);}
+  | tXCF {create_pushstr("");create_function(fXCF);add_command(cPOP,NULL);}
+  | tXCF '(' ')' {create_pushstr("");create_function(fXCF);add_command(cPOP,NULL);}
+  | tXCF string_expression {create_function(fXCF);add_command(cPOP,NULL);}
+  | tPSD {create_pushstr("");create_function(fPSD);add_command(cPOP,NULL);}
+  | tPSD '(' ')' {create_pushstr("");create_function(fPSD);add_command(cPOP,NULL);}
+  | tPSD string_expression {create_function(fPSD);add_command(cPOP,NULL);}
   | tPRINTER tSETUP string_expression {add_command(cPRINTERCONFIG,NULL);}
   | tMOUSE tSET string_expression {add_command(cMOUSESET,NULL);}
   | tSOUND tSTOP expression {add_command(cSOUNDSTOP,NULL);}
@@ -586,6 +626,45 @@ expression: expression tOR {add_command(cORSHORT,NULL);pushlabel();} expression 
   | tNOTIFY {create_function(fNOTIFY0);}
   | tNOTIFY '(' ')' {create_function(fNOTIFY0);}
   | tNOTIFY string_expression {create_function(fNOTIFY1);}
+  | tSTYLEDEDIT {create_pushstr("");create_function(fSTYLEDEDIT);}
+  | tSTYLEDEDIT '(' ')' {create_pushstr("");create_function(fSTYLEDEDIT);}
+  | tSTYLEDEDIT string_expression {create_function(fSTYLEDEDIT);}
+  | tLPE {create_pushstr("");create_function(fLPE);}
+  | tLPE '(' ')' {create_pushstr("");create_function(fLPE);}
+  | tLPE string_expression {create_function(fLPE);}
+  | tPDF {create_pushstr("");create_function(fPDF);}
+  | tPDF '(' ')' {create_pushstr("");create_function(fPDF);}
+  | tPDF string_expression {create_function(fPDF);}
+  | tHTML {create_pushstr("");create_function(fHTML);}
+  | tHTML '(' ')' {create_pushstr("");create_function(fHTML);}
+  | tHTML string_expression {create_function(fHTML);}
+  | tDOCX {create_pushstr("");create_function(fDOCX);}
+  | tDOCX '(' ')' {create_pushstr("");create_function(fDOCX);}
+  | tDOCX string_expression {create_function(fDOCX);}
+  | tXLSX {create_pushstr("");create_function(fXLSX);}
+  | tXLSX '(' ')' {create_pushstr("");create_function(fXLSX);}
+  | tXLSX string_expression {create_function(fXLSX);}
+  | tPPTX {create_pushstr("");create_function(fPPTX);}
+  | tPPTX '(' ')' {create_pushstr("");create_function(fPPTX);}
+  | tPPTX string_expression {create_function(fPPTX);}
+  | tODT {create_pushstr("");create_function(fODT);}
+  | tODT '(' ')' {create_pushstr("");create_function(fODT);}
+  | tODT string_expression {create_function(fODT);}
+  | tODS {create_pushstr("");create_function(fODS);}
+  | tODS '(' ')' {create_pushstr("");create_function(fODS);}
+  | tODS string_expression {create_function(fODS);}
+  | tODP {create_pushstr("");create_function(fODP);}
+  | tODP '(' ')' {create_pushstr("");create_function(fODP);}
+  | tODP string_expression {create_function(fODP);}
+  | tODG {create_pushstr("");create_function(fODG);}
+  | tODG '(' ')' {create_pushstr("");create_function(fODG);}
+  | tODG string_expression {create_function(fODG);}
+  | tXCF {create_pushstr("");create_function(fXCF);}
+  | tXCF '(' ')' {create_pushstr("");create_function(fXCF);}
+  | tXCF string_expression {create_function(fXCF);}
+  | tPSD {create_pushstr("");create_function(fPSD);}
+  | tPSD '(' ')' {create_pushstr("");create_function(fPSD);}
+  | tPSD string_expression {create_function(fPSD);}
   | tSCREENBLANKER {create_function(fSCREENBLANKER);}
   | tSCREENSHOT string_expression {create_function(fSCREENSHOT1);}
   | tKILL string_expression {create_function(fKILL);}
@@ -650,6 +729,7 @@ function: tSIN '(' expression ')' {create_function(fSIN);}
   | tMIN '(' expression ',' expression ')' {create_function(fMIN);}
   | tMAX '(' expression ',' expression ')' {create_function(fMAX);}
   | tLEN '(' string_expression ')' {create_function(fLEN);}
+  | tULEN '(' string_expression ')' {create_function(fULEN);}
   | tVAL '(' string_expression ')' {create_function(fVAL);}
   | tASC '(' string_expression ')' {create_function(fASC);}
   | tDEC '(' string_expression ')' {create_function(fDEC);}

@@ -257,8 +257,18 @@ or a custom 8×8 pattern of eight ASCII characters.
 
 `draw set font$, target$` sets the drawing font, either `"Family, Style, Size,
 Option, Rotation, Shear"` (option one of `bold`, `italic`, `outlined`, `
-underscore`, `strikeout`, `regular`; rotation in degrees; shear 45 to 135) or `
-"system-plain"`, `"system-bold"`, `"system-fixed"`.
+underscore`, `strikeout`, `regular`; rotation in degrees; shear 45 to 135) or a
+system font shortcut:
+
+- `"system-plain"`, `"system-bold"`, `"system-fixed"`
+- `"system-italic"`, `"system-underline"`, `"system-strikeout"`
+- `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`
+- `"system-italic-double"`, `"system-underline-double"`,
+  `"system-strikeout-double"`
+
+The italic, underline and strikeout shortcuts use the plain system font with
+that style. The `-double` shortcuts use twice the size of their base font. The
+same shortcuts also work with `textedit set` for the font of a text edit.
 
 ```basic
 draw set "bgcolor", 0, 0, 100, "Main"

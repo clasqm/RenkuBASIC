@@ -156,6 +156,175 @@ The `screenshot x1, y1 to x2, y2, bitmap$` command in
 [chapter 15](15-Media_handling.html#screenshot) copies part of the desktop into
 a bitmap variable instead.
 
+## stylededit
+
+`stylededit file$` opens `file$` in StyledEdit
+(`/boot/system/apps/StyledEdit`). Without an argument, `stylededit` opens
+StyledEdit with no file loaded. No file type check is done on `file$`.
+StyledEdit starts as an external program, and control and focus return to the
+RenkuBASIC program. `stylededit` returns 0 on success and 1 on failure;
+`x = stylededit` is valid.
+
+```basic
+x = stylededit "notes.txt"
+```
+
+## lpe
+
+`lpe file$` opens `file$` in the Pe text editor
+(`/boot/system/apps/Pe/Pe`). Without an argument, `lpe` opens Pe with no file
+loaded. No file type check is done on `file$`. Pe starts as an external program,
+and control and focus return to the RenkuBASIC program. `lpe` returns 0 on
+success and 1 on failure; `x = lpe` is valid.
+
+```basic
+x = lpe "notes.txt"
+```
+
+## pdf
+
+`pdf file$` opens `file$` in the system default PDF viewer. Without an
+argument, `pdf` opens the viewer with no file loaded. No file type check is
+done on `file$`. The viewer starts as an external program, and control and
+focus return to the RenkuBASIC program. `pdf` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for PDF files;
+`x = pdf` is valid.
+
+```basic
+x = pdf "manual.pdf"
+```
+
+## html
+
+`html file$` opens `file$` in the system default `text/html` viewer. This is
+the application set to open HTML files, not the application set to open URLs.
+Without an argument, `html` opens the viewer with no file loaded. No file type
+check is done on `file$`. The viewer starts as an external program, and control
+and focus return to the RenkuBASIC program. `html` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for HTML files;
+`x = html` is valid.
+
+```basic
+x = html "page.html"
+```
+
+## docx
+
+`docx file$` opens `file$` in the system default `.docx` editor. Without an
+argument, `docx` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `docx` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.docx`
+files; `x = docx` is valid.
+
+```basic
+x = docx "report.docx"
+```
+
+## xlsx
+
+`xlsx file$` opens `file$` in the system default `.xlsx` editor. Without an
+argument, `xlsx` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `xlsx` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.xlsx`
+files; `x = xlsx` is valid.
+
+```basic
+x = xlsx "sheet.xlsx"
+```
+
+## pptx
+
+`pptx file$` opens `file$` in the system default `.pptx` editor. Without an
+argument, `pptx` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `pptx` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.pptx`
+files; `x = pptx` is valid.
+
+```basic
+x = pptx "slides.pptx"
+```
+
+## odt
+
+`odt file$` opens `file$` in the system default `.odt` editor. Without an
+argument, `odt` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `odt` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.odt`
+files; `x = odt` is valid.
+
+```basic
+x = odt "document.odt"
+```
+
+## ods
+
+`ods file$` opens `file$` in the system default `.ods` editor. Without an
+argument, `ods` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `ods` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.ods`
+files; `x = ods` is valid.
+
+```basic
+x = ods "sheet.ods"
+```
+
+## odp
+
+`odp file$` opens `file$` in the system default `.odp` editor. Without an
+argument, `odp` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `odp` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.odp`
+files; `x = odp` is valid.
+
+```basic
+x = odp "slides.odp"
+```
+
+## odg
+
+`odg file$` opens `file$` in the system default `.odg` editor. Without an
+argument, `odg` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `odg` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.odg`
+files; `x = odg` is valid.
+
+```basic
+x = odg "drawing.odg"
+```
+
+## xcf
+
+`xcf file$` opens `file$` in the system default `.xcf` editor. Without an
+argument, `xcf` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `xcf` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.xcf`
+files; `x = xcf` is valid.
+
+```basic
+x = xcf "image.xcf"
+```
+
+## psd
+
+`psd file$` opens `file$` in the system default `.psd` editor. Without an
+argument, `psd` opens the editor with no file loaded. No file type check is
+done on `file$`. The editor starts as an external program, and control and
+focus return to the RenkuBASIC program. `psd` returns 0 on success and 1 on
+failure. It also returns 1 if no default application is defined for `.psd`
+files; `x = psd` is valid.
+
+```basic
+x = psd "image.psd"
+```
+
 ## Reserved words
 
 Every command and function name is a keyword and cannot be used as a variable

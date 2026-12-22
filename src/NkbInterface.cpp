@@ -26,6 +26,7 @@
 #include <MenuBar.h>
 #include <MenuItem.h>
 #include <MenuField.h>
+#include <MimeType.h>
 //#include <FormattingConventions.h>
 #include <NodeInfo.h>
 #include <Notification.h>
@@ -170,6 +171,71 @@ char * refsRec=(char*)"";
 
 
 BCatalog *yabCatalog;
+
+
+static void SetSystemFont(BFont& font, const BFont* base, uint16 face, bool twice)
+{
+	font = *base;
+	if (face != 0)
+		font.SetFace(face);
+	if (twice)
+		font.SetSize(font.Size() * 2);
+}
+
+
+static bool ApplySystemFontShortcut(const char* value, BFont& font)
+{
+	BString name(value);
+	if (name.IFindFirst("system-plain-double") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, 0, true);
+		return true;
+	}
+	if (name.IFindFirst("system-bold-double") != B_ERROR) {
+		SetSystemFont(font, be_bold_font, 0, true);
+		return true;
+	}
+	if (name.IFindFirst("system-fixed-double") != B_ERROR) {
+		SetSystemFont(font, be_fixed_font, 0, true);
+		return true;
+	}
+	if (name.IFindFirst("system-italic-double") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, B_ITALIC_FACE, true);
+		return true;
+	}
+	if (name.IFindFirst("system-underline-double") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, B_UNDERSCORE_FACE, true);
+		return true;
+	}
+	if (name.IFindFirst("system-strikeout-double") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, B_STRIKEOUT_FACE, true);
+		return true;
+	}
+	if (name.IFindFirst("system-plain") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, 0, false);
+		return true;
+	}
+	if (name.IFindFirst("system-bold") != B_ERROR) {
+		SetSystemFont(font, be_bold_font, 0, false);
+		return true;
+	}
+	if (name.IFindFirst("system-fixed") != B_ERROR) {
+		SetSystemFont(font, be_fixed_font, 0, false);
+		return true;
+	}
+	if (name.IFindFirst("system-italic") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, B_ITALIC_FACE, false);
+		return true;
+	}
+	if (name.IFindFirst("system-underline") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, B_UNDERSCORE_FACE, false);
+		return true;
+	}
+	if (name.IFindFirst("system-strikeout") != B_ERROR) {
+		SetSystemFont(font, be_plain_font, B_STRIKEOUT_FACE, false);
+		return true;
+	}
+	return false;
+}
 
 
 static bool localize = false;
@@ -4478,14 +4544,7 @@ void YabInterface::TextSet(const char* title, const char* option, const char* va
 								}
 							}
 						}
-						else if(tmp2.IFindFirst("system-plain")!=B_ERROR)
-							myFont = be_plain_font;
-						else if(tmp2.IFindFirst("system-fixed")!=B_ERROR)
-							myFont = be_fixed_font;
-						else if(tmp2.IFindFirst("system-bold")!=B_ERROR)
-							myFont = be_bold_font;
-														
-						else
+						else if(!ApplySystemFontShortcut(tmp2.String(), myFont))
 							ErrorGen("Unknown option");
 							
 						int32 start,finish;
@@ -10306,20 +10365,9 @@ void YabInterface::DrawSet1(const char* option, const char* window)
 			}
 		}
 	}
-	else if(tmp.IFindFirst("system-plain")!=B_ERROR)
+	else if(!ApplySystemFontShortcut(tmp.String(), myFont))
 	{
-		myFont = be_plain_font;
-		// myView->SetFont(&myFont);
-	}
-	else if(tmp.IFindFirst("system-fixed")!=B_ERROR)
-	{
-		myFont = be_fixed_font;
-		// myView->SetFont(&myFont);
-	}
-	else if(tmp.IFindFirst("system-bold")!=B_ERROR)
-	{
-		myFont = be_bold_font;
-		// myView->SetFont(&myFont);
+		ErrorGen("Unknown option");
 	}
 	
 	YabView *myView = cast_as((BView*)viewList->GetView(window), YabView);
@@ -13097,6 +13145,56 @@ void yi_Launch(const char* strg, YabInterface *yab)
 {
 	yab->Launch(strg);
 }
+
+static int LaunchAppRef(const entry_ref* appRef, const BMessage* message)
+{
+	return be_roster->Launch(appRef, message) == B_OK ? 0 : 1;
+}
+
+
+static int MakeRefsMessage(const char* filename, BMessage& message)
+{
+	entry_ref fileRef;
+	if (filename == NULL || filename[0] == '\0')
+		return 0;
+	if (get_ref_for_path(filename, &fileRef) != B_OK)
+		return 1;
+	message.what = B_REFS_RECEIVED;
+	return message.AddRef("refs", &fileRef) == B_OK ? 0 : 1;
+}
+
+
+int yi_OpenWithApp(const char* app_path, const char* filename, YabInterface*)
+{
+	if (app_path == NULL || app_path[0] == '\0')
+		return 1;
+	BEntry appEntry(app_path);
+	entry_ref appRef;
+	if (appEntry.InitCheck() != B_OK || !appEntry.Exists() || appEntry.GetRef(&appRef) != B_OK)
+		return 1;
+	BMessage message;
+	if (MakeRefsMessage(filename, message) != 0)
+		return 1;
+	return LaunchAppRef(&appRef, (filename != NULL && filename[0] != '\0') ? &message : NULL);
+}
+
+
+int yi_OpenWithMime(const char* mime_type, const char* filename, YabInterface*)
+{
+	if (mime_type == NULL || mime_type[0] == '\0')
+		return 1;
+	BMimeType type(mime_type);
+	char signature[256];
+	if (type.GetPreferredApp(signature) != B_OK || signature[0] == '\0')
+		return 1;
+	BMessage message;
+	if (MakeRefsMessage(filename, message) != 0)
+		return 1;
+	if (filename != NULL && filename[0] != '\0')
+		return be_roster->Launch(signature, &message) == B_OK ? 0 : 1;
+	return be_roster->Launch(signature) == B_OK ? 0 : 1;
+}
+
 
 int yi_Notify(const char* text, YabInterface*)
 {

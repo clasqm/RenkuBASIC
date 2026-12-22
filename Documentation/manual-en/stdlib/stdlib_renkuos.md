@@ -54,11 +54,13 @@ attribute you will have to adapt your own subroutine from this One
 
 ### OpenBePDF(), OPENBEPDF(), openbepdf()
 
-Open the BePDF Document viewer.
+THIS FUNCTION IS DEPRECATED
+Use the built in command PDF instead
 
 ### OpenBePDFWithFile(a$)
 
-Open the BePDF document viewer with a file loaded.
+THIS FUNCTION IS DEPRECATED
+Use the built in command PDF instead
 
 ## Depot
 
@@ -173,11 +175,13 @@ Use the built in command NOTIFY instead
 
 ### OpenPe()
 
-Open the Pe text editor.
+THIS FUNCTION IS DEPRECATED
+Use the built in command LPE instead
 
 ### OpenPeWithFile(a$)
 
-Open the Pe text editor with a file loaded.
+THIS FUNCTION IS DEPRECATED
+Use the built in command LPE instead
 
 ## PlayAudio
 
@@ -237,11 +241,13 @@ vol$ can be one of
 
 ### OpenStyledEdit()
 
-Open the StyledEdit text editor.
+THIS FUNCTION IS DEPRECATED
+Use the built in command STYLEDEDIT instead
 
 ### OpenStyledEditWithFile(f$)
 
-Open the StyledEdit text editor with a file loaded.
+THIS FUNCTION IS DEPRECATED
+Use the built in command STYLEDEDIT instead
 
 
 ---------------------------------------------------------------

@@ -49,6 +49,8 @@ static char *shell_quote(const char *); /* quote a string for the shell */
 static int do_nano(char *); /* open nano in the terminal */
 static int do_expander(char *); /* open Expander */
 static int do_screenblanker(void); /* activate the screen saver */
+static int do_open_with_app(const char *, char *, YabInterface *, int, const char *); /* open a file with a named app */
+static int do_open_with_mime(const char *, char *, YabInterface *, int, const char *); /* open a file with the default app */
 static char *trim_trailing_slash(const char *); /* copy a path without its trailing slash */
 static char *directory_of_path(const char *); /* get the directory part of a path */
 
@@ -138,6 +140,20 @@ void init_dir_constants(const char *program_file, int direct_mode, YabInterface 
 static int do_screenblanker(void)
 {
   return do_system2("screen_blanker >& /dev/null")==0?0:1;
+}
+
+
+static int do_open_with_app(const char *app_path, char *filename, YabInterface *yab, int linenum, const char *libname)
+{
+  yi_SetCurrentLineNumber(linenum, libname, yab);
+  return yi_OpenWithApp(app_path, filename, yab);
+}
+
+
+static int do_open_with_mime(const char *mime_type, char *filename, YabInterface *yab, int linenum, const char *libname)
+{
+  yi_SetCurrentLineNumber(linenum, libname, yab);
+  return yi_OpenWithMime(mime_type, filename, yab);
 }
 
 
@@ -475,6 +491,17 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
     value=(double) strlen(a1->pointer);
     result=stNUMBER;
     break;
+  case fULEN: {
+    const unsigned char *p=(const unsigned char *)a1->pointer;
+    int count=0;
+    while (p && *p) {
+      if ((*p & 0xC0) != 0x80) count++;
+      p++;
+    }
+    value=(double)count;
+    result=stNUMBER;
+    break;
+  }
   case fSTR:
     sprintf(string,"%g",a1->value);
     pointer=my_strdup(string);
@@ -871,6 +898,71 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
   case fTRASH:
     str=a1->pointer;
     value=yi_TrashFile(str,yab);
+    result=stNUMBER;
+    break;
+  case fSTYLEDEDIT:
+    str=a1->pointer;
+    value=do_open_with_app("/boot/system/apps/StyledEdit",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fLPE:
+    str=a1->pointer;
+    value=do_open_with_app("/boot/system/apps/Pe/Pe",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fPDF:
+    str=a1->pointer;
+    value=do_open_with_mime("application/pdf",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fHTML:
+    str=a1->pointer;
+    value=do_open_with_mime("text/html",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fDOCX:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.openxmlformats-officedocument.wordprocessingml.document",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fXLSX:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fPPTX:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.openxmlformats-officedocument.presentationml.presentation",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fODT:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.oasis.opendocument.text",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fODS:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.oasis.opendocument.spreadsheet",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fODP:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.oasis.opendocument.presentation",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fODG:
+    str=a1->pointer;
+    value=do_open_with_mime("application/vnd.oasis.opendocument.graphics",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fXCF:
+    str=a1->pointer;
+    value=do_open_with_mime("image/x-xcf",str,yab,linenum,current->lib->s);
+    result=stNUMBER;
+    break;
+  case fPSD:
+    str=a1->pointer;
+    value=do_open_with_mime("image/vnd.adobe.photoshop",str,yab,linenum,current->lib->s);
     result=stNUMBER;
     break;
   case fPROGRAMDIR:

@@ -512,6 +512,8 @@ extern const char* yi_DrawGet3(const char* option, YabInterface* yab);
 extern int yi_DrawGet4(double x, double y, const char* option, const char* view, YabInterface* yab);
 extern void yi_exit(int code, YabInterface *yab);
 extern void yi_Launch(const char* strg, YabInterface *yab);
+extern int yi_OpenWithApp(const char* app_path, const char* filename, YabInterface *yab);
+extern int yi_OpenWithMime(const char* mime_type, const char* filename, YabInterface *yab);
 extern int yi_Notify(const char* text, YabInterface *yab);
 extern int yi_ScreenshotFull(const char* destination, YabInterface *yab);
 extern int yi_KillFile(const char* filename, YabInterface *yab);

@@ -17,8 +17,9 @@ string.
 
 A string is a sequence of bytes, with no length limit below the available
 memory. There is no separate character type: a keyword like `len()` counts
-bytes, and the functions here work on bytes, so a UTF-8 text is measured in
-bytes rather than in characters. When we say text, we mean 7-bit ASCII - the
+bytes, and most functions here work on bytes, so a UTF-8 text is measured in
+bytes rather than in characters. Use `ulen()` when you need the number of
+Unicode characters in UTF-8 text. When we say text, we mean 7-bit ASCII - the
 letters and numbers you can see on a US-English keyboard . For now, RenkuBASIC
 does not play well with Unicode characters. This is something we intend to fix
 in future versions.
@@ -49,12 +50,22 @@ ones; `lower$()` and `upper$()` help when case should not matter.
 
 ### len()
 
-`n = len(s$)` returns the number of characters in `s$`.
+`n = len(s$)` returns the number of bytes in `s$`.
 
 ```basic
 print len("RenkuBASIC"), len("")
 ```
 Prints `10 0`.
+
+### ulen()
+
+`n = ulen(s$)` returns the number of Unicode characters in `s$`. The string is
+read as UTF-8 text, so characters outside ASCII count as one character each.
+
+```basic
+print len("café"), ulen("café")
+```
+Prints `5 4`.
 
 ### str$()
 

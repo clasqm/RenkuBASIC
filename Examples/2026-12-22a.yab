@@ -1,0 +1,67 @@
+REM Example and test program for the RenkuBASIC 1.8.3.3 additions
+REM Run in a Terminal. It shows the font shortcuts and opens
+REM the text editors and default applications.
+
+print "RenkuBASIC 1.8.3.3 example and test"
+print
+print "ulen():"
+print "ASCII (expect 5): ", ulen("hello")
+print "UTF-8 (expect 4): ", ulen("café")
+print "len vs ulen for café (expect 5 4): ", len("café"), ulen("café")
+print
+print "Synonyms:"
+print "shell() exit code (expect 0): ", shell("true")
+print "shell$(): ", chomp$(shell$("echo shell$ works"))
+print
+print "Font shortcuts:"
+window open 100, 100 to 650, 520, "FontDemo", "Font shortcuts"
+draw set "bgcolor", 255, 255, 255, "FontDemo"
+draw set "highcolor", 0, 0, 0, "FontDemo"
+draw set "system-plain", "FontDemo"
+draw text 20, 30, "system-plain", "FontDemo"
+draw set "system-bold", "FontDemo"
+draw text 20, 55, "system-bold", "FontDemo"
+draw set "system-fixed", "FontDemo"
+draw text 20, 80, "system-fixed", "FontDemo"
+draw set "system-italic", "FontDemo"
+draw text 20, 105, "system-italic", "FontDemo"
+draw set "system-underline", "FontDemo"
+draw text 20, 130, "system-underline", "FontDemo"
+draw set "system-strikeout", "FontDemo"
+draw text 20, 155, "system-strikeout", "FontDemo"
+draw set "system-plain-double", "FontDemo"
+draw text 20, 190, "system-plain-double", "FontDemo"
+draw set "system-bold-double", "FontDemo"
+draw text 20, 225, "system-bold-double", "FontDemo"
+draw set "system-fixed-double", "FontDemo"
+draw text 20, 260, "system-fixed-double", "FontDemo"
+draw set "system-italic-double", "FontDemo"
+draw text 20, 295, "system-italic-double", "FontDemo"
+draw set "system-underline-double", "FontDemo"
+draw text 20, 330, "system-underline-double", "FontDemo"
+draw set "system-strikeout-double", "FontDemo"
+draw text 20, 365, "system-strikeout-double", "FontDemo"
+print "Close the FontDemo window or wait 8 seconds."
+sleep 8
+window close "FontDemo"
+print
+print "Text editors:"
+a$ = tempdir$ + "/renkubasic_app_test.txt"
+open a$ for writing as 1
+print #1 "RenkuBASIC 1.8.3.3 app test"
+close 1
+print "stylededit file (expect 0): ", stylededit a$
+print "lpe file (expect 0): ", lpe a$
+print
+print "Default applications (0 = started, 1 = no default app or failure):"
+print "pdf:  ", pdf
+print "html: ", html
+print "docx: ", docx
+print "xlsx: ", xlsx
+print "pptx: ", pptx
+print "odt:  ", odt
+print "ods:  ", ods
+print "odp:  ", odp
+print "odg:  ", odg
+print "xcf:  ", xcf
+print "psd:  ", psd

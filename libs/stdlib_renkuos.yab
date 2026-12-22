@@ -90,24 +90,32 @@ REM ===============================================
 DOCU ### OpenBePDF(), OPENBEPDF(), openbepdf()
 REM ===============================================
 DOCU 
-DOCU Open the BePDF Document viewer.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command PDF instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenBePDF ()
-	system ("/boot/system/apps/BePDF/BePDF")
-END SUB
+REM DOCU Open the BePDF Document viewer.
+REM DOCU
+REM ===============================================
+REM EXPORT SUB OpenBePDF ()
+REM 	system ("/boot/system/apps/BePDF/BePDF")
+REM END SUB
 REM ===============================================
 
 REM ===============================================
 DOCU ### OpenBePDFWithFile(a$)
 REM ===============================================
 DOCU 
-DOCU Open the BePDF document viewer with a file loaded.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command PDF instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenBePDFWithFile (filename$)
-	system ("/boot/system/apps/BePDF/BePDF " +  chr$(34) + filename$ + chr$(34)  + " &")
-END SUB
+REM DOCU Open the BePDF document viewer with a file loaded.
+REM DOCU
+REM ===============================================
+REM EXPORT SUB OpenBePDFWithFile (filename$)
+REM 	system ("/boot/system/apps/BePDF/BePDF " +  chr$(34) + filename$ + chr$(34)  + " &")
+REM END SUB
 
 DOCU ## Depot
 DOCU 
@@ -222,7 +230,7 @@ DOCU Use the built in command EXPANDER instead
 DOCU
 REM ===============================================
 REM DOCU Open the Expander decompression utility.
-REM DOCU 
+REM DOCU
 REM ===============================================
 REM EXPORT SUB OpenExpander ()
 REM 	system ("/boot/system/apps/Expander")
@@ -237,7 +245,7 @@ DOCU Use the built in command EXPANDER instead
 DOCU
 REM ===============================================
 REM DOCU Open the Expander decompression utility with a file loaded.
-REM DOCU 
+REM DOCU
 REM ===============================================
 REM EXPORT SUB OpenExpanderWithFile (filename$)
 REM 	system ("/boot/system/apps/Expander " +  chr$(34) + filename$ + chr$(34)  + " &")
@@ -278,7 +286,7 @@ DOCU Use the built in command NANO instead
 DOCU
 REM ===============================================
 REM DOCU Open the nano text editor in this terminal.
-REM DOCU 
+REM DOCU
 REM ===============================================
 REM EXPORT SUB OpenNano ()
 REM 	system ("nano")
@@ -307,7 +315,7 @@ DOCU Use the built in command NANO instead
 DOCU
 REM ===============================================
 REM DOCU Open the nano text editor in this Terminal with a file loaded.
-REM DOCU 
+REM DOCU
 REM ===============================================
 REM EXPORT SUB OpenNanoWithFile (filename$)
 REM 	system ("nano " +  chr$(34) + filename$ + chr$(34))
@@ -322,7 +330,7 @@ DOCU Use the built in command NANO instead
 DOCU
 REM ===============================================
 REM DOCU Open the nano text editor in a new Terminal with a file loaded.
-REM DOCU 
+REM DOCU
 REM ===============================================
 REM EXPORT SUB OpenNanoNewTermWithFile (filename$)
 REM 	system ("Terminal nano " +  chr$(34) + filename$ + chr$(34) + " &")
@@ -337,13 +345,13 @@ DOCU Use the built in command NOTIFY instead
 DOCU
 REM ===============================================
 REM DOCU Send a notification through the RenkuOS notification server.
-REM DOCU 
+REM DOCU
 REM DOCU **Usage:** `Notify(text$)`
-REM DOCU 
+REM DOCU
 REM DOCU - `text$`: The notification content.
-REM DOCU 
+REM DOCU
 REM DOCU Notifications will disappear after ten seconds or when clicked.
-REM DOCU 
+REM DOCU
 REM EXPORT SUB Notify(text$)
 REM 	system("notify --title RenkuBASIC Notification --timeout 10 " + chr$(34) + text$ + chr$(34))
 REM END SUB
@@ -356,24 +364,32 @@ REM ===============================================
 DOCU ### OpenPe()
 REM ===============================================
 DOCU 
-DOCU Open the Pe text editor.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command LPE instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenPe ()
-	system ("Pe")
-END SUB
+REM DOCU Open the Pe text editor.
+REM DOCU
+REM ===============================================
+REM EXPORT SUB OpenPe ()
+REM 	system ("Pe")
+REM END SUB
 REM ===============================================
 
 REM ===============================================
 DOCU ### OpenPeWithFile(a$)
 REM ===============================================
 DOCU 
-DOCU Open the Pe text editor with a file loaded.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command LPE instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenPeWithFile (filename$)
-	system ("lpe " +  chr$(34) + filename$ + chr$(34)  + " &")
-END SUB
+REM DOCU Open the Pe text editor with a file loaded.
+REM DOCU
+REM ===============================================
+REM EXPORT SUB OpenPeWithFile (filename$)
+REM 	system ("lpe " +  chr$(34) + filename$ + chr$(34)  + " &")
+REM END SUB
 
 DOCU ## PlayAudio
 DOCU 
@@ -418,7 +434,7 @@ REM ===============================================
 REM DOCU Activate the currently selected RenkuOS screen saver immediately.
 REM DOCU This is for the whole screen, not just for Terminal.
 REM DOCU May take a second to restore control
-REM DOCU 
+REM DOCU
 REM EXPORT SUB ScreenBlanker()
 REM 	system("screen_blanker >& /dev/null")
 REM END SUB
@@ -436,20 +452,20 @@ DOCU Use the built in command SCREENSHOT instead
 DOCU
 REM ===============================================
 REM DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to the clipboard in PNG format.
-REM DOCU 
+REM DOCU
 REM DOCU Warning: if you want to paste the results into a graphics program,
 REM DOCU be aware that native solutions like ArtPaint handle this better than
 REM DOCU foreign ones like GIMP.
-REM DOCU 
+REM DOCU
 REM DOCU **Usage**: `ScreenshotToClipboard()`
-REM DOCU 
+REM DOCU
 REM DOCU **Example**
-REM DOCU 
+REM DOCU
 REM DOCU ```
 REM DOCU import stdlib_core: import stdlib_renkuos: clear screen
 REM DOCU ScreenshotToClipboard()
 REM DOCU ```
-REM DOCU 
+REM DOCU
 REM EXPORT SUB ScreenshotToClipboard()
 REM 	system("screenshot -s -c -w -b -f png")
 REM END SUB
@@ -463,26 +479,26 @@ DOCU Use the built in command SCREENSHOT instead
 DOCU
 REM ===============================================
 REM DOCU Take a screenshot of the current window (including borders, but not the mouse pointer) and save it to disk in PPM format.
-REM DOCU 
+REM DOCU
 REM DOCU **Usage**: ScreenshotToDisk(path_to_ppm_file$)
-REM DOCU 
+REM DOCU
 REM DOCU If no filepath is given, the file will be saved as `/boot/home/Desktop/RenkuBASIC_screenshot.ppm`
-REM DOCU 
+REM DOCU
 REM DOCU **Why PPM?**
-REM DOCU 
+REM DOCU
 REM DOCU PPM is a bit of an obscure format these days, but it has the 
 REM DOCU advantage of being a pure ASCII representation of the graphic.
 REM DOCU (you may have to tweak the settings in the DataTranslations Preference).
 REM DOCU I like to hide PPM graphics in DATA statements, which you can't do with
 REM DOCU any other format.
-REM DOCU 
+REM DOCU
 REM DOCU **Example**
-REM DOCU 
+REM DOCU
 REM DOCU ```
 REM DOCU import stdlib_core: import stdlib_renkuos: clear screen
 REM DOCU ScreenshotToDisk("")
 REM DOCU ```
-REM DOCU 
+REM DOCU
 REM EXPORT SUB ScreenshotToDisk(filepath$)
 REM 	if filepath$ = "" filepath$ = "/boot/home/Desktop/RenkuBASIC_screenshot.ppm"
 REM 	system("screenshot -s -w -b -f ppm " + filepath$)
@@ -518,24 +534,32 @@ REM ===============================================
 DOCU ### OpenStyledEdit()
 REM ===============================================
 DOCU 
-DOCU Open the StyledEdit text editor.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command STYLEDEDIT instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenStyledEdit ()
-	system ("StyledEdit")
-END SUB
+REM DOCU Open the StyledEdit text editor.
+REM DOCU
+REM ===============================================
+REM EXPORT SUB OpenStyledEdit ()
+REM 	system ("StyledEdit")
+REM END SUB
 REM ===============================================
 
 REM ===============================================
 DOCU ### OpenStyledEditWithFile(f$)
 REM ===============================================
 DOCU 
-DOCU Open the StyledEdit text editor with a file loaded.
-DOCU 
+DOCU THIS FUNCTION IS DEPRECATED
+DOCU Use the built in command STYLEDEDIT instead
+DOCU
 REM ===============================================
-EXPORT SUB OpenStyledEditWithFile (filename$)
-	system ("StyledEdit " +  chr$(34) + filename$ + chr$(34))
-END SUB
+REM DOCU Open the StyledEdit text editor with a file loaded.
+REM DOCU
+REM ===============================================
+REM EXPORT SUB OpenStyledEditWithFile (filename$)
+REM 	system ("StyledEdit " +  chr$(34) + filename$ + chr$(34))
+REM END SUB
 REM ===============================================
 DOCU 
 DOCU ---------------------------------------------------------------
