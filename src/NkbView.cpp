@@ -130,7 +130,7 @@ YabView::YabView(BMessage *archive)
 			t->chardata = new char[length + 1];
 			memcpy((char*)t->chardata, text, length + 1);
 		}
-		size_t patternSize = sizeof(pattern);
+		ssize_t patternSize = sizeof(pattern);
 		const void *patternData = NULL;
 		if (d.FindData("pattern", B_RAW_TYPE, &patternData, &patternSize) == B_OK
 			&& patternData != NULL && patternSize == sizeof(pattern))
@@ -204,11 +204,9 @@ status_t YabView::Archive(BMessage *archive, bool deep) const
 		d.AddData("pattern", B_RAW_TYPE, &e->p, sizeof(pattern));
 		font_family family;
 		font_style style;
-		if (e->font.GetFamilyAndStyle(&family, &style) == B_OK)
-		{
-			d.AddString("family", family);
-			d.AddString("style", style);
-		}
+		e->font.GetFamilyAndStyle(&family, &style);
+		d.AddString("family", family);
+		d.AddString("style", style);
 		d.AddFloat("size", e->font.Size());
 		archive->AddMessage("yab:draw", &d);
 	}
