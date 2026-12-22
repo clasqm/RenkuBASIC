@@ -3408,10 +3408,13 @@ void YabInterface::WindowReplicant(const char* window)
 		YabWindow *w = cast_as(myView->Window(), YabWindow);
 		if(w && myView->Parent() == NULL)
 		{
-			if(!myView->shelf)
+			if(!myView->dragger)
 			{
 				w->Lock();
-				myView->shelf = new BShelf(myView);
+				float height = w->Bounds().Height();
+				BRect frame(0, height - 7, 6, height - 1);
+				myView->dragger = new BDragger(frame, myView, B_FOLLOW_LEFT | B_FOLLOW_BOTTOM);
+				w->AddChild(myView->dragger);
 				w->Unlock();
 			}
 		}

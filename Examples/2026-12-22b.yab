@@ -1,13 +1,14 @@
 REM Example and test program for the RenkuBASIC 1.8.4.1 additions
-REM Run in a Terminal. It shows how a view and a window can accept
-REM replicants. Drag a replicant, for example Clock from the Desktop,
-REM onto the marked areas.
+REM Run in a Terminal. It shows how a view accepts replicants and how
+REM a whole window becomes a replicant.
 
 print "RenkuBASIC 1.8.4.1 example and test"
 print
-print "Two windows are open. Drag a replicant (for example Clock)"
-print "onto the Shelf view in the first window."
-print "Then drag a replicant onto any part of the second window."
+print "Two windows are open."
+print "Drag a replicant (for example Clock from the Desktop) onto the"
+print "Shelf view in the first window. That view is a replicant container."
+print "The second window is a replicant itself: drag its small handle"
+print "in the lower left corner onto the Desktop."
 print "Close the windows or wait 30 seconds."
 
 window open 80, 80 to 380, 280, "ReplicantView", "view replicant"
@@ -18,7 +19,7 @@ view replicant "Shelf"
 
 window open 420, 80 to 720, 280, "ReplicantWindow", "window replicant"
 draw set "bgcolor", 220, 255, 220, "ReplicantWindow"
-draw text 20, 80, "Drag a replicant anywhere", "ReplicantWindow"
+draw text 20, 90, "Drag the handle to the Desktop", "ReplicantWindow"
 window replicant "ReplicantWindow"
 
 quitting = false

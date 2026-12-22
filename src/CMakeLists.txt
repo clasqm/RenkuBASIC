@@ -115,6 +115,7 @@ target_include_directories(renkubasic_app PRIVATE
   ${CMAKE_CURRENT_BINARY_DIR}
 )
 target_compile_definitions(renkubasic_app PRIVATE UNIX)
+target_link_options(renkubasic_app PRIVATE -Wl,--export-dynamic)
 target_link_libraries(renkubasic_app PRIVATE ${RENKUBASIC_LIBS})
 
 # Apply NKB.rdef (icon, signature, version and app flags) to the executable

@@ -1,10 +1,29 @@
+#include <Application.h>
 #include <Bitmap.h>
+#include <Font.h>
 #include <Path.h>
 #include <Picture.h>
 #include <Region.h>
 #include <View.h>
+#include <string.h>
 #include "NkbWindow.h"
 #include "NkbView.h"
+
+static YabDrawing *NewDrawing()
+{
+	YabDrawing *t = new YabDrawing();
+	t->command = 0;
+	t->x1 = t->y1 = t->x2 = t->y2 = 0;
+	t->x3 = t->y3 = t->x4 = t->y4 = 0;
+	t->r1 = t->r2 = t->r3 = t->r4 = 0;
+	t->r = t->g = t->b = 0;
+	t->alpha = 255;
+	t->chardata = NULL;
+	t->bitmap = NULL;
+	t->p = B_SOLID_HIGH;
+	t->font = *be_plain_font;
+	return t;
+}
 
 YabView::YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flags) 
 	: BView(frame, name, resizingMode, flags)
@@ -47,6 +66,7 @@ YabView::YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flag
 	mouseRButton = 0;
 	dropZone = false;
 	shelf = NULL;
+	dragger = NULL;
 	pressedKeys.SetTo("");
 	SetDrawingMode(B_OP_COPY);
 
@@ -54,6 +74,79 @@ YabView::YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flag
 	// this interferes with yab method of referencing views by name
 	// to be removed
 	nameWAForTabView = name;
+}
+
+YabView::YabView(BMessage *archive)
+	: BView(archive), drawList(new BList(1))
+{
+	rgb_color b1 = ui_color(B_PANEL_BACKGROUND_COLOR);
+	rgb_color b2 = {0,0,0,255};
+	SetViewColor(b1);
+	SetLowColor(b1);
+	SetHighColor(b2);
+
+	mouseMovedInfo = 1;
+	mouseStateInfo = -1;
+	prevMouseStateInfo = 0;
+	mouseX = 0;
+	mouseY = 0;
+	mouseLButton = 0;
+	mouseMButton = 0;
+	mouseRButton = 0;
+	dropZone = false;
+	shelf = NULL;
+	dragger = NULL;
+	pressedKeys.SetTo("");
+	SetDrawingMode(B_OP_COPY);
+	nameWAForTabView = Name();
+
+	BMessage d;
+	for (int32 i = 0; archive->FindMessage("yab:draw", i, &d) == B_OK; i++)
+	{
+		YabDrawing *t = NewDrawing();
+		int32 command;
+		if (d.FindInt32("command", &command) == B_OK)
+			t->command = command;
+		d.FindDouble("x1", &t->x1);
+		d.FindDouble("y1", &t->y1);
+		d.FindDouble("x2", &t->x2);
+		d.FindDouble("y2", &t->y2);
+		d.FindDouble("x3", &t->x3);
+		d.FindDouble("y3", &t->y3);
+		d.FindDouble("x4", &t->x4);
+		d.FindDouble("y4", &t->y4);
+		d.FindFloat("r1", &t->r1);
+		d.FindFloat("r2", &t->r2);
+		d.FindFloat("r3", &t->r3);
+		d.FindFloat("r4", &t->r4);
+		d.FindInt32("r", &t->r);
+		d.FindInt32("g", &t->g);
+		d.FindInt32("b", &t->b);
+		d.FindInt32("alpha", &t->alpha);
+		const char *text = NULL;
+		if (d.FindString("chardata", &text) == B_OK && text != NULL)
+		{
+			size_t length = strlen(text);
+			t->chardata = new char[length + 1];
+			memcpy((char*)t->chardata, text, length + 1);
+		}
+		size_t patternSize = sizeof(pattern);
+		const void *patternData = NULL;
+		if (d.FindData("pattern", B_RAW_TYPE, &patternData, &patternSize) == B_OK
+			&& patternData != NULL && patternSize == sizeof(pattern))
+			memcpy(&t->p, patternData, sizeof(pattern));
+		const char *family = NULL;
+		const char *style = NULL;
+		float size = 0;
+		if (d.FindString("family", &family) == B_OK
+			&& d.FindString("style", &style) == B_OK
+			&& d.FindFloat("size", &size) == B_OK)
+		{
+			t->font.SetFamilyAndStyle(family, style);
+			t->font.SetSize(size);
+		}
+		drawList->AddItem(t);
+	}
 }
 
 YabView::~YabView()
@@ -71,6 +164,62 @@ YabView::~YabView()
 		delete t;
 	}
 	delete drawList;
+}
+
+status_t YabView::Archive(BMessage *archive, bool deep) const
+{
+	status_t status = BView::Archive(archive, deep);
+	if (status != B_OK)
+		return status;
+
+	if (be_app != NULL)
+		archive->AddString("add_on", be_app->Signature());
+	archive->ReplaceString("class", "YabView");
+
+	for (int32 i = 0; i < drawList->CountItems(); i++)
+	{
+		YabDrawing *e = (YabDrawing*)drawList->ItemAt(i);
+		if (e->command == 10 || e->command == 11)
+			continue;
+		BMessage d;
+		d.AddInt32("command", e->command);
+		d.AddDouble("x1", e->x1);
+		d.AddDouble("y1", e->y1);
+		d.AddDouble("x2", e->x2);
+		d.AddDouble("y2", e->y2);
+		d.AddDouble("x3", e->x3);
+		d.AddDouble("y3", e->y3);
+		d.AddDouble("x4", e->x4);
+		d.AddDouble("y4", e->y4);
+		d.AddFloat("r1", e->r1);
+		d.AddFloat("r2", e->r2);
+		d.AddFloat("r3", e->r3);
+		d.AddFloat("r4", e->r4);
+		d.AddInt32("r", e->r);
+		d.AddInt32("g", e->g);
+		d.AddInt32("b", e->b);
+		d.AddInt32("alpha", e->alpha);
+		if (e->command == 0 && e->chardata != NULL)
+			d.AddString("chardata", e->chardata);
+		d.AddData("pattern", B_RAW_TYPE, &e->p, sizeof(pattern));
+		font_family family;
+		font_style style;
+		if (e->font.GetFamilyAndStyle(&family, &style) == B_OK)
+		{
+			d.AddString("family", family);
+			d.AddString("style", style);
+		}
+		d.AddFloat("size", e->font.Size());
+		archive->AddMessage("yab:draw", &d);
+	}
+	return B_OK;
+}
+
+BArchivable *YabView::Instantiate(BMessage *archive)
+{
+	if (!validate_instantiation(archive, "YabView"))
+		return NULL;
+	return new YabView(archive);
 }
 
 void YabView::MessageReceived(BMessage *msg)

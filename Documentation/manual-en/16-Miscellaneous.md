@@ -383,9 +383,11 @@ view replicant "Shelf"
 
 ## window replicant
 
-`window replicant id$` makes the whole window `id$` a replicant container. A
-replicant can then be dragged onto any part of the window. The window must
-already exist.
+`window replicant id$` makes the whole window `id$` a replicant. A small drag
+handle appears in the lower left corner of the window. Drag the handle to the
+Desktop or to another replicant container to make a copy of the window contents.
+The window must already exist. Drawn shapes and text, and child views, are
+copied to the replicant. Bitmap drawings are not copied.
 
 ```basic
 window open 100, 100 to 300, 300, "Main", "Main"

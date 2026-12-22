@@ -1,6 +1,8 @@
 #ifndef YABVIEW_H
 #define YABVIEW_H
 
+#include <Archivable.h>
+#include <Dragger.h>
 #include <String.h>
 #include <View.h>
 #include <Shelf.h>
@@ -22,7 +24,10 @@ class YabView : public BView
 {
 	public:
 		YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flags); 
+		YabView(BMessage *archive);
 		~YabView();
+		static BArchivable *Instantiate(BMessage *archive);
+		virtual status_t Archive(BMessage *archive, bool deep = true) const;
 		virtual void MessageReceived(BMessage *msg);
 		virtual void Draw(BRect updateRect);
 		virtual void MouseMoved(BPoint point, uint32 transit, const BMessage *message);
@@ -41,6 +46,7 @@ class YabView : public BView
 		uint mouseRButton;
 		bool dropZone;
 		BShelf *shelf;
+		BDragger *dragger;
 		BString pressedKeys;
 	private:
 		int prevMouseStateInfo;
