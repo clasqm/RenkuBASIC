@@ -957,12 +957,12 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
     break;
   case fXCF:
     str=a1->pointer;
-    value=do_open_with_mime("image/x-xcf",str,yab,linenum,current->lib->s);
+    value=do_open_with_gimp(str);
     result=stNUMBER;
     break;
   case fPSD:
     str=a1->pointer;
-    value=do_open_with_mime("image/vnd.adobe.photoshop",str,yab,linenum,current->lib->s);
+    value=do_open_with_gimp(str);
     result=stNUMBER;
     break;
   case fPROGRAMDIR:
@@ -1528,6 +1528,22 @@ static char *shell_quote(const char *text) /* quote a string for the shell */
   *p++=39;
   *p='\0';
   return result;
+}
+
+
+static int do_open_with_gimp(char *filename) /* temporary GIMP workaround for xcf and psd */
+{
+  char *quoted=NULL,*cmd;
+  int ret;
+
+  if (do_system2("command -v gimp >/dev/null 2>&1")!=0) return 1;
+  if (filename && *filename) quoted=shell_quote(filename);
+  cmd=my_malloc((quoted?strlen(quoted):0)+48);
+  sprintf(cmd,"gimp%s%s >/dev/null 2>&1 &",quoted?" ":"",quoted?quoted:"");
+  if (quoted) my_free(quoted);
+  ret=do_system2(cmd);
+  my_free(cmd);
+  return ret==0?0:1;
 }
 
 

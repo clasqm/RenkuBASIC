@@ -301,12 +301,15 @@ x = odg "drawing.odg"
 
 ## xcf
 
-`xcf file$` opens `file$` in the system default `.xcf` editor. Without an
-argument, `xcf` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `xcf` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.xcf`
-files; `x = xcf` is valid.
+`xcf file$` opens `file$` in GIMP. Without an argument, `xcf` opens GIMP with
+no file loaded. No file type check is done on `file$`. GIMP starts as an
+external program, and control and focus return to the RenkuBASIC program. `xcf`
+returns 0 on success and 1 on failure. It also returns 1 if `gimp` cannot be
+started; `x = xcf` is valid.
+
+This is a temporary workaround. There is no MIME type for `.xcf` files, so the
+command calls `gimp` directly with a system call. This will be replaced with a
+MIME-based call later.
 
 ```basic
 x = xcf "image.xcf"
@@ -314,12 +317,14 @@ x = xcf "image.xcf"
 
 ## psd
 
-`psd file$` opens `file$` in the system default `.psd` editor. Without an
-argument, `psd` opens the editor with no file loaded. No file type check is
-done on `file$`. The editor starts as an external program, and control and
-focus return to the RenkuBASIC program. `psd` returns 0 on success and 1 on
-failure. It also returns 1 if no default application is defined for `.psd`
-files; `x = psd` is valid.
+`psd file$` opens `file$` in GIMP. Without an argument, `psd` opens GIMP with
+no file loaded. No file type check is done on `file$`. GIMP starts as an
+external program, and control and focus return to the RenkuBASIC program. `psd`
+returns 0 on success and 1 on failure. It also returns 1 if `gimp` cannot be
+started; `x = psd` is valid.
+
+This is a temporary workaround. The command calls `gimp` directly with a system
+call. This will be replaced with a MIME-based call later.
 
 ```basic
 x = psd "image.psd"
