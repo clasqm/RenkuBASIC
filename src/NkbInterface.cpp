@@ -3379,6 +3379,48 @@ void YabInterface::DropZone(const char* view)
 	else
 		Error(view, "VIEW");
 }
+void YabInterface::ViewReplicant(const char* view)
+{
+	YabView *myView = cast_as((BView*)viewList->GetView(view), YabView);
+	if(myView)
+	{
+		YabWindow *w = cast_as(myView->Window(), YabWindow);
+		if(w)
+		{
+			if(!myView->shelf)
+			{
+				w->Lock();
+				myView->shelf = new BShelf(myView);
+				w->Unlock();
+			}
+		}
+		else
+			ErrorGen("Unable to lock window");
+	}
+	else
+		Error(view, "VIEW");
+}
+void YabInterface::WindowReplicant(const char* window)
+{
+	YabView *myView = cast_as((BView*)viewList->GetView(window), YabView);
+	if(myView)
+	{
+		YabWindow *w = cast_as(myView->Window(), YabWindow);
+		if(w && myView->Parent() == NULL)
+		{
+			if(!myView->shelf)
+			{
+				w->Lock();
+				myView->shelf = new BShelf(myView);
+				w->Unlock();
+			}
+		}
+		else
+			Error(window, "WINDOW");
+	}
+	else
+		Error(window, "WINDOW");
+}
 void YabInterface::Scale(const char* id, const char* option, double value)
 {
 	
@@ -12383,6 +12425,14 @@ void yi_SetOption5(const char* id, const char* option, int value, YabInterface *
 void yi_DropZone(const char* view, YabInterface *yab)
 {
 	yab->DropZone(view);
+}
+void yi_ViewReplicant(const char* view, YabInterface *yab)
+{
+	yab->ViewReplicant(view);
+}
+void yi_WindowReplicant(const char* window, YabInterface *yab)
+{
+	yab->WindowReplicant(window);
 }
 void yi_Scale(const char* id, const char* option, double value, YabInterface *yab)
 {

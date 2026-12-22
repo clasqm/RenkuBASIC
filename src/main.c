@@ -1439,6 +1439,10 @@ static void run_it(YabInterface* yab)
 		option5(current, yab); DONE;
       case cDROPZONE:
 		dropzone(current, yab); DONE;
+      case cVIEWREPLICANT:
+		viewreplicant(current, yab); DONE;
+      case cWINDOWREPLICANT:
+		windowreplicant(current, yab); DONE;
 	  case cSCALE:
 		scale(current, yab); DONE;
       case cCOLORCONTROL1:

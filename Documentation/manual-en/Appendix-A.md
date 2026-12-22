@@ -397,6 +397,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `view` - [11](11-Views.html)
 - `view dropzone` - [11](11-Views.html)
 - `view get` - [11](11-Views.html)
+- `view replicant` - [16](16-Miscellaneous.html)
 - `view remove` - [11](11-Views.html)
 - `view scale` - [11](11-Views.html)
 
@@ -408,6 +409,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `window` - [10](10-Windows.html)
 - `window close` / `window count` / `window get` / `window open` /
   `window set` - [10](10-Windows.html)
+- `window replicant` - [16](16-Miscellaneous.html)
 
 ## X
 

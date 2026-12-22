@@ -369,6 +369,29 @@ call. This will be replaced with a MIME-based call later.
 x = psd "image.psd"
 ```
 
+## view replicant
+
+`view replicant id$` makes the view `id$` a replicant container. A replicant can
+then be dragged onto the view. The replicant stays inside the bounds of the
+view. The view must already exist.
+
+```basic
+window open 100, 100 to 300, 300, "Main", "Main"
+view 10, 10 to 190, 190, "Shelf", "Main"
+view replicant "Shelf"
+```
+
+## window replicant
+
+`window replicant id$` makes the whole window `id$` a replicant container. A
+replicant can then be dragged onto any part of the window. The window must
+already exist.
+
+```basic
+window open 100, 100 to 300, 300, "Main", "Main"
+window replicant "Main"
+```
+
 ## Reserved words
 
 Every command and function name is a keyword and cannot be used as a variable

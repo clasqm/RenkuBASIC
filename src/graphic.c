@@ -1085,6 +1085,26 @@ void dropzone(struct command *cmd, YabInterface *yab)
 	yi_DropZone(view,yab);
 }
 
+void viewreplicant(struct command *cmd, YabInterface *yab)
+{
+	char *view;
+	
+	view = pop(stSTRING)->pointer;
+
+	yi_SetCurrentLineNumber(cmd->line, (const char*)cmd->lib->s, yab);
+	yi_ViewReplicant(view,yab);
+}
+
+void windowreplicant(struct command *cmd, YabInterface *yab)
+{
+	char *window;
+	
+	window = pop(stSTRING)->pointer;
+
+	yi_SetCurrentLineNumber(cmd->line, (const char*)cmd->lib->s, yab);
+	yi_WindowReplicant(window,yab);
+}
+
 void scale(struct command *cmd, YabInterface *yab)
 {
 	char *id, *option;

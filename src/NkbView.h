@@ -3,6 +3,7 @@
 
 #include <String.h>
 #include <View.h>
+#include <Shelf.h>
 
 struct YabDrawing
 {
@@ -39,6 +40,7 @@ class YabView : public BView
 		uint mouseMButton;
 		uint mouseRButton;
 		bool dropZone;
+		BShelf *shelf;
 		BString pressedKeys;
 	private:
 		int prevMouseStateInfo;

@@ -105,6 +105,8 @@
 		void SetOption(const char* id, const char* option);
 		void SetOption(const char* id, const char* option, int value);
 		void DropZone(const char* view);
+		void ViewReplicant(const char* view);
+		void WindowReplicant(const char* window);
 		void Scale(const char* id, const char* option, double value);
 		void ColorControl(double x, double y, const char* id, const char* view);
 		void ColorControl(const char* id, int r, int g, int b);
@@ -403,6 +405,8 @@ extern void yi_SetOption3(const char* id, const char* option, double x, double y
 extern void yi_SetOption4(const char* id, const char* option, YabInterface *yab);
 extern void yi_SetOption5(const char* id, const char* option, int value, YabInterface *yab);
 extern void yi_DropZone(const char* view, YabInterface *yab);
+extern void yi_ViewReplicant(const char* view, YabInterface *yab);
+extern void yi_WindowReplicant(const char* window, YabInterface *yab);
 extern void yi_Scale(const char* id, const char* option, double value, YabInterface *yab);
 extern void yi_ColorControl1(double x, double y, const char* id, const char* view, YabInterface* yab);
 extern void yi_ColorControl2(const char* id, int r, int g, int b, YabInterface* yab);

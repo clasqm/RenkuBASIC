@@ -383,6 +383,7 @@ enum cmd_type { /* type of command */
   cTEXTEDIT, cTEXTADD, cTEXTSET, cTEXTSET2, cTEXTCOLOR1, cTEXTCOLOR2, cTEXTSET3,  cTEXTCLEAR,  
   cVIEW, cBOXVIEW, cBOXVIEWSET, cTAB, cSLIDER1, cSLIDER2, cSLIDER3, cSLIDER4, cSLIDER5, cSLIDER6,cREGION,
   cOPTION1, cOPTION2, cOPTION3, cDROPZONE, cTEXTCONTROL2, cTEXTCONTROL3, cTEXTCONTROL4, cTEXTCONTROL5, cSCALE,
+  cVIEWREPLICANT, cWINDOWREPLICANT,
   cCOLORCONTROL1, cCOLORCONTROL2, cTREEBOX1, cTREEBOX2, cTREEBOX3, cTREEBOX4, cTREEBOX5,
   cBUTTONIMAGE, cCHECKBOXIMAGE, cCHECKBOXSET, cRADIOSET, cTOOLTIP, cTOOLTIPCOLOR, cTREESORT,
   cLISTSORT, cFILEBOX, cFILEBOXADD2, cFILEBOXCLEAR, cCOLUMNBOXREMOVE,cCOLUMNBOXREMOVECOLUMN,
@@ -661,6 +662,8 @@ void option1(struct command *, YabInterface *yab);
 void option2(struct command *, YabInterface *yab);
 void option3(struct command *, YabInterface *yab);
 void dropzone(struct command *, YabInterface *yab);
+void viewreplicant(struct command *, YabInterface *yab);
+void windowreplicant(struct command *, YabInterface *yab);
 void scale(struct command *, YabInterface *yab); /* scale a veiw*/
 void colorcontrol1(struct command *, YabInterface *yab);
 void colorcontrol2(struct command *, YabInterface *yab);

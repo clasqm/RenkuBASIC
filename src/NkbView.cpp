@@ -46,6 +46,7 @@ YabView::YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flag
 	mouseMButton = 0;
 	mouseRButton = 0;
 	dropZone = false;
+	shelf = NULL;
 	pressedKeys.SetTo("");
 	SetDrawingMode(B_OP_COPY);
 
@@ -57,6 +58,11 @@ YabView::YabView(BRect frame, const char *name, uint32 resizingMode, uint32 flag
 
 YabView::~YabView()
 {
+	if(shelf)
+	{
+		delete shelf;
+		shelf = NULL;
+	}
 	while(drawList->CountItems()>0)
 	{
 		YabDrawing *t = (YabDrawing*)drawList->LastItem();

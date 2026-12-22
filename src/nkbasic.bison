@@ -115,7 +115,7 @@ void report_missing(int severity,char *text) {
 %token tBUTTON tALERT tMENU tCHECKBOX tRADIOBUTTON tTEXTCONTROL
 %token tLISTBOX tDROPBOX tADD tREMOVE tLOCALIZE tFILEPANEL tSLIDER tSTATUSBAR tLANGUAGEAVAILABLE tTIMEZONESAVAILABLE
 %token tLAYOUT tSET tTEXTEDIT tCOUNT tVIEW tBOXVIEW tTABVIEW tTEXTURL tBITMAP tCANVAS
-%token tOPTION tDROPZONE tCOLORCONTROL tTREEBOX tCOLUMNBOX tCOLUMN tSORT tTOOLTIP tCALENDAR tSCALE
+%token tOPTION tDROPZONE tCOLORCONTROL tTREEBOX tCOLUMNBOX tCOLUMN tSORT tTOOLTIP tCALENDAR tSCALE tREPLICANT
 %token tCLIPBOARD tCOPY tSUBMENU tSUBSUBMENU tSELECT tSCROLLBAR tEXPAND tCOLLAPSE tSPLITVIEW tSTACKVIEW
 %token tPOPUPMENU tSPINCONTROL tMSEND tNUMMESSAGE tTHREAD tSOUND tPLAY tSTOP tMEDIASOUND tSHORTCUT tISCOMPUTERON tPCWORKSPACES tLOUDNESS tDEFAULTTIMEZONE
 %token tDRAW tTEXT tFLUSH tELLIPSE tSAVE tARC
@@ -321,6 +321,8 @@ statement:  /* empty */
   | tSCREENSHOT coordinates to coordinates ',' string_expression {add_command(cSCREENSHOT,NULL);}
   | tCANVAS coordinates to coordinates ',' string_expression ',' string_expression {add_command(cCANVAS,NULL);}
   | tVIEW tDROPZONE string_expression {add_command(cDROPZONE,NULL);}
+  | tVIEW tREPLICANT string_expression {add_command(cVIEWREPLICANT,NULL);}
+  | tWINDOW tREPLICANT string_expression {add_command(cWINDOWREPLICANT,NULL);}
   | tVIEW tSCALE string_expression ',' string_expression ',' expression {add_command(cSCALE,NULL);}
   | tCOLORCONTROL coordinates ',' string_expression ',' string_expression {add_command(cCOLORCONTROL1,NULL);}
   | tCOLORCONTROL tSET string_expression ',' expression ',' expression ',' expression {add_command(cCOLORCONTROL2,NULL);}

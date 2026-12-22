@@ -1,4 +1,10 @@
 2026-12-22
+RenkuBASIC 1.8.4.1 adds replicant support to views and windows:
+
+- `view replicant id$` makes a view a replicant container. A replicant can then be dragged onto the view.
+- `window replicant id$` makes a whole window a replicant container. A replicant can then be dragged onto any part of the window.
+
+2026-12-22
 RenkuBASIC 1.8.3.3 adds font shortcuts and new built-in commands and functions:
 
 - New font shortcuts for `draw set` and `textedit set`: `"system-italic"`, `"system-underline"`, `"system-strikeout"`, `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`, `"system-italic-double"`, `"system-underline-double"` and `"system-strikeout-double"`.
