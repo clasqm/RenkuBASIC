@@ -346,10 +346,6 @@ external program, and control and focus return to the RenkuBASIC program. `xcf`
 returns 0 on success and 1 on failure. It also returns 1 if `gimp` cannot be
 started; `x = xcf` is valid.
 
-This is a temporary workaround. There is no MIME type for `.xcf` files, so the
-command calls `gimp` directly with a system call. This will be replaced with a
-MIME-based call later.
-
 ```basic
 x = xcf "image.xcf"
 ```
@@ -362,36 +358,8 @@ external program, and control and focus return to the RenkuBASIC program. `psd`
 returns 0 on success and 1 on failure. It also returns 1 if `gimp` cannot be
 started; `x = psd` is valid.
 
-This is a temporary workaround. The command calls `gimp` directly with a system
-call. This will be replaced with a MIME-based call later.
-
 ```basic
 x = psd "image.psd"
-```
-
-## view replicant
-
-`view replicant id$` makes the view `id$` a replicant container. A replicant can
-then be dragged onto the view. The replicant stays inside the bounds of the
-view. The view must already exist.
-
-```basic
-window open 100, 100 to 300, 300, "Main", "Main"
-view 10, 10 to 190, 190, "Shelf", "Main"
-view replicant "Shelf"
-```
-
-## window replicant
-
-`window replicant id$` makes the whole window `id$` a replicant. A small drag
-handle appears in the lower left corner of the window. Drag the handle to the
-Desktop or to another replicant container to make a copy of the window contents.
-The window must already exist. Drawn shapes and text, and child views, are
-copied to the replicant. Bitmap drawings are not copied.
-
-```basic
-window open 100, 100 to 300, 300, "Main", "Main"
-window replicant "Main"
 ```
 
 ## Reserved words

@@ -507,7 +507,7 @@ DOCU
 DOCU Use TOKEN or SPLIT to get the bit you need, then VAL to transform it into a numeric value.
 DOCU 
 EXPORT SUB ScreenMode$()
-	return chomp$(system("screenmode -s"))
+	return chomp$(system$("screenmode -s"))
 END SUB
 REM ===============================================
 

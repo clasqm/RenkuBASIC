@@ -15,7 +15,6 @@ range of uses will most likely end up with a library of its own.
 
 To use this library put the following commands early in your code:
 
-`import stdlib_core`  
 `import stdlib_repo`
 
 ----------------------------------------------
@@ -47,7 +46,7 @@ You can find the original source code [here](https://github.com/fcambus/ansiweat
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_repo: clear screen
+import stdlib_repo: clear screen
 print Weather$("London,UK", 1)
 print Weather$("Auckland,NZ", 0)
 print Weather$("Osaka, JP")

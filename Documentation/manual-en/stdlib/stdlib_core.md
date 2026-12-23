@@ -258,18 +258,8 @@ Shows a shutdown/restart/cancel dialog
 
 ## StripLF$()
 
-If a function or subroutine returns a string with an unwanted LF at the end
-(it shouldn't, but ...) this willl get rid of it.
-It also checks for CR endings if you are reading data from DOS/Windows files.
-The built-in STRIP (or RSTRIP) will also do this, but perhaps you want to
-keep the spaces and tabs?
-
-**Usage**:	`a$ = StripLF$(Other_Function)`  
-or  
-`a$ = Other_Function(parameters)`  
-`a$ = StripLF$(a$)`
-
-This routine is used extensively in other libraries.
+THIS FUNCTION IS DEPRECATED
+Use the built in function CHOMP$() instead
 
 ## SwitchToWorkspace()
 

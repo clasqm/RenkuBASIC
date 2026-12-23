@@ -10,7 +10,6 @@ These routines will NOT check for the availability of *shanty*.
 
 To use this library put the following commands early in your code:
 
-`import stdlib_core`  
 `import stdlib_shanty`
 
 ---------------------------------------------------------------
@@ -113,7 +112,7 @@ Open the Shanty filepanel using file-open mode. Only one item can be selected.
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 FTitle$ = "Pick a file"
 print ShantyOpenFile$(FTitle$)
 ```
@@ -134,7 +133,7 @@ Open the Shanty filepanel using directory-open mode. Only one item can be select
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 DTitle$ = "Pick a folder"
 print ShantyOpenFolder$(DTitle$)
 ```
@@ -176,7 +175,7 @@ Open the Shanty filepanel using file-save mode. Only one item can be selected.
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 FTitle$ = "Save a file"
 print ShantySaveFile$(FTitle$, "test.txt")
 ```
@@ -198,7 +197,7 @@ Open the Shanty filepanel using directory-save mode. Only one item can be select
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 DTitle$ = "Create a folder"
 print ShantySaveFolder$(DTitle$, "testing")
 ```
