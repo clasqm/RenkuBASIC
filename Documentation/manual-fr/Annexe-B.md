@@ -56,6 +56,3 @@ explique chacune d'elles.
 ## 2026-12-22 (version 1.8.4.1)
 
 - `view replicant` - [11](11-Vues.html)
-
-Reste à documenter : `window replicant`, qui existe dans le langage mais n'a pas
-encore de texte de chapitre.

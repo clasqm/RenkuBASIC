@@ -56,6 +56,3 @@ einem Verweis auf das Kapitel, das jeden erklärt.
 ## 2026-12-22 (Version 1.8.4.1)
 
 - `view replicant` - [11](11-Ansichten.html)
-
-Noch zu dokumentieren: `window replicant`, das es in der Sprache gibt, aber noch
-keinen Kapiteltext hat.

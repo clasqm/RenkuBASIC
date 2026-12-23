@@ -56,6 +56,3 @@ ognuno di essi.
 ## 2026-12-22 (versione 1.8.4.1)
 
 - `view replicant` - [11](11-Viste.html)
-
-Ancora da documentare: `window replicant`, che esiste nel linguaggio ma non ha
-ancora un testo di capitolo.

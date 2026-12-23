@@ -56,6 +56,3 @@ that explains each one.
 ## 2026-12-22 (version 1.8.4.1)
 
 - `view replicant` - [11](11-Views.html)
-
-Still to document: `window replicant`, which exists in the language but has no
-chapter entry yet.
