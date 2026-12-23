@@ -409,7 +409,6 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `window` - [10](10-Windows.html)
 - `window close` / `window count` / `window get` / `window open` /
   `window set` - [10](10-Windows.html)
-- `window replicant` - [16](16-Miscellaneous.html)
 
 ## X
 
