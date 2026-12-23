@@ -152,4 +152,3 @@ button that opens it or, as in this example, an actual button..
 
 [Return to Index](./index.html)
 
-

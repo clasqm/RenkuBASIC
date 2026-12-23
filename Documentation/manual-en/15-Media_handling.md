@@ -171,4 +171,3 @@ printer setup "/boot/home/printer.conf"
 
 [Return to Index](./index.html)
 
-

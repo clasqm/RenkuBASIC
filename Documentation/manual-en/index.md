@@ -54,3 +54,4 @@ links to the chapter that explains them.
 - [Appendix C](Appendix-C.html) \- yab commands and functions removed from
   RenkuBASIC.
 - [Appendix D](Appendix-D.html) \- the `rkb_launcher` stub.
+
