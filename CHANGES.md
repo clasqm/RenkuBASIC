@@ -1,4 +1,10 @@
 2026-12-22
+rkb_launcher fixes:
+
+- Each launcher now has its own application signature, made from its executable name (`application/x-vnd.renkubasic-launcher.<name>`). Launchers no longer share one Deskbar entry.
+- If the launcher has an app signature resource (for example one set in FileTypes), it uses that signature. The "Signature in rsrc doesn't match constructor arg" warning no longer appears.
+
+2026-12-22
 RenkuBASIC 1.8.4.1 adds replicant support to views and windows:
 
 - `view replicant id$` makes a view a replicant container. A replicant can then be dragged onto the view.

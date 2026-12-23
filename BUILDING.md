@@ -93,10 +93,13 @@ Phases 0-7 have been implemented; phase 8 is still open.
   launcher runs one program; start another launcher for another program.
 - The Deskbar label is the stub's executable name, so it reads "AllInOne"
   for the program AllInOne.yab.
-- Known limitation: all stubs register the same application signature
-  (application/x-vnd.renkubasic-launcher), so the signature cannot tell them
-  apart; they are distinguished by the executable name and by their window
-  titles.
+- Each launcher registers its own application signature, made from its
+executable name: application/x-vnd.renkubasic-launcher.<name>. Deskbar groups
+running applications by signature, so two launchers now get two Deskbar
+entries. If the executable has an app_signature resource (for example one set
+with FileTypes), the launcher uses that signature instead, so the resource and
+the BApplication constructor argument always agree and no "Signature in rsrc
+doesn't match constructor arg." warning appears.
 
 ### Phase 5 (user manual) - implemented
 

@@ -15,7 +15,10 @@
 # The stub is a plain ELF executable (application/x-vnd.Be-elfexecutable). It
 # carries no application resources, so RenkuOS gives it the default launch
 # flags, B_MULTIPLE_LAUNCH, and the Deskbar names it after the file: the entry
-# reads "AllInOne", not the interpreter's name.
+# reads "AllInOne", not the interpreter's name. At run time the launcher takes
+# its application signature from its own file name, so each launcher has its
+# own Deskbar entry. If the file has an app signature resource, that signature
+# is used instead.
 
 CXX      ?= g++
 CXXFLAGS ?= -O2 -Wall -Wextra

@@ -33,18 +33,28 @@ A program path given on the command line, or a file dropped on the launcher,
 takes precedence over the name rule. One launcher runs one program: a further
 drop is ignored while a program is running.
 
-The stub carries no resources of its own, so it is a plain ELF executable: the
-FileTypes Tracker Add-on can give it an icon, but its application signature is
-the one compiled into `rkb_launcher.cpp` (see Limitations below). It can be
-built anywhere; it finds its program next to itself or in the current
-directory.
+The stub carries no resources of its own, so it is a plain ELF executable. It
+can be built anywhere; it finds its program next to itself or in the current
+directory. Each launcher has its own application signature, made from its own
+file name: for example `AllInOne` has
+`application/x-vnd.renkubasic-launcher.AllInOne`. Deskbar groups running
+applications by signature, so each launcher gets its own Deskbar entry and you
+can run several launchers at the same time.
+
+If the launcher has an app signature resource, for example one set with the
+FileTypes Tracker Add-on, the launcher uses that signature instead of the one
+made from its file name. The signature in the file and the signature used at
+start therefore always agree, and no warning appears. FileTypes can also give
+the launcher an icon.
 
 ![filetypes addon](../manual-images/d.0.png)
 
 The file AllInOne.zip in the Examples directory contains a sample launcher with
-appsig and icon already in place. Unzip it to a directory along with
-AllInOne.yab and double-click it. Observe how, unlike Yab applications, there
-is no separate deskbar entry for the interpreter itself, 
+an app signature and icon already in place. The binary in the zip was built
+before each launcher had its own signature; rebuild it with `make AllInOne.yab`
+to get the current behaviour. Put it in a directory along with AllInOne.yab and
+double-click it. Observe how, unlike RenkuBASIC programs started from a
+Terminal, there is no separate Deskbar entry for the interpreter itself,
 
 ![deskbar current](../manual-images/d.1.png)
 
@@ -80,13 +90,19 @@ RENKUBASIC_DIR` environment variable, the launcher's own directory, the
 directories in `PATH`, and finally the standard binary directories. If the
 interpreter is installed somewhere unusual, set `RENKUBASIC_DIR`.
 
-## Limitations
+## Application signature
 
-All stubs are built from the same source and use the same application signature,
-`application/x-vnd.renkubasic-launcher`, so the signature alone cannot tell two
-launchers apart; they are distinguished by their executable names. Giving each
-launcher its own signature would mean editing `kApplicationSignature` in
-`rkb_launcher.cpp` and rebuilding, which this version does not do.
+All stubs are built from the same source, but each launcher has its own
+application signature: `application/x-vnd.renkubasic-launcher.` followed by
+the launcher's file name. Two launchers with different file names therefore
+have different signatures and separate Deskbar entries. Two launchers with the
+same file name, in different directories, have the same signature; give one of
+them a different signature with FileTypes if you need them to be separate.
+
+A launcher with no app signature resource uses the signature made from its file
+name. A launcher with an app signature resource uses the signature from that
+resource. To set a signature by hand, change it in the FileTypes Tracker
+Add-on; the launcher picks it up on the next start without a warning.
 
 ---------------------------------------------------------------
 

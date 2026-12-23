@@ -19,8 +19,15 @@
 
 	One stub is built per program and is named after it: with AllInOne.yab next
 	to it, the stub is called AllInOne, and starting AllInOne starts AllInOne.yab.
-	The program is worked out from the stub's own file name, so no resource and
-	no compile-time setting is involved (see cppstub/Makefile).
+	The program is worked out from the stub's own file name, so no compile-time
+	setting is involved (see cppstub/Makefile).
+
+	Each launcher also gets its own application signature, made from its own
+	file name: application/x-vnd.renkubasic-launcher.<file name>. Deskbar groups
+	running applications by signature, so this gives each launcher its own
+	Deskbar entry. If the executable carries an app_signature resource (for
+	example one set with the FileTypes add-on), the launcher uses that signature
+	instead, so the resource and the constructor argument always agree.
 
 	When the program exits, the launcher quits. When the launcher is quit (from
 	its Deskbar entry, for instance), the program is asked to quit and is killed
@@ -28,14 +35,18 @@
 */
 
 #include <Alert.h>
+#include <AppFileInfo.h>
 #include <Application.h>
 #include <Entry.h>
+#include <File.h>
 #include <FindDirectory.h>
 #include <Messenger.h>
+#include <Mime.h>
 #include <OS.h>
 #include <Path.h>
 #include <Roster.h>
 #include <String.h>
+#include <image.h>
 
 #include <errno.h>
 #include <spawn.h>
@@ -47,7 +58,7 @@
 
 extern char** environ;
 
-static const char* kApplicationSignature = "application/x-vnd.renkubasic-launcher";
+static const char* kLauncherSignature = "application/x-vnd.renkubasic-launcher";
 static const char* kInterpreter = "renkubasic";
 
 static const uint32 kMessagePayloadGone = 'rkbG';
@@ -184,11 +195,112 @@ DefaultProgram(BString& program)
 	program = file;
 }
 
+/* ------------- application signature ---------------- */
+
+/* Find the full path of this executable through its application image. */
+static bool
+OwnExecutablePath(BString& path)
+{
+	thread_info threadInfo;
+	if (get_thread_info(find_thread(NULL), &threadInfo) != B_OK)
+		return false;
+
+	int32 cookie = 0;
+	image_info imageInfo;
+	while (get_next_image_info(threadInfo.team, &cookie, &imageInfo) == B_OK) {
+		if (imageInfo.type == B_APP_IMAGE && imageInfo.name[0] != '\0') {
+			path = imageInfo.name;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/* Use the signature from the executable's app_signature resource, if it has
+   one and it is a valid application signature. */
+static bool
+SignatureFromResource(const char* executable, BString& signature)
+{
+	BFile file(executable, B_READ_ONLY);
+	if (file.InitCheck() != B_OK)
+		return false;
+
+	BAppFileInfo info;
+	if (info.SetTo(&file) != B_OK)
+		return false;
+
+	char buffer[B_MIME_TYPE_LENGTH];
+	if (info.GetSignature(buffer) != B_OK)
+		return false;
+	buffer[B_MIME_TYPE_LENGTH - 1] = '\0';
+
+	BString candidate(buffer);
+	if (!candidate.StartsWith("application/"))
+		return false;
+
+	BMimeType type(candidate.String());
+	if (!type.IsValid() || type.IsSupertypeOnly())
+		return false;
+
+	signature = candidate;
+	return true;
+}
+
+/* Make a signature from the executable's file name. Characters that are not
+   allowed in a MIME type are replaced by an underscore. */
+static bool
+DefaultSignature(const char* executable, BString& signature)
+{
+	BString name;
+	if (executable != NULL && executable[0] != '\0') {
+		BPath path(executable);
+		if (path.InitCheck() == B_OK && path.Leaf() != NULL)
+			name = path.Leaf();
+	}
+
+	if (name.IsEmpty())
+		name = "launcher";
+
+	BString part;
+	for (int32 i = 0; i < name.Length(); i++) {
+		unsigned char c = (unsigned char)name[i];
+		if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+			|| (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_')
+			part << (char)c;
+		else
+			part << '_';
+	}
+
+	signature = kLauncherSignature;
+	signature << "." << part;
+
+	BMimeType type(signature.String());
+	return type.IsValid() && !type.IsSupertypeOnly();
+}
+
+/* The resource wins, so that a signature set in FileTypes is honored and
+   BApplication does not print a mismatch warning. Otherwise the signature
+   is unique to this launcher's file name. */
+static void
+DetermineSignature(BString& signature)
+{
+	BString executable;
+	if (OwnExecutablePath(executable)) {
+		if (SignatureFromResource(executable.String(), signature))
+			return;
+		if (DefaultSignature(executable.String(), signature))
+			return;
+	}
+
+	signature = kLauncherSignature;
+}
+
 /* ------------- the launcher application ---------------- */
 
 class LauncherApp : public BApplication {
 public:
-							LauncherApp();
+							LauncherApp(const char* signature);
 	virtual					~LauncherApp();
 
 	virtual	void			ArgvReceived(int32 argc, char** argv);
@@ -208,9 +320,9 @@ private:
 			bool			fQuitting;
 };
 
-LauncherApp::LauncherApp()
+LauncherApp::LauncherApp(const char* signature)
 	:
-	BApplication(kApplicationSignature),
+	BApplication(signature),
 	fPayloadPid(-1),
 	fAttempted(false),
 	fQuitting(false)
@@ -429,7 +541,10 @@ LauncherApp::_WatchPayload(void* data)
 int
 main()
 {
-	LauncherApp* launcher = new LauncherApp();
+	BString signature;
+	DetermineSignature(signature);
+
+	LauncherApp* launcher = new LauncherApp(signature.String());
 	launcher->Run();
 	delete launcher;
 
