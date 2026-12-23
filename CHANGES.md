@@ -1,11 +1,10 @@
 2026-12-22
-RenkuBASIC 1.8.4.1 adds replicant support to views and windows:
+RenkuBASIC 1.8.4.1 adds replicant support to views:
 
 - `view replicant id$` makes a view a replicant container. A replicant can then be dragged onto the view.
-- `window replicant id$` makes a whole window a replicant. A drag handle appears in the lower left corner. Drag the handle to the Desktop or to another replicant container to make a copy of the window contents.
 
 2026-12-22
-RenkuBASIC 1.8.3.3 adds font shortcuts and new built-in commands and functions:
+RenkuBASIC 1.8.3.3 (not released) adds font shortcuts and new built-in commands and functions:
 
 - New font shortcuts for `draw set` and `textedit set`: `"system-italic"`, `"system-underline"`, `"system-strikeout"`, `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`, `"system-italic-double"`, `"system-underline-double"` and `"system-strikeout-double"`.
 - `ulen(a$)` returns the number of Unicode characters in a UTF-8 string. `len()` still returns the byte count.
