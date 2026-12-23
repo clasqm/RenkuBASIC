@@ -265,18 +265,8 @@ Zeigt einen Dialog zum Herunterfahren/Neustarten/Abbrechen
 
 ## StripLF$()
 
-Wenn eine Funktion oder ein Unterprogramm eine Zeichenkette mit einem
-unerwünschten LF am Ende zurückgibt (sollte nicht passieren, aber ...), entfernt
-dieses sie. Es prüft auch CR-Endungen, wenn Sie Daten aus DOS/Windows-Dateien
-lesen. Das eingebaute STRIP (oder RSTRIP) tut das auch, aber vielleicht wollen
-Sie die Leerzeichen und Tabulatoren behalten?
-
-**Verwendung**:	`a$ = StripLF$(Other_Function)`  
-oder  
-`a$ = Other_Function(parameters)`  
-`a$ = StripLF$(a$)`
-
-Diese Routine wird in anderen Bibliotheken viel verwendet.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen die eingebaute Funktion CHOMP$()
 
 ## SwitchToWorkspace()
 

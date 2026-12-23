@@ -98,7 +98,7 @@ print reverse "Press ESC to access the menu": print
 for f = 1 to 2: LoremIpsum(): next f
 while (m$ <> "esc"): m$ = inkey$ : wend
 a$ = Pmenu$( "The Menu!", "File Edit Search View Window Help")
-a$ = StripLF$(a$) //get rid of unwanted LF
+a$ = chomp$(a$) //get rid of unwanted LF
 clear screen: print: print: 
 for f = 1 to 2: LoremIpsum(): next f   //recreate screen
 Print reverse at (0,0) "   You selected " + a$ + "   "
@@ -140,7 +140,7 @@ comando CHDIR.
 import stdlib_core: import stdlib_menu: clear screen
 print reverse "Press ESC to access the menu": print
 while (m$ <> "esc"): m$ = inkey$ : wend
-d$ = StripLF$(system$("pwd"))
+d$ = chomp$(system$("pwd"))
 a$ = PmenuDir$( "Directories in " + d$)
 clear screen
 Print reverse " You selected " + d$ + "/" + a$ : 

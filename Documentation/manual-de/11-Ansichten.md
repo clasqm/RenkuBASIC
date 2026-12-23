@@ -74,6 +74,17 @@ view 10, 10 to 190, 180, "Area", "Main"
 draw rect 0, 0 to 100, 100, "Area"
 view scale "Area", "Scale", 0.5
 ```
+### view replicant
+
+`view replicant id$` macht die View `id$` zu einem Replicant-Container. Ein
+Replicant kann dann auf die View gezogen werden. Der Replicant bleibt innerhalb
+der Grenzen der View. Die View muss bereits existieren.
+
+```basic
+window open 100, 100 to 300, 300, "Main", "Main"
+view 10, 10 to 190, 190, "Shelf", "Main"
+view replicant "Shelf"
+```
 ## boxview
 
 `boxview x1, y1 to x2, y2, id$, label$, lineType, parent$` erzeugt eine View mit
@@ -266,7 +277,18 @@ ein eigenes 8×8-Muster aus acht ASCII-Zeichen.
 `draw set font$, target$` setzt die Zeichenschrift, entweder
 `"Family, Style, Size, Option, Rotation, Shear"` (Option eines von `bold`,
 `italic`, `outlined`, `underscore`, `strikeout`, `regular`; Rotation in Grad;
-Shear 45 bis 135) oder `"system-plain"`, `"system-bold"`, `"system-fixed"`.
+Shear 45 bis 135) oder als Systemschrift-Kürzel:
+
+- `"system-plain"`, `"system-bold"`, `"system-fixed"`
+- `"system-italic"`, `"system-underline"`, `"system-strikeout"`
+- `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`
+- `"system-italic-double"`, `"system-underline-double"`,
+  `"system-strikeout-double"`
+
+Die Kürzel für italic, underline und strikeout verwenden die einfache
+Systemschrift mit diesem Stil. Die `-double`-Kürzel verwenden die doppelte Größe
+der Grundschrift. Dieselben Kürzel funktionieren auch mit `textedit set` für die
+Schrift eines Textedits.
 
 ```basic
 draw set "bgcolor", 0, 0, 100, "Main"

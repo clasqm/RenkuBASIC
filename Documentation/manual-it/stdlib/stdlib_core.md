@@ -259,18 +259,8 @@ Mostra una finestra di dialogo spegni/riavvia/annulla
 
 ## StripLF$()
 
-Se una funzione o un sottoprogramma restituisce una stringa con un LF indesiderato
-alla fine (non dovrebbe, ma ...) questo lo toglie.
-Controlla anche le terminazioni CR se leggete dati da file DOS/Windows.
-Anche STRIP (o RSTRIP) incorporato lo fa, ma forse volete
-tenere gli spazi e le tabulazioni?
-
-**Uso**:	`a$ = StripLF$(Other_Function)`  
-oppure  
-`a$ = Other_Function(parameters)`  
-`a$ = StripLF$(a$)`
-
-Questa routine si usa molto nelle altre librerie.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece la funzione incorporata CHOMP$()
 
 ## SwitchToWorkspace()
 

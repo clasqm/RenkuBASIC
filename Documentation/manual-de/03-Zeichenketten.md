@@ -17,8 +17,9 @@ Zeichenkettenfunktionen enden auf `$`, wenn sie eine Zeichenkette zurückgeben.
 
 Eine Zeichenkette ist eine Folge von Bytes, ohne Längenbegrenzung unterhalb des
 verfügbaren Speichers. Es gibt keinen eigenen Zeichentyp: Ein Schlüsselwort wie
-`len()` zählt Bytes, und die Funktionen hier arbeiten mit Bytes, daher wird ein
-UTF-8-Text in Bytes statt in Zeichen gemessen. Wenn wir von Text sprechen, meinen
+`len()` zählt Bytes, und die meisten Funktionen hier arbeiten mit Bytes, daher wird ein
+UTF-8-Text in Bytes statt in Zeichen gemessen. Verwenden Sie `ulen()`, wenn Sie
+die Anzahl der Unicode-Zeichen in UTF-8-Text brauchen. Wenn wir von Text sprechen, meinen
 wir 7-Bit-ASCII - die Buchstaben und Zahlen, die Sie auf einer US-englischen
 Tastatur sehen. Im Moment arbeitet RenkuBASIC nicht gut mit Unicode-Zeichen
 zusammen. Das wollen wir in zukünftigen Versionen beheben.
@@ -50,12 +51,23 @@ Schreibung keine Rolle spielen soll.
 
 ### len()
 
-`n = len(s$)` gibt die Anzahl der Zeichen in `s$` zurück.
+`n = len(s$)` gibt die Anzahl der Bytes in `s$` zurück.
 
 ```basic
 print len("RenkuBASIC"), len("")
 ```
 Gibt `10 0` aus.
+
+### ulen()
+
+`n = ulen(s$)` gibt die Anzahl der Unicode-Zeichen in `s$` zurück. Die
+Zeichenkette wird als UTF-8-Text gelesen, daher zählt jedes Zeichen außerhalb von
+ASCII als ein Zeichen.
+
+```basic
+print len("café"), ulen("café")
+```
+Gibt `5 4` aus.
 
 ### str$()
 

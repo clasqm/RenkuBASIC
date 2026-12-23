@@ -101,6 +101,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `dim` - [05](05-Array.html)
 - `do` - [04](04-Cicli_e_condizioni.html)
 - `doc` / `docu` / `documentation` - [08](08-Interazioni_con_il_sistema.html)
+- `docx` - [16](16-Miscellanea.html)
 - `dot` - vedi `draw dot`
 - `draw` - [11](11-Viste.html)
 - `draw arc` - [11](11-Viste.html)
@@ -166,6 +167,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 ## H
 
 - `hex$()` - [02](02-Numeri.html)
+- `html` - [16](16-Miscellanea.html)
 
 ## I
 
@@ -211,6 +213,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `loop` - [04](04-Cicli_e_condizioni.html)
 - `loudness set` - [15](15-Gestione_multimediale.html)
 - `lower$()` - [03](03-Stringhe.html)
+- `lpe` - [16](16-Miscellanea.html)
 - `ltrim$()` - [03](03-Stringhe.html)
 
 ## M
@@ -239,6 +242,10 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 ## O
 
+- `odg` - [16](16-Miscellanea.html)
+- `odp` - [16](16-Miscellanea.html)
+- `ods` - [16](16-Miscellanea.html)
+- `odt` - [16](16-Miscellanea.html)
 - `on gosub` / `on goto` - [04](04-Cicli_e_condizioni.html)
 - `on interrupt` - [04](04-Cicli_e_condizioni.html)
 - `open` - [06](06-Gestione_dei_file.html)
@@ -249,16 +256,19 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 - `pause` - [08](08-Interazioni_con_il_sistema.html)
 - `pcworkspaces` - [10](10-Finestre.html)
+- `pdf` - [16](16-Miscellanea.html)
 - `peek()` / `peek$()` - [08](08-Interazioni_con_il_sistema.html)
 - `pi` - [02](02-Numeri.html)
 - `play` - vedi `sound play`, `mediasound play`
 - `poke` - [08](08-Interazioni_con_il_sistema.html)
 - `polygon` - vedi `draw polygon`
 - `popupmenu` - [14](14-Menu.html)
+- `pptx` - [16](16-Miscellanea.html)
 - `print` - [07](07-Stampa_sulla_console.html)
 - `printer` - [15](15-Gestione_multimediale.html)
 - `printer setup` - [15](15-Gestione_multimediale.html)
 - `programdir$` - [08](08-Interazioni_con_il_sistema.html)
+- `psd` - [16](16-Miscellanea.html)
 - `putscreen` - [07](07-Stampa_sulla_console.html)
 
 ## R
@@ -326,6 +336,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `stop` - vedi `sound stop`, `mediasound stop`
 - `str$()` - [03](03-Stringhe.html)
 - `str_replace$()` - [03](03-Stringhe.html)
+- `stylededit` - [16](16-Miscellanea.html)
 - `sub` - [04](04-Cicli_e_condizioni.html)
 - `submenu` / `submenu set` - [14](14-Menu.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menu.html)
@@ -374,6 +385,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 ## U
 
 - `ucase$()` - [03](03-Stringhe.html)
+- `ulen()` - [03](03-Stringhe.html)
 - `until` - [04](04-Cicli_e_condizioni.html)
 - `upper$()` - [03](03-Stringhe.html)
 - `userlibdir$` - [08](08-Interazioni_con_il_sistema.html)
@@ -385,6 +397,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 - `view` - [11](11-Viste.html)
 - `view dropzone` - [11](11-Viste.html)
 - `view get` - [11](11-Viste.html)
+- `view replicant` - [16](16-Miscellanea.html)
 - `view remove` - [11](11-Viste.html)
 - `view scale` - [11](11-Viste.html)
 
@@ -399,4 +412,6 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 ## X
 
+- `xcf` - [16](16-Miscellanea.html)
+- `xlsx` - [16](16-Miscellanea.html)
 - `xor()` - [02](02-Numeri.html)

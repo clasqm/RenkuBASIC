@@ -55,11 +55,13 @@ celui-ci.
 
 ### OpenBePDF(), OPENBEPDF(), openbepdf()
 
-Ouvre la visionneuse de documents BePDF.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée PDF
 
 ### OpenBePDFWithFile(a$)
 
-Ouvre la visionneuse de documents BePDF avec un fichier chargé.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée PDF
 
 ## Depot
 
@@ -174,11 +176,13 @@ Utilisez plutôt la commande intégrée NOTIFY.
 
 ### OpenPe()
 
-Ouvre l'éditeur de texte Pe.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée LPE
 
 ### OpenPeWithFile(a$)
 
-Ouvre l'éditeur de texte Pe avec un fichier chargé.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée LPE
 
 ## PlayAudio
 
@@ -238,11 +242,13 @@ vol$ peut être l'un de
 
 ### OpenStyledEdit()
 
-Ouvre l'éditeur de texte StyledEdit.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée STYLEDEDIT
 
 ### OpenStyledEditWithFile(f$)
 
-Ouvre l'éditeur de texte StyledEdit avec un fichier chargé.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la commande intégrée STYLEDEDIT
 
 
 ---------------------------------------------------------------

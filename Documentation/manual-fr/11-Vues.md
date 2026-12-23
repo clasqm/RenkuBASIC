@@ -76,6 +76,17 @@ view 10, 10 to 190, 180, "Area", "Main"
 draw rect 0, 0 to 100, 100, "Area"
 view scale "Area", "Scale", 0.5
 ```
+### view replicant
+
+`view replicant id$` fait de la vue `id$` un conteneur de replicants. Un
+replicant peut alors être glissé sur la vue. Le replicant reste dans les limites
+de la vue. La vue doit déjà exister.
+
+```basic
+window open 100, 100 to 300, 300, "Main", "Main"
+view 10, 10 to 190, 190, "Shelf", "Main"
+view replicant "Shelf"
+```
 ## boxview
 
 `boxview x1, y1 to x2, y2, id$, label$, lineType, parent$` crée une vue avec un
@@ -269,8 +280,19 @@ dessin, pas les images ; le dessin transparent ne s'imprime pas correctement.
 `draw set font$, target$` fixe la police du dessin, soit comme
 `"Family, Style, Size, Option, Rotation, Shear"` (option est l'un de `bold`,
 `italic`, `outlined`, `underscore`, `strikeout`, `regular` ; la rotation est en
-degrés ; le cisaillement va de 45 à 135) soit comme `"system-plain"`,
-`"system-bold"`, `"system-fixed"`.
+degrés ; le cisaillement va de 45 à 135) soit comme un raccourci de police
+système :
+
+- `"system-plain"`, `"system-bold"`, `"system-fixed"`
+- `"system-italic"`, `"system-underline"`, `"system-strikeout"`
+- `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`
+- `"system-italic-double"`, `"system-underline-double"`,
+  `"system-strikeout-double"`
+
+Les raccourcis italic, underline et strikeout utilisent la police système simple
+avec ce style. Les raccourcis `-double` utilisent le double de la taille de leur
+police de base. Les mêmes raccourcis marchent aussi avec `textedit set` pour la
+police d'un textedit.
 
 ```basic
 draw set "bgcolor", 0, 0, 100, "Main"

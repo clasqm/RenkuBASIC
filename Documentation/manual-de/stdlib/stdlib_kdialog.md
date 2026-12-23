@@ -107,7 +107,7 @@ Zeigt eine Textdatei in einem Widget
 - **Title$** - Wird im Tab des Widgets angezeigt. Darf eine leere Zeichenkette sein.
 - **Textfile$** - Datei, die im Widget angezeigt wird
 
-**Beispiel**: `KdlgTextBox ("Programming Inception", "bsnj_kdialog.yab"))`
+**Beispiel**: `KdlgTextBox ("Programming Inception", "stdlib_kdialog.yab"))`
 
 ![](imgs/kdialog_textbox.png)
 

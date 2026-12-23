@@ -17,8 +17,10 @@ finissent par `$` quand elles renvoient une chaîne.
 
 Une chaîne est une suite d'octets, sans limite de longueur en dessous de la
 mémoire disponible. Il n'y a pas de type caractère séparé : une fonction comme
-`len()` compte des octets, et les fonctions de ce chapitre travaillent sur des
-octets, donc un texte UTF-8 se mesure en octets et non en caractères. Quand nous
+`len()` compte des octets, et la plupart des fonctions de ce chapitre travaillent
+sur des octets, donc un texte UTF-8 se mesure en octets et non en caractères.
+Utilisez `ulen()` quand vous voulez le nombre de caractères Unicode d'un texte
+UTF-8. Quand nous
 disons texte, nous voulons dire ASCII sur 7 bits - les lettres et les chiffres
 que vous voyez sur un clavier anglais. Pour l'instant, RenkuBASIC ne s'entend
 pas bien avec les caractères Unicode. C'est une chose que nous comptons corriger
@@ -51,12 +53,23 @@ doit pas compter.
 
 ### len()
 
-`n = len(s$)` renvoie le nombre de caractères de `s$`.
+`n = len(s$)` renvoie le nombre d'octets de `s$`.
 
 ```basic
 print len("RenkuBASIC"), len("")
 ```
 Affiche `10 0`.
+
+### ulen()
+
+`n = ulen(s$)` renvoie le nombre de caractères Unicode de `s$`. La chaîne est
+lue comme texte UTF-8, donc les caractères hors ASCII comptent chacun pour un
+caractère.
+
+```basic
+print len("café"), ulen("café")
+```
+Affiche `5 4`.
 
 ### str$()
 

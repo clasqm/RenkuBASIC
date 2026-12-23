@@ -33,18 +33,29 @@ Un chemin de programme donné sur la ligne de commande, ou un fichier déposé s
 le lanceur, a la priorité sur la règle du nom. Un lanceur exécute un seul
 programme : un autre dépôt est ignoré pendant qu'un programme tourne.
 
-Le lanceur ne porte aucune ressource propre, c'est donc un simple exécutable ELF :
-l'add-on FileTypes du Tracker peut lui donner une icône, mais sa signature
-d'application est celle compilée dans `rkb_launcher.cpp` (voir les Limites
-ci-dessous). Il peut se compiler n'importe où ; il trouve son programme à côté de
-lui ou dans le dossier courant.
+Le lanceur ne porte aucune ressource propre, c'est donc un simple exécutable ELF.
+Il peut se compiler n'importe où ; il trouve son programme à côté de lui ou dans
+le dossier courant. Chaque lanceur a sa propre signature d'application, formée à
+partir de son propre nom de fichier : par exemple `AllInOne` a
+`application/x-vnd.renkubasic-launcher.AllInOne`. La Deskbar groupe les
+applications en cours d'exécution par signature, donc chaque lanceur a sa propre
+entrée dans la Deskbar et vous pouvez lancer plusieurs lanceurs en même temps.
+
+Si le lanceur a une ressource de signature d'application, par exemple une définie
+avec l'add-on FileTypes du Tracker, le lanceur utilise cette signature au lieu de
+celle formée à partir de son nom de fichier. La signature dans le fichier et la
+signature utilisée au démarrage s'accordent donc toujours, et aucun avertissement
+n'apparaît. FileTypes peut aussi donner une icône au lanceur.
 
 ![filetypes addon](../manual-images/d.0.png)
 
-Le fichier AllInOne.zip du dossier Examples contient un lanceur d'exemple avec
-appsig et icône déjà en place. Décompressez-le dans un dossier avec AllInOne.yab
-et double-cliquez dessus. Remarquez comment, à la différence des applications Yab,
-il n'y a pas d'entrée séparée dans la Deskbar pour l'interpréteur lui-même,
+Le fichier AllInOne.zip du dossier Examples contient un lanceur d'exemple avec une
+signature d'application et une icône déjà en place. Le binaire dans le zip a été
+construit avant que chaque lanceur ait sa propre signature ; recompilez-le avec
+`make AllInOne.yab` pour obtenir le comportement actuel. Mettez-le dans un
+dossier avec AllInOne.yab et double-cliquez dessus. Remarquez comment, à la
+différence des programmes RenkuBASIC lancés depuis un Terminal, il n'y a pas
+d'entrée séparée dans la Deskbar pour l'interpréteur lui-même,
 
 ![deskbar current](../manual-images/d.1.png)
 
@@ -81,14 +92,21 @@ variable d'environnement `RENKUBASIC_DIR`, le dossier du lanceur lui-même, les
 dossiers de `PATH`, et enfin les dossiers standard des binaires. Si l'interpréteur
 est installé dans un endroit inhabituel, fixez `RENKUBASIC_DIR`.
 
-## Limites
+## Signature d'application
 
-Tous les lanceurs se compilent depuis le même source et utilisent la même
-signature d'application, `application/x-vnd.renkubasic-launcher`, donc la
-signature seule ne distingue pas deux lanceurs ; ils se distinguent par le nom de
-l'exécutable. Donner à chaque lanceur sa propre signature voudrait dire modifier
-`kApplicationSignature` dans `rkb_launcher.cpp` et recompiler, ce que cette
-version ne fait pas.
+Tous les lanceurs se compilent depuis le même source, mais chaque lanceur a sa
+propre signature d'application : `application/x-vnd.renkubasic-launcher.` suivi
+du nom de fichier du lanceur. Deux lanceurs avec des noms de fichier différents
+ont donc des signatures différentes et des entrées Deskbar séparées. Deux
+lanceurs avec le même nom de fichier, dans des dossiers différents, ont la même
+signature ; donnez à l'un d'eux une autre signature avec FileTypes si vous voulez
+qu'ils soient séparés.
+
+Un lanceur sans ressource de signature d'application utilise la signature formée
+à partir de son nom de fichier. Un lanceur avec une ressource de signature
+d'application utilise la signature de cette ressource. Pour fixer une signature à
+la main, changez-la dans l'add-on FileTypes du Tracker ; le lanceur la prend au
+démarrage suivant sans avertissement.
 
 ---------------------------------------------------------------
 [Retour à l'index](./index.html)

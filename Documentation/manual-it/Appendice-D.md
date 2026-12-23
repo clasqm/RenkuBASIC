@@ -34,17 +34,28 @@ launcher, ha la precedenza sulla regola del nome. Un launcher esegue un solo
 programma: un altro trascinamento viene ignorato mentre un programma è in
 esecuzione.
 
-Lo stub non porta risorse proprie, quindi è un semplice eseguibile ELF: l'add-on
-FileTypes del Tracker gli può dare un'icona, ma la sua firma di applicazione è
-quella compilata in `rkb_launcher.cpp` (vedi i Limiti qui sotto). Si può compilare
-ovunque; trova il suo programma accanto a sé o nella directory corrente.
+Lo stub non porta risorse proprie, quindi è un semplice eseguibile ELF. Si può
+compilare ovunque; trova il suo programma accanto a sé o nella directory corrente.
+Ogni launcher ha la sua firma di applicazione, fatta dal proprio nome di file: per
+esempio `AllInOne` ha `application/x-vnd.renkubasic-launcher.AllInOne`. La Deskbar
+raggruppa le applicazioni in esecuzione per firma, quindi ogni launcher ha la sua
+voce nella Deskbar e potete avviare più launcher nello stesso momento.
+
+Se il launcher ha una risorsa di firma dell'applicazione, per esempio una
+impostata con l'add-on FileTypes del Tracker, il launcher usa quella firma invece
+di quella fatta dal suo nome di file. La firma nel file e la firma usata all'avvio
+concordano quindi sempre, e non compare nessun avviso. FileTypes può anche dare
+un'icona al launcher.
 
 ![filetypes addon](../manual-images/d.0.png)
 
 Il file AllInOne.zip nella directory Examples contiene un launcher di esempio con
-appsig e icona già a posto. Scompattatelo in una directory insieme a AllInOne.yab e
-fate doppio clic. Osservate come, a differenza delle applicazioni Yab, non ci sia
-una voce separata nella Deskbar per l'interprete stesso,
+firma dell'applicazione e icona già a posto. Il binario nel zip è stato compilato
+prima che ogni launcher avesse la propria firma; ricompilatelo con
+`make AllInOne.yab` per avere il comportamento attuale. Mettetelo in una directory
+insieme a AllInOne.yab e fate doppio clic. Osservate come, a differenza dei
+programmi RenkuBASIC avviati da un Terminale, non ci sia una voce separata nella
+Deskbar per l'interprete stesso,
 
 ![deskbar current](../manual-images/d.1.png)
 
@@ -80,13 +91,19 @@ d'ambiente `RENKUBASIC_DIR`, la directory del launcher stesso, le directory in
 `PATH`, e infine le directory standard dei binari. Se l'interprete è installato in
 un posto insolito, impostate `RENKUBASIC_DIR`.
 
-## Limiti
+## Firma dell'applicazione
 
-Tutti gli stub si compilano dallo stesso sorgente e usano la stessa firma di
-applicazione, `application/x-vnd.renkubasic-launcher`, quindi la firma da sola non
-distingue due launcher; si distinguono per il nome dell'eseguibile. Dare a ogni
-launcher una firma propria vorrebbe dire modificare `kApplicationSignature` in
-`rkb_launcher.cpp` e ricompilare, cosa che questa versione non fa.
+Tutti gli stub si compilano dallo stesso sorgente, ma ogni launcher ha la sua
+firma di applicazione: `application/x-vnd.renkubasic-launcher.` seguito dal nome
+di file del launcher. Due launcher con nomi di file diversi hanno quindi firme
+diverse e voci Deskbar separate. Due launcher con lo stesso nome di file, in
+directory diverse, hanno la stessa firma; date a uno di loro una firma diversa con
+FileTypes se dovete tenerli separati.
+
+Un launcher senza risorsa di firma dell'applicazione usa la firma fatta dal suo
+nome di file. Un launcher con una risorsa di firma dell'applicazione usa la firma
+da quella risorsa. Per impostare una firma a mano, cambiatela nell'add-on
+FileTypes del Tracker; il launcher la prende al prossimo avvio senza avviso.
 
 ---------------------------------------------------------------
 

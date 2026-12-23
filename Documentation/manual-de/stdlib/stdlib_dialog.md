@@ -12,7 +12,7 @@ Leider hat die RenkuOS-Version von dialog einen Fehler, der eine schwarze Linie
 kurz nach dem Zeichnen des Widgets erzeugt, und manchmal auch eine zusätzliche
 weiße Linie. Der einzige Ausweg ist, das ganze Widget bildschirmfüllend zu
 machen, was nicht bei allen funktioniert. Wenn Sie damit leben können, ist
-`dialog` der schnellste Satz von Widgets (außer denen in `bsnji_native`, kleiner
+`dialog` der schnellste Satz von Widgets (außer denen in `stdlib_native`, kleiner
 Hinweis, Augenzwinkern).
 
 Wenn Sie die Farben der `dialog`-Widgets ändern wollen, müssen Sie eine eigene

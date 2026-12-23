@@ -161,6 +161,214 @@ Il comando `screenshot x1, y1 to x2, y2, bitmap$` del
 [capitolo 15](15-Gestione_multimediale.html#screenshot) copia invece parte del
 desktop in una variabile bitmap.
 
+## stylededit
+
+`stylededit file$` apre `file$` in StyledEdit
+(`/boot/system/apps/StyledEdit`). Senza argomento, `stylededit` apre StyledEdit
+senza file caricato. Non viene fatto alcun controllo del tipo di file su
+`file$`. StyledEdit parte come programma esterno, e controllo e fuoco tornano
+al programma RenkuBASIC. `stylededit` restituisce 0 in caso di successo e 1 in
+caso di errore; `x = stylededit` è valido.
+
+```basic
+x = stylededit "notes.txt"
+```
+
+## lpe
+
+`lpe file$` apre `file$` nell'editor di testo Pe
+(`/boot/system/apps/Pe/Pe`). Senza argomento, `lpe` apre Pe senza file
+caricato. Non viene fatto alcun controllo del tipo di file su `file$`. Pe parte
+come programma esterno, e controllo e fuoco tornano al programma RenkuBASIC.
+`lpe` restituisce 0 in caso di successo e 1 in caso di errore; `x = lpe` è
+valido.
+
+```basic
+x = lpe "notes.txt"
+```
+
+## pdf
+
+`pdf file$` apre `file$` nel visualizzatore PDF predefinito del sistema. Senza
+argomento, `pdf` apre il visualizzatore senza file caricato. Non viene fatto alcun
+controllo del tipo di file su `file$`. Il visualizzatore parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `pdf` restituisce 0
+in caso di successo e 1 in caso di errore. Restituisce anche 1 se non è definita
+un'applicazione predefinita per i file PDF; `x = pdf` è valido.
+
+```basic
+x = pdf "manual.pdf"
+```
+
+## html
+
+`html file$` apre `file$` nel visualizzatore `text/html` predefinito del sistema.
+È l'applicazione impostata per aprire i file HTML, non l'applicazione impostata
+per aprire gli URL. Senza argomento, `html` apre il visualizzatore senza file
+caricato. Non viene fatto alcun controllo del tipo di file su `file$`. Il
+visualizzatore parte come programma esterno, e controllo e fuoco tornano al
+programma RenkuBASIC. `html` restituisce 0 in caso di successo e 1 in caso di
+errore. Restituisce anche 1 se non è definita un'applicazione predefinita per i
+file HTML; `x = html` è valido.
+
+```basic
+x = html "page.html"
+```
+
+I comandi per i documenti qui sotto cercano un programma in un elenco fisso.
+Usano il programma preferito se esiste. Se non esiste, provano ripiego1, poi
+ripiego2 e così via. Eseguite `renkubasic --fallbacks` per stampare l'elenco di
+tutti i comandi per i documenti e dei loro programmi preferiti e di ripiego.
+
+## docx
+
+`docx file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. ripiego1: `/boot/system/apps/Calligra/Words`
+3. ripiego2: `/boot/system/apps/PureWriter/PureWriter`
+4. ripiego3: `/boot/system/apps/Ixel`
+
+Senza argomento, `docx` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `docx` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = docx` è valido.
+
+```basic
+x = docx "report.docx"
+```
+
+## xlsx
+
+`xlsx file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. ripiego1: `/boot/system/apps/Calligra/Sheets`
+3. ripiego2: `/boot/system/apps/Atomo123/Atomo123`
+
+Senza argomento, `xlsx` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `xlsx` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = xlsx` è valido.
+
+```basic
+x = xlsx "sheet.xlsx"
+```
+
+## pptx
+
+`pptx file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. ripiego1: `/boot/system/apps/Calligra/Stage`
+
+Senza argomento, `pptx` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `pptx` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = pptx` è valido.
+
+```basic
+x = pptx "slides.pptx"
+```
+
+## odt
+
+`odt file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. ripiego1: `/boot/system/apps/Calligra/Words`
+3. ripiego2: `/boot/system/apps/PureWriter/PureWriter`
+4. ripiego3: `/boot/system/apps/Zwriter`
+
+Senza argomento, `odt` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `odt` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = odt` è valido.
+
+```basic
+x = odt "document.odt"
+```
+
+## ods
+
+`ods file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. ripiego1: `/boot/system/apps/Calligra/Sheets`
+3. ripiego2: `/boot/system/apps/Atomo123/Atomo123`
+
+Senza argomento, `ods` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `ods` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = ods` è valido.
+
+```basic
+x = ods "sheet.ods"
+```
+
+## odp
+
+`odp file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. ripiego1: `/boot/system/apps/Calligra/Stage`
+
+Senza argomento, `odp` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `odp` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = odp` è valido.
+
+```basic
+x = odp "slides.odp"
+```
+
+## odg
+
+`odg file$` apre `file$` nel primo programma del suo elenco che esiste:
+
+1. preferito: `/boot/system/apps/LibreOffice/LibreOffice Draw`
+2. ripiego1: `/boot/system/apps/Calligra/Karbon`
+
+Senza argomento, `odg` apre il programma senza file caricato. Non viene fatto
+alcun controllo del tipo di file su `file$`. Il programma parte come programma
+esterno, e controllo e fuoco tornano al programma RenkuBASIC. `odg` restituisce
+0 in caso di successo e 1 in caso di errore. Restituisce anche 1 se nessun
+programma dell'elenco esiste; `x = odg` è valido.
+
+```basic
+x = odg "drawing.odg"
+```
+
+## xcf
+
+`xcf file$` apre `file$` in GIMP. Senza argomento, `xcf` apre GIMP senza file
+caricato. Non viene fatto alcun controllo del tipo di file su `file$`. GIMP parte
+come programma esterno, e controllo e fuoco tornano al programma RenkuBASIC.
+`xcf` restituisce 0 in caso di successo e 1 in caso di errore. Restituisce anche
+1 se `gimp` non può partire; `x = xcf` è valido.
+
+```basic
+x = xcf "image.xcf"
+```
+
+## psd
+
+`psd file$` apre `file$` in GIMP. Senza argomento, `psd` apre GIMP senza file
+caricato. Non viene fatto alcun controllo del tipo di file su `file$`. GIMP parte
+come programma esterno, e controllo e fuoco tornano al programma RenkuBASIC.
+`psd` restituisce 0 in caso di successo e 1 in caso di errore. Restituisce anche
+1 se `gimp` non può partire; `x = psd` è valido.
+
+```basic
+x = psd "image.psd"
+```
+
 ## Parole riservate
 
 Ogni nome di comando e di funzione è una parola chiave e non si può usare come nome

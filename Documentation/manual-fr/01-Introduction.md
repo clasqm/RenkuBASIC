@@ -114,6 +114,7 @@ utilisez donc un éditeur pour tout ce que vous voulez garder.
 |`\-execute COMMANDS`|exécute les commandes données comme une seule chaîne, par exemple `renkubasic -execute "print 2+2"`      |
 |`\-check`        |compile seulement et signale les problèmes de compatibilité possibles                           |
 |`\-docu NAME`    |affiche la documentation incluse d'un programme ou d'une bibliothèque (voir `doc`)              |
+|`\--fallbacks`   |affiche les programmes préférés et de secours pour les commandes de documents, puis quitte    |
 |`\-librarypath DIR`|cherche les bibliothèques dans DIR avant le dossier de bibliothèques par défaut                    |
 |`\-infolevel LEVEL`|quantité de messages de diagnostic : `debug`, `note`, `warning` (par défaut), `error` ou `fatal`|
 |`\-enter`        |attend Entrée après la fin du programme                                    |

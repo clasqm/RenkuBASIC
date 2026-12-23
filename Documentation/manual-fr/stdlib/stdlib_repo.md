@@ -16,7 +16,6 @@ larges finira très probablement avec sa propre bibliothèque.
 
 Pour utiliser cette bibliothèque, mettez ces commandes tôt dans votre code :
 
-`import stdlib_core`  
 `import stdlib_repo`
 
 ----------------------------------------------
@@ -49,7 +48,7 @@ Le code source original est [ici](https://github.com/fcambus/ansiweather).
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_repo: clear screen
+import stdlib_repo: clear screen
 print Weather$("London,UK", 1)
 print Weather$("Auckland,NZ", 0)
 print Weather$("Osaka, JP")

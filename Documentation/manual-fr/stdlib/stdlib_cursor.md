@@ -10,7 +10,6 @@ tête que `tput` commence à compter à 0,0 dans le coin en haut à gauche.
 
 Pour utiliser cette bibliothèque, mettez ces commandes tôt dans votre code :
 
-`import stdlib_core`  
 `import stdlib_cursor`
 
 ---------------------------------------------------------------

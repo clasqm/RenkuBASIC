@@ -264,18 +264,8 @@ Montre une boîte de dialogue éteindre/redémarrer/annuler
 
 ## StripLF$()
 
-Si une fonction ou un sous-programme renvoie une chaîne avec un LF indésirable à
-la fin (il ne devrait pas, mais ...) ceci le retire.
-Cela vérifie aussi les fins CR si vous lisez des données de fichiers
-DOS/Windows. Le STRIP (ou RSTRIP) intégré le fait aussi, mais peut-être voulez-vous
-garder les espaces et les tabulations ?
-
-**Usage** :	`a$ = StripLF$(Other_Function)`  
-ou  
-`a$ = Other_Function(parameters)`  
-`a$ = StripLF$(a$)`
-
-Cette routine est beaucoup utilisée dans les autres bibliothèques.
+CETTE FONCTION EST OBSOLÈTE
+Utilisez plutôt la fonction intégrée CHOMP$()
 
 ## SwitchToWorkspace()
 

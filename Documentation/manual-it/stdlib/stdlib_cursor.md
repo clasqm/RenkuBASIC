@@ -10,7 +10,6 @@ comincia a contare da 0,0 nell'angolo in alto a sinistra.
 
 Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
-`import stdlib_core`  
 `import stdlib_cursor`
 
 ---------------------------------------------------------------

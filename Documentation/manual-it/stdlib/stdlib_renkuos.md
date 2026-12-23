@@ -52,11 +52,13 @@ attributo dovrete adattare la vostra subroutine da questa.
 
 ### OpenBePDF(), OPENBEPDF(), openbepdf()
 
-Apre il visualizzatore di documenti BePDF.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato PDF
 
 ### OpenBePDFWithFile(a$)
 
-Apre il visualizzatore di documenti BePDF con un file caricato.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato PDF
 
 ## Depot
 
@@ -171,11 +173,13 @@ Usate invece il comando incorporato NOTIFY.
 
 ### OpenPe()
 
-Apre l'editor di testo Pe.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato LPE
 
 ### OpenPeWithFile(a$)
 
-Apre l'editor di testo Pe con un file caricato.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato LPE
 
 ## PlayAudio
 
@@ -235,11 +239,13 @@ vol$ può essere uno tra
 
 ### OpenStyledEdit()
 
-Apre l'editor di testo StyledEdit.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato STYLEDEDIT
 
 ### OpenStyledEditWithFile(f$)
 
-Apre l'editor di testo StyledEdit con un file caricato.
+QUESTA FUNZIONE È OBSOLETA
+Usate invece il comando incorporato STYLEDEDIT
 
 
 ---------------------------------------------------------------

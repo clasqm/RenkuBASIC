@@ -13,7 +13,7 @@ subito dopo che il widget è disegnato, e a volte anche una linea bianca in più
 L'unico modo per evitarlo è rendere l'intero
 widget a schermo intero, cosa che non funziona per tutti. Se potete convivere con
 questo, `dialog` è il gruppo di widget più veloce da usare (tranne quelli di
-`bsnji_native`, gomito gomito, occhiolino occhiolino).
+`stdlib_native`, gomito gomito, occhiolino occhiolino).
 
 Se volete cambiare i colori dei widget di `dialog`, dovrete
 scrivere il vostro file `dialogrc`.

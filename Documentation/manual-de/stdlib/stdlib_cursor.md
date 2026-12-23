@@ -11,7 +11,6 @@ daran, dass `tput` bei 0,0 in der linken oberen Ecke zu zählen beginnt.
 
 Für diese Bibliothek setzen Sie diese Befehle früh in Ihren Code:
 
-`import stdlib_core`  
 `import stdlib_cursor`
 
 ---------------------------------------------------------------

@@ -73,6 +73,17 @@ view 10, 10 to 190, 180, "Area", "Main"
 draw rect 0, 0 to 100, 100, "Area"
 view scale "Area", "Scale", 0.5
 ```
+### view replicant
+
+`view replicant id$` rende la vista `id$` un contenitore di replicanti. Un
+replicante può quindi essere trascinato sulla vista. Il replicante resta nei
+limiti della vista. La vista deve già esistere.
+
+```basic
+window open 100, 100 to 300, 300, "Main", "Main"
+view 10, 10 to 190, 190, "Shelf", "Main"
+view replicant "Shelf"
+```
 ## boxview
 
 `boxview x1, y1 to x2, y2, id$, label$, lineType, parent$` crea una vista con un
@@ -266,8 +277,19 @@ oppure un motivo personalizzato di 8×8 fatto di otto caratteri ASCII.
 `draw set font$, target$` imposta il carattere del disegno, o come
 `"Family, Style, Size, Option, Rotation, Shear"` (option è uno tra `bold`,
 `italic`, `outlined`, `underscore`, `strikeout`, `regular`; la rotazione è in
-gradi; lo shear va da 45 a 135) oppure come `"system-plain"`, `"system-bold"`,
-`"system-fixed"`.
+gradi; lo shear va da 45 a 135) oppure come scorciatoia per un carattere di
+sistema:
+
+- `"system-plain"`, `"system-bold"`, `"system-fixed"`
+- `"system-italic"`, `"system-underline"`, `"system-strikeout"`
+- `"system-plain-double"`, `"system-bold-double"`, `"system-fixed-double"`
+- `"system-italic-double"`, `"system-underline-double"`,
+  `"system-strikeout-double"`
+
+Le scorciatoie italic, underline e strikeout usano il carattere semplice di
+sistema con quello stile. Le scorciatoie `-double` usano il doppio della
+dimensione del carattere di base. Le stesse scorciatoie funzionano anche con
+`textedit set` per il carattere di un textedit.
 
 ```basic
 draw set "bgcolor", 0, 0, 100, "Main"

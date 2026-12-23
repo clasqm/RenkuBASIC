@@ -107,7 +107,7 @@ Mostra un file di testo in un widget
 - **Title$** - Viene stampato nella scheda del widget. Può essere una stringa vuota.
 - **Textfile$** - file che viene stampato nel widget
 
-**Esempio**: `KdlgTextBox ("Programming Inception", "bsnj_kdialog.yab"))`
+**Esempio**: `KdlgTextBox ("Programming Inception", "stdlib_kdialog.yab"))`
 
 ![](imgs/kdialog_textbox.png)
 

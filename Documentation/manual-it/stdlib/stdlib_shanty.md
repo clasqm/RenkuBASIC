@@ -10,7 +10,6 @@ Queste routine NON controllano se *shanty* è disponibile.
 
 Per usare questa libreria mettete questi comandi presto nel vostro codice:
 
-`import stdlib_core`  
 `import stdlib_shanty`
 
 ---------------------------------------------------------------
@@ -113,7 +112,7 @@ Apre il pannello dei file di Shanty in modalità apertura file. Si può sceglier
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 FTitle$ = "Pick a file"
 print ShantyOpenFile$(FTitle$)
 ```
@@ -134,7 +133,7 @@ Apre il pannello dei file di Shanty in modalità apertura directory. Si può sce
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 DTitle$ = "Pick a folder"
 print ShantyOpenFolder$(DTitle$)
 ```
@@ -176,7 +175,7 @@ Apre il pannello dei file di Shanty in modalità salvataggio file. Si può scegl
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 FTitle$ = "Save a file"
 print ShantySaveFile$(FTitle$, "test.txt")
 ```
@@ -198,7 +197,7 @@ Apre il pannello dei file di Shanty in modalità salvataggio directory. Si può 
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 DTitle$ = "Create a folder"
 print ShantySaveFolder$(DTitle$, "testing")
 ```

@@ -13,7 +13,7 @@ juste après le dessin du widget, et parfois une ligne blanche en plus.
 Le seul moyen de l'éviter est de rendre tout le
 widget plein écran, ce qui ne marche pas pour tous. Si vous pouvez vivre avec
 cela, `dialog` est le jeu de widgets le plus rapide à utiliser (sauf ceux de
-`bsnji_native`, coude à coude, clin d'œil clin d'œil).
+`stdlib_native`, coude à coude, clin d'œil clin d'œil).
 
 Si vous voulez changer les couleurs des widgets de `dialog`, vous devrez
 écrire votre propre fichier `dialogrc`.

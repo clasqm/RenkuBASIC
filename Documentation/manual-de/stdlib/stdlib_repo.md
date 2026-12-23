@@ -16,7 +16,6 @@ Einsatzbereich bekommt sehr wahrscheinlich eine eigene Bibliothek.
 
 Für diese Bibliothek setzen Sie diese Befehle früh in Ihren Code:
 
-`import stdlib_core`  
 `import stdlib_repo`
 
 ----------------------------------------------
@@ -51,7 +50,7 @@ Den ursprünglichen Quellcode finden Sie
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_repo: clear screen
+import stdlib_repo: clear screen
 print Weather$("London,UK", 1)
 print Weather$("Auckland,NZ", 0)
 print Weather$("Osaka, JP")

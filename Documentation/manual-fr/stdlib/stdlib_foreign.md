@@ -13,7 +13,6 @@ Vous devrez vous assurer que votre utilisateur a les utilitaires sous-jacents.
 
 Pour utiliser cette bibliothèque, mettez ces commandes tôt dans votre code :
 
-`import stdlib_core`  
 `import stdlib_foreign`
 
 ---------------------------------------------------------------
@@ -54,7 +53,7 @@ une fenêtre GTK3, chacun lançant une commande quand on le presse.
 **Exemple**
 
 ```
-import stdlib_core: import stdlib_foreign
+import stdlib_foreign
 ButtonBox("This is a test", "Editor StyledEdit Browser WebPositive Updater SoftwareUpdater")
 ```
 

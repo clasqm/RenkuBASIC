@@ -57,11 +57,13 @@ ableiten.
 
 ### OpenBePDF(), OPENBEPDF(), openbepdf()
 
-Öffnet den BePDF-Dokumentbetrachter.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl PDF
 
 ### OpenBePDFWithFile(a$)
 
-Öffnet den BePDF-Dokumentbetrachter mit einer geladenen Datei.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl PDF
 
 ## Depot
 
@@ -179,11 +181,13 @@ Verwenden Sie stattdessen den eingebauten Befehl NOTIFY.
 
 ### OpenPe()
 
-Öffnet den Texteditor Pe.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl LPE
 
 ### OpenPeWithFile(a$)
 
-Öffnet den Texteditor Pe mit einer geladenen Datei.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl LPE
 
 ## PlayAudio
 
@@ -243,11 +247,13 @@ vol$ kann eines von diesen sein
 
 ### OpenStyledEdit()
 
-Öffnet den Texteditor StyledEdit.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl STYLEDEDIT
 
 ### OpenStyledEditWithFile(f$)
 
-Öffnet den Texteditor StyledEdit mit einer geladenen Datei.
+DIESE FUNKTION IST VERALTET
+Verwenden Sie stattdessen den eingebauten Befehl STYLEDEDIT
 
 
 ---------------------------------------------------------------

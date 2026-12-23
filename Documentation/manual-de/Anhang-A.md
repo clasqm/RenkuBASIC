@@ -102,6 +102,7 @@ Teilen.
 - `dim` - [05](05-Felder.html)
 - `do` - [04](04-Schleifen_und_Bedingungen.html)
 - `doc` / `docu` / `documentation` - [08](08-Systeminteraktionen.html)
+- `docx` - [16](16-Verschiedenes.html)
 - `dot` - see `draw dot`
 - `draw` - [11](11-Ansichten.html)
 - `draw arc` - [11](11-Ansichten.html)
@@ -167,6 +168,7 @@ Teilen.
 ## H
 
 - `hex$()` - [02](02-Zahlen.html)
+- `html` - [16](16-Verschiedenes.html)
 
 ## I
 
@@ -212,6 +214,7 @@ Teilen.
 - `loop` - [04](04-Schleifen_und_Bedingungen.html)
 - `loudness set` - [15](15-Medien.html)
 - `lower$()` - [03](03-Zeichenketten.html)
+- `lpe` - [16](16-Verschiedenes.html)
 - `ltrim$()` - [03](03-Zeichenketten.html)
 
 ## M
@@ -240,6 +243,10 @@ Teilen.
 
 ## O
 
+- `odg` - [16](16-Verschiedenes.html)
+- `odp` - [16](16-Verschiedenes.html)
+- `ods` - [16](16-Verschiedenes.html)
+- `odt` - [16](16-Verschiedenes.html)
 - `on gosub` / `on goto` - [04](04-Schleifen_und_Bedingungen.html)
 - `on interrupt` - [04](04-Schleifen_und_Bedingungen.html)
 - `open` - [06](06-Dateiverwaltung.html)
@@ -250,16 +257,19 @@ Teilen.
 
 - `pause` - [08](08-Systeminteraktionen.html)
 - `pcworkspaces` - [10](10-Fenster.html)
+- `pdf` - [16](16-Verschiedenes.html)
 - `peek()` / `peek$()` - [08](08-Systeminteraktionen.html)
 - `pi` - [02](02-Zahlen.html)
 - `play` - see `sound play`, `mediasound play`
 - `poke` - [08](08-Systeminteraktionen.html)
 - `polygon` - see `draw polygon`
 - `popupmenu` - [14](14-Menues.html)
+- `pptx` - [16](16-Verschiedenes.html)
 - `print` - [07](07-Bildschirmausgabe.html)
 - `printer` - [15](15-Medien.html)
 - `printer setup` - [15](15-Medien.html)
 - `programdir$` - [08](08-Systeminteraktionen.html)
+- `psd` - [16](16-Verschiedenes.html)
 - `putscreen` - [07](07-Bildschirmausgabe.html)
 
 ## R
@@ -327,6 +337,7 @@ Teilen.
 - `stop` - see `sound stop`, `mediasound stop`
 - `str$()` - [03](03-Zeichenketten.html)
 - `str_replace$()` - [03](03-Zeichenketten.html)
+- `stylededit` - [16](16-Verschiedenes.html)
 - `sub` - [04](04-Schleifen_und_Bedingungen.html)
 - `submenu` / `submenu set` - [14](14-Menues.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menues.html)
@@ -375,6 +386,7 @@ Teilen.
 ## U
 
 - `ucase$()` - [03](03-Zeichenketten.html)
+- `ulen()` - [03](03-Zeichenketten.html)
 - `until` - [04](04-Schleifen_und_Bedingungen.html)
 - `upper$()` - [03](03-Zeichenketten.html)
 - `userlibdir$` - [08](08-Systeminteraktionen.html)
@@ -386,6 +398,7 @@ Teilen.
 - `view` - [11](11-Ansichten.html)
 - `view dropzone` - [11](11-Ansichten.html)
 - `view get` - [11](11-Ansichten.html)
+- `view replicant` - [16](16-Verschiedenes.html)
 - `view remove` - [11](11-Ansichten.html)
 - `view scale` - [11](11-Ansichten.html)
 
@@ -400,4 +413,6 @@ Teilen.
 
 ## X
 
+- `xcf` - [16](16-Verschiedenes.html)
+- `xlsx` - [16](16-Verschiedenes.html)
 - `xor()` - [02](02-Zahlen.html)

@@ -17,8 +17,10 @@ stringa finiscono in `$` quando restituiscono una stringa.
 
 Una stringa è una sequenza di byte, senza limite di lunghezza sotto la memoria
 disponibile. Non c'è un tipo carattere separato: una funzione come `len()` conta i
-byte, e le funzioni di questo capitolo lavorano sui byte, quindi un testo UTF-8 si
-misura in byte e non in caratteri. Quando diciamo testo, intendiamo ASCII a 7 bit
+byte, e la maggior parte delle funzioni di questo capitolo lavora sui byte, quindi
+un testo UTF-8 si misura in byte e non in caratteri. Usate `ulen()` quando vi
+serve il numero di caratteri Unicode in un testo UTF-8. Quando diciamo testo,
+intendiamo ASCII a 7 bit
 - le lettere e i numeri che vedete su una tastiera inglese. Per ora RenkuBASIC
 non va d'accordo con i caratteri Unicode. È una cosa che intendiamo correggere
 nelle versioni future.
@@ -50,12 +52,22 @@ deve contare.
 
 ### len()
 
-`n = len(s$)` restituisce il numero di caratteri di `s$`.
+`n = len(s$)` restituisce il numero di byte di `s$`.
 
 ```basic
 print len("RenkuBASIC"), len("")
 ```
 Stampa `10 0`.
+
+### ulen()
+
+`n = ulen(s$)` restituisce il numero di caratteri Unicode di `s$`. La stringa
+viene letta come testo UTF-8, quindi i caratteri fuori ASCII contano uno per uno.
+
+```basic
+print len("café"), ulen("café")
+```
+Stampa `5 4`.
 
 ### str$()
 

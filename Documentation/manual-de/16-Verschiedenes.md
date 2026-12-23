@@ -161,6 +161,215 @@ Der Befehl `screenshot x1, y1 to x2, y2, bitmap$` in
 [Kapitel 15](15-Medien.html#screenshot) kopiert stattdessen einen Teil des
 Desktops in eine Bitmap-Variable.
 
+## stylededit
+
+`stylededit file$` öffnet `file$` in StyledEdit
+(`/boot/system/apps/StyledEdit`). Ohne Argument öffnet `stylededit`
+StyledEdit ohne geladene Datei. Es wird keine Dateitypprüfung für `file$` gemacht.
+StyledEdit startet als externes Programm, und Kontrolle und Fokus kehren zum
+RenkuBASIC-Programm zurück. `stylededit` gibt bei Erfolg 0 und bei einem Fehler 1
+zurück; `x = stylededit` ist gültig.
+
+```basic
+x = stylededit "notes.txt"
+```
+
+## lpe
+
+`lpe file$` öffnet `file$` im Texteditor Pe
+(`/boot/system/apps/Pe/Pe`). Ohne Argument öffnet `lpe` Pe ohne geladene
+Datei. Es wird keine Dateitypprüfung für `file$` gemacht. Pe startet als
+externes Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm
+zurück. `lpe` gibt bei Erfolg 0 und bei einem Fehler 1 zurück; `x = lpe` ist
+gültig.
+
+```basic
+x = lpe "notes.txt"
+```
+
+## pdf
+
+`pdf file$` öffnet `file$` im Standard-PDF-Betrachter des Systems. Ohne
+Argument öffnet `pdf` den Betrachter ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Der Betrachter startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `pdf`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+keine Standardanwendung für PDF-Dateien festgelegt ist; `x = pdf` ist gültig.
+
+```basic
+x = pdf "manual.pdf"
+```
+
+## html
+
+`html file$` öffnet `file$` im Standardbetrachter für `text/html` des Systems.
+Das ist die Anwendung, die für das Öffnen von HTML-Dateien eingestellt ist,
+nicht die Anwendung für das Öffnen von URLs. Ohne Argument öffnet `html` den
+Betrachter ohne geladene Datei. Es wird keine Dateitypprüfung für `file$`
+gemacht. Der Betrachter startet als externes Programm, und Kontrolle und Fokus
+kehren zum RenkuBASIC-Programm zurück. `html` gibt bei Erfolg 0 und bei einem
+Fehler 1 zurück. Es gibt auch 1 zurück, wenn keine Standardanwendung für
+HTML-Dateien festgelegt ist; `x = html` ist gültig.
+
+```basic
+x = html "page.html"
+```
+
+Die Dokumentbefehle unten suchen ein Programm in einer festen Liste. Sie
+verwenden das bevorzugte Programm, wenn es existiert. Wenn es nicht existiert,
+versuchen sie Ersatz1, dann Ersatz2 und so weiter. Führen Sie
+`renkubasic --fallbacks` aus, um die Liste aller Dokumentbefehle und ihrer
+bevorzugten und Ersatzprogramme auszugeben.
+
+## docx
+
+`docx file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. Ersatz1: `/boot/system/apps/Calligra/Words`
+3. Ersatz2: `/boot/system/apps/PureWriter/PureWriter`
+4. Ersatz3: `/boot/system/apps/Ixel`
+
+Ohne Argument öffnet `docx` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `docx`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = docx` ist gültig.
+
+```basic
+x = docx "report.docx"
+```
+
+## xlsx
+
+`xlsx file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. Ersatz1: `/boot/system/apps/Calligra/Sheets`
+3. Ersatz2: `/boot/system/apps/Atomo123/Atomo123`
+
+Ohne Argument öffnet `xlsx` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `xlsx`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = xlsx` ist gültig.
+
+```basic
+x = xlsx "sheet.xlsx"
+```
+
+## pptx
+
+`pptx file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. Ersatz1: `/boot/system/apps/Calligra/Stage`
+
+Ohne Argument öffnet `pptx` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `pptx`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = pptx` ist gültig.
+
+```basic
+x = pptx "slides.pptx"
+```
+
+## odt
+
+`odt file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. Ersatz1: `/boot/system/apps/Calligra/Words`
+3. Ersatz2: `/boot/system/apps/PureWriter/PureWriter`
+4. Ersatz3: `/boot/system/apps/Zwriter`
+
+Ohne Argument öffnet `odt` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `odt`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = odt` ist gültig.
+
+```basic
+x = odt "document.odt"
+```
+
+## ods
+
+`ods file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. Ersatz1: `/boot/system/apps/Calligra/Sheets`
+3. Ersatz2: `/boot/system/apps/Atomo123/Atomo123`
+
+Ohne Argument öffnet `ods` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `ods`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = ods` ist gültig.
+
+```basic
+x = ods "sheet.ods"
+```
+
+## odp
+
+`odp file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. Ersatz1: `/boot/system/apps/Calligra/Stage`
+
+Ohne Argument öffnet `odp` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `odp`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = odp` ist gültig.
+
+```basic
+x = odp "slides.odp"
+```
+
+## odg
+
+`odg file$` öffnet `file$` im ersten Programm seiner Liste, das existiert:
+
+1. bevorzugt: `/boot/system/apps/LibreOffice/LibreOffice Draw`
+2. Ersatz1: `/boot/system/apps/Calligra/Karbon`
+
+Ohne Argument öffnet `odg` das Programm ohne geladene Datei. Es wird keine
+Dateitypprüfung für `file$` gemacht. Das Programm startet als externes
+Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm zurück. `odg`
+gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1 zurück, wenn
+kein Programm in der Liste existiert; `x = odg` ist gültig.
+
+```basic
+x = odg "drawing.odg"
+```
+
+## xcf
+
+`xcf file$` öffnet `file$` in GIMP. Ohne Argument öffnet `xcf` GIMP ohne
+geladene Datei. Es wird keine Dateitypprüfung für `file$` gemacht. GIMP startet
+als externes Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm
+zurück. `xcf` gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1
+zurück, wenn `gimp` nicht gestartet werden kann; `x = xcf` ist gültig.
+
+```basic
+x = xcf "image.xcf"
+```
+
+## psd
+
+`psd file$` öffnet `file$` in GIMP. Ohne Argument öffnet `psd` GIMP ohne
+geladene Datei. Es wird keine Dateitypprüfung für `file$` gemacht. GIMP startet
+als externes Programm, und Kontrolle und Fokus kehren zum RenkuBASIC-Programm
+zurück. `psd` gibt bei Erfolg 0 und bei einem Fehler 1 zurück. Es gibt auch 1
+zurück, wenn `gimp` nicht gestartet werden kann; `x = psd` ist gültig.
+
+```basic
+x = psd "image.psd"
+```
+
 ## Reservierte Wörter [reserved-words]
 
 Jeder Befehls- und Funktionsname ist ein Schlüsselwort und darf nicht als

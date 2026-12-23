@@ -10,7 +10,6 @@ Diese Routinen prüfen NICHT, ob *shanty* verfügbar ist.
 
 Für diese Bibliothek setzen Sie diese Befehle früh in Ihren Code:
 
-`import stdlib_core`  
 `import stdlib_shanty`
 
 ---------------------------------------------------------------
@@ -114,7 +113,7 @@ gewählt werden.
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 FTitle$ = "Pick a file"
 print ShantyOpenFile$(FTitle$)
 ```
@@ -136,7 +135,7 @@ kann gewählt werden.
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 DTitle$ = "Pick a folder"
 print ShantyOpenFolder$(DTitle$)
 ```
@@ -179,7 +178,7 @@ gewählt werden.
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 FTitle$ = "Save a file"
 print ShantySaveFile$(FTitle$, "test.txt")
 ```
@@ -202,7 +201,7 @@ Eintrag kann gewählt werden.
 
 ```
 #!  renkubasic
-import stdlib_core: import stdlib_shanty:clear screen
+import stdlib_shanty:clear screen
 DTitle$ = "Create a folder"
 print ShantySaveFolder$(DTitle$, "testing")
 ```

@@ -110,6 +110,7 @@ editor per tutto quello che volete conservare.
 |`\-execute COMMANDS`|esegue i comandi dati come una sola stringa, per esempio `renkubasic -execute "print 2+2"`      |
 |`\-check`        |compila soltanto e segnala possibili problemi di compatibilità                           |
 |`\-docu NAME`    |stampa la documentazione incorporata di un programma o di una libreria (vedi `doc`)              |
+|`\--fallbacks`   |stampa i programmi preferiti e di riserva per i comandi dei documenti ed esce                |
 |`\-librarypath DIR`|cerca le librerie in DIR prima della directory delle librerie predefinita                    |
 |`\-infolevel LEVEL`|quanto output diagnostico mostrare: `debug`, `note`, `warning` (predefinito), `error` o `fatal`|
 |`\-enter`        |aspetta Invio dopo la fine del programma                                    |

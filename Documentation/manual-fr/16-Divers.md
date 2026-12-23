@@ -162,6 +162,215 @@ La commande `screenshot x1, y1 to x2, y2, bitmap$` du
 [chapitre 15](15-Gestion_des_medias.html#screenshot) copie plutôt une partie du
 bureau dans une variable bitmap.
 
+## stylededit
+
+`stylededit file$` ouvre `file$` dans StyledEdit
+(`/boot/system/apps/StyledEdit`). Sans argument, `stylededit` ouvre StyledEdit
+sans fichier chargé. Aucune vérification du type de fichier n'est faite sur
+`file$`. StyledEdit démarre comme programme externe, et le contrôle et le focus
+reviennent au programme RenkuBASIC. `stylededit` renvoie 0 en cas de succès et 1
+en cas d'échec ; `x = stylededit` est valide.
+
+```basic
+x = stylededit "notes.txt"
+```
+
+## lpe
+
+`lpe file$` ouvre `file$` dans l'éditeur de texte Pe
+(`/boot/system/apps/Pe/Pe`). Sans argument, `lpe` ouvre Pe sans fichier chargé.
+Aucune vérification du type de fichier n'est faite sur `file$`. Pe démarre comme
+programme externe, et le contrôle et le focus reviennent au programme RenkuBASIC.
+`lpe` renvoie 0 en cas de succès et 1 en cas d'échec ; `x = lpe` est valide.
+
+```basic
+x = lpe "notes.txt"
+```
+
+## pdf
+
+`pdf file$` ouvre `file$` dans la visionneuse PDF par défaut du système. Sans
+argument, `pdf` ouvre la visionneuse sans fichier chargé. Aucune vérification du
+type de fichier n'est faite sur `file$`. La visionneuse démarre comme programme
+externe, et le contrôle et le focus reviennent au programme RenkuBASIC. `pdf`
+renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie aussi 1 si aucune
+application par défaut n'est définie pour les fichiers PDF ; `x = pdf` est
+valide.
+
+```basic
+x = pdf "manual.pdf"
+```
+
+## html
+
+`html file$` ouvre `file$` dans la visionneuse `text/html` par défaut du
+système. C'est l'application définie pour ouvrir les fichiers HTML, pas
+l'application définie pour ouvrir les URL. Sans argument, `html` ouvre la
+visionneuse sans fichier chargé. Aucune vérification du type de fichier n'est
+faite sur `file$`. La visionneuse démarre comme programme externe, et le contrôle
+et le focus reviennent au programme RenkuBASIC. `html` renvoie 0 en cas de succès
+et 1 en cas d'échec. Il renvoie aussi 1 si aucune application par défaut n'est
+définie pour les fichiers HTML ; `x = html` est valide.
+
+```basic
+x = html "page.html"
+```
+
+Les commandes de documents ci-dessous cherchent un programme dans une liste
+fixe. Elles utilisent le programme préféré s'il existe. S'il n'existe pas,
+elles essaient secours1, puis secours2, et ainsi de suite. Lancez
+`renkubasic --fallbacks` pour afficher la liste de toutes les commandes de
+documents et de leurs programmes préférés et de secours.
+
+## docx
+
+`docx file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. secours1 : `/boot/system/apps/Calligra/Words`
+3. secours2 : `/boot/system/apps/PureWriter/PureWriter`
+4. secours3 : `/boot/system/apps/Ixel`
+
+Sans argument, `docx` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `docx` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = docx` est valide.
+
+```basic
+x = docx "report.docx"
+```
+
+## xlsx
+
+`xlsx file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. secours1 : `/boot/system/apps/Calligra/Sheets`
+3. secours2 : `/boot/system/apps/Atomo123/Atomo123`
+
+Sans argument, `xlsx` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `xlsx` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = xlsx` est valide.
+
+```basic
+x = xlsx "sheet.xlsx"
+```
+
+## pptx
+
+`pptx file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. secours1 : `/boot/system/apps/Calligra/Stage`
+
+Sans argument, `pptx` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `pptx` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = pptx` est valide.
+
+```basic
+x = pptx "slides.pptx"
+```
+
+## odt
+
+`odt file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Writer`
+2. secours1 : `/boot/system/apps/Calligra/Words`
+3. secours2 : `/boot/system/apps/PureWriter/PureWriter`
+4. secours3 : `/boot/system/apps/Zwriter`
+
+Sans argument, `odt` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `odt` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = odt` est valide.
+
+```basic
+x = odt "document.odt"
+```
+
+## ods
+
+`ods file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Calc`
+2. secours1 : `/boot/system/apps/Calligra/Sheets`
+3. secours2 : `/boot/system/apps/Atomo123/Atomo123`
+
+Sans argument, `ods` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `ods` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = ods` est valide.
+
+```basic
+x = ods "sheet.ods"
+```
+
+## odp
+
+`odp file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Impress`
+2. secours1 : `/boot/system/apps/Calligra/Stage`
+
+Sans argument, `odp` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `odp` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = odp` est valide.
+
+```basic
+x = odp "slides.odp"
+```
+
+## odg
+
+`odg file$` ouvre `file$` dans le premier programme de sa liste qui existe :
+
+1. préféré : `/boot/system/apps/LibreOffice/LibreOffice Draw`
+2. secours1 : `/boot/system/apps/Calligra/Karbon`
+
+Sans argument, `odg` ouvre le programme sans fichier chargé. Aucune
+vérification du type de fichier n'est faite sur `file$`. Le programme démarre
+comme programme externe, et le contrôle et le focus reviennent au programme
+RenkuBASIC. `odg` renvoie 0 en cas de succès et 1 en cas d'échec. Il renvoie
+aussi 1 si aucun programme de la liste n'existe ; `x = odg` est valide.
+
+```basic
+x = odg "drawing.odg"
+```
+
+## xcf
+
+`xcf file$` ouvre `file$` dans GIMP. Sans argument, `xcf` ouvre GIMP sans
+fichier chargé. Aucune vérification du type de fichier n'est faite sur `file$`.
+GIMP démarre comme programme externe, et le contrôle et le focus reviennent au
+programme RenkuBASIC. `xcf` renvoie 0 en cas de succès et 1 en cas d'échec. Il
+renvoie aussi 1 si `gimp` ne peut pas démarrer ; `x = xcf` est valide.
+
+```basic
+x = xcf "image.xcf"
+```
+
+## psd
+
+`psd file$` ouvre `file$` dans GIMP. Sans argument, `psd` ouvre GIMP sans
+fichier chargé. Aucune vérification du type de fichier n'est faite sur `file$`.
+GIMP démarre comme programme externe, et le contrôle et le focus reviennent au
+programme RenkuBASIC. `psd` renvoie 0 en cas de succès et 1 en cas d'échec. Il
+renvoie aussi 1 si `gimp` ne peut pas démarrer ; `x = psd` est valide.
+
+```basic
+x = psd "image.psd"
+```
+
 ## Mots réservés [mots-reserves]
 
 Chaque nom de commande et de fonction est un mot-clé et ne peut pas servir de nom

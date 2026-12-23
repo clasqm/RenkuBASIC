@@ -100,6 +100,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `dim` - [05](05-Tableaux.html)
 - `do` - [04](04-Boucles_et_conditions.html)
 - `doc` / `docu` / `documentation` - [08](08-Interactions_avec_le_systeme.html)
+- `docx` - [16](16-Divers.html)
 - `dot` - voir `draw dot`
 - `draw` - [11](11-Vues.html)
 - `draw arc` - [11](11-Vues.html)
@@ -165,6 +166,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 ## H
 
 - `hex$()` - [02](02-Nombres.html)
+- `html` - [16](16-Divers.html)
 
 ## I
 
@@ -210,6 +212,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `loop` - [04](04-Boucles_et_conditions.html)
 - `loudness set` - [15](15-Gestion_des_medias.html)
 - `lower$()` - [03](03-Chaines.html)
+- `lpe` - [16](16-Divers.html)
 - `ltrim$()` - [03](03-Chaines.html)
 
 ## M
@@ -238,6 +241,10 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 ## O
 
+- `odg` - [16](16-Divers.html)
+- `odp` - [16](16-Divers.html)
+- `ods` - [16](16-Divers.html)
+- `odt` - [16](16-Divers.html)
 - `on gosub` / `on goto` - [04](04-Boucles_et_conditions.html)
 - `on interrupt` - [04](04-Boucles_et_conditions.html)
 - `open` - [06](06-Gestion_des_fichiers.html)
@@ -248,16 +255,19 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 - `pause` - [08](08-Interactions_avec_le_systeme.html)
 - `pcworkspaces` - [10](10-Fenetres.html)
+- `pdf` - [16](16-Divers.html)
 - `peek()` / `peek$()` - [08](08-Interactions_avec_le_systeme.html)
 - `pi` - [02](02-Nombres.html)
 - `play` - voir `sound play`, `mediasound play`
 - `poke` - [08](08-Interactions_avec_le_systeme.html)
 - `polygon` - voir `draw polygon`
 - `popupmenu` - [14](14-Menus.html)
+- `pptx` - [16](16-Divers.html)
 - `print` - [07](07-Affichage_sur_la_console.html)
 - `printer` - [15](15-Gestion_des_medias.html)
 - `printer setup` - [15](15-Gestion_des_medias.html)
 - `programdir$` - [08](08-Interactions_avec_le_systeme.html)
+- `psd` - [16](16-Divers.html)
 - `putscreen` - [07](07-Affichage_sur_la_console.html)
 
 ## R
@@ -325,6 +335,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `stop` - voir `sound stop`, `mediasound stop`
 - `str$()` - [03](03-Chaines.html)
 - `str_replace$()` - [03](03-Chaines.html)
+- `stylededit` - [16](16-Divers.html)
 - `sub` - [04](04-Boucles_et_conditions.html)
 - `submenu` / `submenu set` - [14](14-Menus.html)
 - `subsubmenu` / `subsubmenu set` - [14](14-Menus.html)
@@ -373,6 +384,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 ## U
 
 - `ucase$()` - [03](03-Chaines.html)
+- `ulen()` - [03](03-Chaines.html)
 - `until` - [04](04-Boucles_et_conditions.html)
 - `upper$()` - [03](03-Chaines.html)
 - `userlibdir$` - [08](08-Interactions_avec_le_systeme.html)
@@ -384,6 +396,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 - `view` - [11](11-Vues.html)
 - `view dropzone` - [11](11-Vues.html)
 - `view get` - [11](11-Vues.html)
+- `view replicant` - [16](16-Divers.html)
 - `view remove` - [11](11-Vues.html)
 - `view scale` - [11](11-Vues.html)
 
@@ -398,4 +411,6 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 ## X
 
+- `xcf` - [16](16-Divers.html)
+- `xlsx` - [16](16-Divers.html)
 - `xor()` - [02](02-Nombres.html)

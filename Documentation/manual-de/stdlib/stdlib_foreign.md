@@ -14,7 +14,6 @@ Dienstprogramme hat.
 
 Für diese Bibliothek setzen Sie diese Befehle früh in Ihren Code:
 
-`import stdlib_core`  
 `import stdlib_foreign`
 
 ---------------------------------------------------------------
@@ -55,7 +54,7 @@ die jeweils beim Drücken einen Befehl ausführen.
 **Beispiel**
 
 ```
-import stdlib_core: import stdlib_foreign
+import stdlib_foreign
 ButtonBox("This is a test", "Editor StyledEdit Browser WebPositive Updater SoftwareUpdater")
 ```
 

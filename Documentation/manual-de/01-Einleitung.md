@@ -124,6 +124,7 @@ werden, verwenden Sie also einen Editor für alles, was Sie behalten wollen.
 |`\-execute COMMANDS`|führt die Befehle in einer Zeichenkette aus, z. B. `renkubasic -execute "print 2+2"`|
 |`\-check`        |nur kompilieren und mögliche Kompatibilitätsprobleme melden                       |
 |`\-docu NAME`    |gibt die eingebettete Dokumentation eines Programms oder einer Bibliothek aus (siehe `doc`)|
+|`\--fallbacks`   |gibt die bevorzugten und Ersatzprogramme für die Dokumentbefehle aus und beendet sich|
 |`\-librarypath DIR`|sucht Bibliotheken in DIR vor dem Standardbibliotheksverzeichnis                  |
 |`\-infolevel LEVEL`|wie viele Diagnoseausgaben gezeigt werden: `debug`, `note`, `warning` (Standard), `error` oder `fatal`|
 |`\-enter`        |wartet nach dem Ende des Programms auf Return                                      |
