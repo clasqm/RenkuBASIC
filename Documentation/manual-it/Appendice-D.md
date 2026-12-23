@@ -11,22 +11,26 @@ un processo anonimo. Lo stub di avvio, `rkb_launcher`, avvolge un programma in u
 piccola applicazione nativa, così compare nella Deskbar e in Applicazioni recenti,
 e chiudendo l'una o l'altra parte si chiude anche l'altra.
 
-Lo stub sta in `cppstub/` e si compila con un semplice Makefile, separatamente
-dalla compilazione CMake dell'interprete.
+Lo stub si trova in un file .zip (/boot/system/data/renkubasic/src/cppstub.zip) e
+si compila con un semplice Makefile, separatamente dalla compilazione CMake
+dell'interprete.
 
 ## Compilare un launcher
+
+Prima scompattate cppstub.zip e scompattate i due file che contiene nella
+directory dove avete sviluppato il vostro file .yab.
 
 Si compila un launcher per ogni programma. Indicate il nome del programma che
 volete avvolgere, poi eseguite `make` con quel nome:
 
 ```sh
-cd cppstub
 make AllInOne.yab
 ```
 Questo scrive `./AllInOne`, un semplice eseguibile ELF. Non c'è nulla di fisso
 dentro tranne il modo in cui trova l'interprete: il launcher cerca il programma il
 cui nome è il nome del proprio eseguibile più `.yab` (`AllInOne` avvia
-`AllInOne.yab`), prima accanto al launcher stesso e poi nella directory corrente.
+`AllInOne.yab`), prima nella stessa directory del launcher stesso e poi nella
+directory corrente.
 `make clean` toglie il launcher e il suo file oggetto.
 
 Un percorso di programma dato sulla riga di comando, o un file trascinato sul
@@ -49,13 +53,8 @@ un'icona al launcher.
 
 ![filetypes addon](../manual-images/d.0.png)
 
-Il file AllInOne.zip nella directory Examples contiene un launcher di esempio con
-firma dell'applicazione e icona già a posto. Il binario nel zip è stato compilato
-prima che ogni launcher avesse la propria firma; ricompilatelo con
-`make AllInOne.yab` per avere il comportamento attuale. Mettetelo in una directory
-insieme a AllInOne.yab e fate doppio clic. Osservate come, a differenza dei
-programmi RenkuBASIC avviati da un Terminale, non ci sia una voce separata nella
-Deskbar per l'interprete stesso,
+Osservate come ognuna delle vostre applicazioni renkuBASIC abbia la sua voce nella
+Deskbar.
 
 ![deskbar current](../manual-images/d.1.png)
 

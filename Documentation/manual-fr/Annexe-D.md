@@ -11,22 +11,26 @@ ressemble donc à un processus anonyme. Le lanceur, `rkb_launcher`, enveloppe un
 programme dans une petite application native, pour qu'il apparaisse dans la
 Deskbar et dans Applications récentes, et pour que fermer l'un ferme l'autre.
 
-Le lanceur se trouve dans `cppstub/` et se compile avec un simple Makefile,
-séparément de la compilation CMake de l'interpréteur.
+Le lanceur se trouve dans un fichier .zip
+(/boot/system/data/renkubasic/src/cppstub.zip) et se compile avec un simple
+Makefile, séparément de la compilation CMake de l'interpréteur.
 
 ## Compiler un lanceur
+
+D'abord, décompressez cppstub.zip et décompressez les deux fichiers qu'il contient
+dans le dossier où vous avez développé votre fichier .yab.
 
 On compile un lanceur par programme. Indiquez le nom du programme à envelopper,
 puis lancez `make` avec ce nom :
 
 ```sh
-cd cppstub
 make AllInOne.yab
 ```
 Ceci écrit `./AllInOne`, un simple exécutable ELF. Rien n'y est figé sauf la façon
 dont il trouve l'interpréteur : le lanceur cherche le programme dont le nom est
 le nom de son propre exécutable plus `.yab` (`AllInOne` lance `AllInOne.yab`),
-d'abord à côté du lanceur lui-même, puis dans le dossier courant. `make clean`
+d'abord dans le même dossier que le lanceur lui-même, puis dans le dossier
+courant. `make clean`
 retire le lanceur et son fichier objet.
 
 Un chemin de programme donné sur la ligne de commande, ou un fichier déposé sur
@@ -49,13 +53,8 @@ n'apparaît. FileTypes peut aussi donner une icône au lanceur.
 
 ![filetypes addon](../manual-images/d.0.png)
 
-Le fichier AllInOne.zip du dossier Examples contient un lanceur d'exemple avec une
-signature d'application et une icône déjà en place. Le binaire dans le zip a été
-construit avant que chaque lanceur ait sa propre signature ; recompilez-le avec
-`make AllInOne.yab` pour obtenir le comportement actuel. Mettez-le dans un
-dossier avec AllInOne.yab et double-cliquez dessus. Remarquez comment, à la
-différence des programmes RenkuBASIC lancés depuis un Terminal, il n'y a pas
-d'entrée séparée dans la Deskbar pour l'interpréteur lui-même,
+Remarquez comment chacune de vos applications renkuBASIC a sa propre entrée dans
+la Deskbar.
 
 ![deskbar current](../manual-images/d.1.png)
 

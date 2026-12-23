@@ -12,23 +12,26 @@ in eine kleine native Anwendung, damit es in der Deskbar und in den Zuletzt
 verwendeten Anwendungen erscheint und damit das Schließen der einen Seite die
 andere schließt.
 
-Der Stub liegt in `cppstub/` und wird mit einem einfachen Makefile gebaut,
-getrennt vom CMake-Build des Interpreters.
+Der Stub liegt in einer .zip-Datei (/boot/system/data/renkubasic/src/cppstub.zip)
+und wird mit einem einfachen Makefile gebaut, getrennt vom CMake-Build des
+Interpreters.
 
 ## Einen Launcher bauen
+
+Entpacken Sie zuerst cppstub.zip und entpacken Sie die beiden Dateien darin in
+das Verzeichnis, in dem Sie Ihre .yab-Datei entwickelt haben.
 
 Pro Programm wird ein Launcher gebaut. Nennen Sie das Programm, das eingehüllt
 werden soll, und führen Sie `make` mit diesem Namen aus:
 
 ```sh
-cd cppstub
 make AllInOne.yab
 ```
 Das schreibt `./AllInOne`, eine einfache ELF-Datei. Nichts ist darin fest
 verdrahtet außer der Art, wie sie den Interpreter findet: Der Launcher sucht das
 Programm, dessen Name der eigene Name der ausführbaren Datei plus `.yab` ist
-(`AllInOne` startet `AllInOne.yab`), zuerst neben dem Launcher selbst und dann im
-aktuellen Verzeichnis. `make clean` entfernt den Launcher und seine Objektdatei.
+(`AllInOne` startet `AllInOne.yab`), zuerst im selben Verzeichnis wie der Launcher
+selbst und dann im aktuellen Verzeichnis. `make clean` entfernt den Launcher und seine Objektdatei.
 
 Ein auf der Kommandozeile angegebener Programmpfad oder eine auf den Launcher
 gezogene Datei hat Vorrang vor der Namensregel. Ein Launcher startet ein
@@ -50,14 +53,8 @@ FileTypes kann dem Launcher auch ein Symbol geben.
 
 ![filetypes addon](../manual-images/d.0.png)
 
-Die Datei AllInOne.zip im Verzeichnis Examples enthält einen Beispiel-Launcher
-mit bereits vorhandener App-Signatur und Symbol. Die Binärdatei im Zip wurde
-gebaut, bevor jeder Launcher seine eigene Signatur hatte; bauen Sie sie mit
-`make AllInOne.yab` neu, um das aktuelle Verhalten zu erhalten. Legen Sie sie in
-ein Verzeichnis zusammen mit AllInOne.yab und doppelklicken Sie sie. Beobachten
-Sie, dass es, anders als bei RenkuBASIC-Programmen, die aus einem Terminal
-gestartet werden, keinen eigenen Deskbar-Eintrag für den Interpreter selbst
-gibt,
+Beobachten Sie, dass jede Ihrer RenkuBASIC-Anwendungen ihren eigenen
+Deskbar-Eintrag bekommt.
 
 ![deskbar current](../manual-images/d.1.png)
 
