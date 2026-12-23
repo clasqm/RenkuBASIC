@@ -1,15 +1,10 @@
 REM Example and test program for the RenkuBASIC 1.8.4.1 additions
-REM Run in a Terminal. It shows how a view accepts replicants and how
-REM a whole window becomes a replicant.
+REM Run in a Terminal. It shows how a view accepts replicants 
 
 print "RenkuBASIC 1.8.4.1 example and test"
 print
-print "Two windows are open."
 print "Drag a replicant (for example Clock from the Desktop) onto the"
-print "Shelf view in the first window. That view is a replicant container."
-print "The second window is a replicant itself: drag its small handle"
-print "in the lower left corner onto the Desktop."
-print "Close the windows or wait 30 seconds."
+print "Shelf view in the window. That view is a replicant container."
 
 window open 80, 80 to 380, 280, "ReplicantView", "view replicant"
 view 20, 20 to 280, 180, "Shelf", "ReplicantView"
@@ -17,20 +12,12 @@ draw set "bgcolor", 220, 220, 255, "Shelf"
 draw text 20, 80, "Drag a replicant here", "Shelf"
 view replicant "Shelf"
 
-window open 420, 80 to 720, 280, "ReplicantWindow", "window replicant"
-draw set "bgcolor", 220, 255, 220, "ReplicantWindow"
-draw text 20, 90, "Drag the handle to the Desktop", "ReplicantWindow"
-window replicant "ReplicantWindow"
-
 quitting = false
-seconds = 0
-while (not quitting and seconds < 30)
+while (not quitting)
     m$ = message$
     if (instr(m$, "_QuitRequested")) quitting = true
-    sleep 1
-    seconds = seconds + 1
 wend
 
 window close "ReplicantView"
-window close "ReplicantWindow"
 print "Done."
+
