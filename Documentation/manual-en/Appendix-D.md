@@ -11,22 +11,23 @@ anonymous process. The launcher stub, `rkb_launcher`, wraps a program in a small
 native application so that it appears in the Deskbar and in Recent
 Applications, and so that closing either side closes the other.
 
-The stub lives in `cppstub/` and is built with a plain Makefile, separately from
+The stub lives in a .zip file (/boot/system/data/renkubasic/src/cppstub.zip)  and is built with a plain Makefile, separately from
 the CMake build of the interpreter.
 
 ## Building a launcher
+
+First, unzip cppstub.zip and unzip the two files in it to the directory where you developed your .yab file.
 
 One launcher is built per program. Name the program you want wrapped, then run 
 `make` with that name:
 
 ```sh
-cd cppstub
 make AllInOne.yab
 ```
 This writes `./AllInOne`, a plain ELF executable. Nothing is hard-coded into it
 except the way it finds the interpreter: the launcher looks for the program
 whose name is its own executable name plus `.yab` (`AllInOne` starts `
-AllInOne.yab`), first next to the launcher itself and then in the current
+AllInOne.yab`), first in the same directory as  the launcher itself and then in the current
 directory. `make clean` removes the launcher and its object file.
 
 A program path given on the command line, or a file dropped on the launcher,
@@ -41,6 +42,7 @@ file name: for example `AllInOne` has
 applications by signature, so each launcher gets its own Deskbar entry and you
 can run several launchers at the same time.
 
+
 If the launcher has an app signature resource, for example one set with the
 FileTypes Tracker Add-on, the launcher uses that signature instead of the one
 made from its file name. The signature in the file and the signature used at
@@ -49,12 +51,7 @@ the launcher an icon.
 
 ![filetypes addon](../manual-images/d.0.png)
 
-The file AllInOne.zip in the Examples directory contains a sample launcher with
-an app signature and icon already in place. The binary in the zip was built
-before each launcher had its own signature; rebuild it with `make AllInOne.yab`
-to get the current behaviour. Put it in a directory along with AllInOne.yab and
-double-click it. Observe how, unlike RenkuBASIC programs started from a
-Terminal, there is no separate Deskbar entry for the interpreter itself,
+Observe how each of your renkuBASIC apps gets its own Deskbar entry.
 
 ![deskbar current](../manual-images/d.1.png)
 
