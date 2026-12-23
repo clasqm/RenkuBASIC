@@ -72,6 +72,20 @@ view 10, 10 to 190, 180, "Area", "Main"
 draw rect 0, 0 to 100, 100, "Area"
 view scale "Area", "Scale", 0.5
 ```
+### view replicant
+
+`view replicant id$` makes the view `id$` a replicant container. A replicant can
+then be dragged onto the view. The replicant stays inside the bounds of the
+view. The view must already exist.
+
+```basic
+window open 100, 100 to 300, 300, "Main", "Main"
+view 10, 10 to 190, 190, "Shelf", "Main"
+view replicant "Shelf"
+```
+
+
+
 ## boxview
 
 `boxview x1, y1 to x2, y2, id$, label$, lineType, parent$` creates a view with a

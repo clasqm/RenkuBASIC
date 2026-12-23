@@ -13,7 +13,7 @@ just after the widget is drawn, and sometimes an extra white line too.
 The only way around this is to make the entire
 widget fullscreen, which doesn't work for all of them. If you can live with that,
 `dialog` is the fastest set of widgets to use (except for the ones in 
-`bsnji_native`, nudge budge wink wink).
+`stdlib_native`, nudge budge wink wink).
 
 If you want to change the colors of `dialog widgets`, you will have to
 write your own `dialogrc` file.

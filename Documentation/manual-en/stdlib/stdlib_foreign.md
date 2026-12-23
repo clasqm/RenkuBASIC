@@ -10,9 +10,8 @@ from a foreign website,
 
 You will have to ensure that your user has the underlying utilities. 
 
-To use this library put the following commands early in your code:
+To use this library put the following command early in your code:
 
-`import stdlib_core`  
 `import stdlib_foreign`
 
 ---------------------------------------------------------------
@@ -53,7 +52,7 @@ a GTK3 window, which each run a command when pressed.
 **Example**
 
 ```
-import stdlib_core: import stdlib_foreign
+import stdlib_foreign
 ButtonBox("This is a test", "Editor StyledEdit Browser WebPositive Updater SoftwareUpdater")
 ```
 

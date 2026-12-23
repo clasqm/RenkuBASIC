@@ -9,9 +9,8 @@ RenkuOS Installation.
 Sure, you can do it with PRINT AT. This is easier. Keep in mind
 that `tput` starts counting at 0,0 in the top left corner.
 
-To use this library put the following commands early in your code:
+To use this library put the following command early in your code:
 
-`import stdlib_core`  
 `import stdlib_cursor`
 
 ---------------------------------------------------------------
