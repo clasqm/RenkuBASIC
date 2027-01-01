@@ -257,7 +257,7 @@ Prints `3 tokens`.
 
 ### upper$() and lower$()
 
-### `upper$(s$)` returns the string in upper case, `lower$(s$)` in lower case. Only
+`upper$(s$)` returns the string in upper case, `lower$(s$)` in lower case.
 
 ASCII letters are changed. `ucase$()` and `lcase$()` are synonyms for `upper$()`
 and `lower$()`.
