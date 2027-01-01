@@ -7,7 +7,7 @@ RenkuBASIC 1.8.4.2 adds Unicode-aware string functions:
 - `utf2htm$()` converts non-ASCII characters to decimal HTML character tokens, for example `"Café"` to `"Caf&#233;"`.
 - `htm2utf$()` converts decimal and hexadecimal HTML character tokens to UTF-8 text, for example `"Caf&#233;"` to `"Café"`.
 - The manual recommends the Unicode-aware functions for new programs and notes that the classical functions are likely to be faster.
-- Translations of the user manual are now in `Documentation/manual-ko` (Korean), `Documentation/manual-es` (Spanish) and `Documentation/manual-ja` (Japanese).
+- New translations of the user manual are now in `Documentation/manual-ko` (Korean), `Documentation/manual-es` (Spanish) and `Documentation/manual-ja` (Japanese).
 
 2026-12-23
 rkb_launcher fixes:
