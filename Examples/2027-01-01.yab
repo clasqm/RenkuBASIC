@@ -1,0 +1,31 @@
+REM Example and test program for the RenkuBASIC 1.8.4.2 additions
+REM Run in a Terminal. It shows the Unicode-aware string functions.
+
+print "RenkuBASIC 1.8.4.2 example and test"
+print
+print "Unicode length:"
+print "ulen() ASCII (expect 5): ", ulen("hello")
+print "ulen() UTF-8 (expect 4): ", ulen("café")
+print
+print "Taking Unicode strings apart:"
+print "uleft$ (expect caf): ", uleft$("café", 3)
+print "uright$ (expect fé): ", uright$("café", 2)
+print "umid$ 2 args (expect fé): ", umid$("café", 3)
+print "umid$ 3 args (expect af): ", umid$("café", 2, 2)
+print
+print "Unicode case changes:"
+print "uupper$ (expect CAFÉ): ", uupper$("café")
+print "uucase$ (expect CAFÉ): ", uucase$("café")
+print "ulower$ (expect café): ", ulower$("CAFÉ")
+print "ulcase$ (expect café): ", ulcase$("CAFÉ")
+print "Greek uupper$ (expect ΑΒΓ): ", uupper$("αβγ")
+print "Cyrillic ulower$ (expect привет): ", ulower$("ПРИВЕТ")
+print
+print "Unicode code points:"
+print "uchr$ 33865 (expect 葉): ", uchr$(33865)
+print "uasc for 葉 (expect 33865): ", uasc("葉")
+print "utf8 for 葉 (expect 33865): ", utf8("葉")
+print
+print "HTML character tokens:"
+print "utf2htm$ for Café (expect Caf&#233;): ", utf2htm$("Café")
+print "utf2htm for 葉 (expect &#33865;): ", utf2htm("葉")

@@ -124,6 +124,7 @@ void report_missing(int severity,char *text) {
 %token tSIN tASIN tCOS tACOS tTAN tATAN tEXP tLOG
 %token tSQRT tSQR tMYEOF tABS tSIG
 %token tINT tCEIL tFLOOR tFRAC tROUND tMOD tRAN tLEN tULEN tVAL tLEFT tRIGHT tMID tMIN tMAX
+%token tULEFT tURIGHT tUMID tUUPPER tULOWER tUCHR tUASC tUTF2HTM
 %token tSTR tINKEY tCHR tASC tHEX tDEC tBIN tUPPER tLOWER 
 %token tTRIM tLTRIM tRTRIM tINSTR tRINSTR tCHOMP tSTR_REPLACE
 %token tSYSTEM tSYSTEM2 tPEEK tPEEK2 tPOKE 
@@ -519,6 +520,14 @@ string_function: tLEFT '(' string_expression ',' expression ')' {create_function
   | tRIGHT '(' string_expression ',' expression ')' {create_function(fRIGHT);}
   | tMID '(' string_expression ',' expression ',' expression ')' {create_function(fMID);}
   | tMID '(' string_expression ',' expression ')' {create_function(fMID2);}
+  | tULEFT '(' string_expression ',' expression ')' {create_function(fULEFT);}
+  | tURIGHT '(' string_expression ',' expression ')' {create_function(fURIGHT);}
+  | tUMID '(' string_expression ',' expression ',' expression ')' {create_function(fUMID);}
+  | tUMID '(' string_expression ',' expression ')' {create_function(fUMID2);}
+  | tUUPPER '(' string_expression ')' {create_function(fUUPPER);}
+  | tULOWER '(' string_expression ')' {create_function(fULOWER);}
+  | tUCHR '(' expression ')' {create_function(fUCHR);}
+  | tUTF2HTM '(' string_expression ')' {create_function(fUTF2HTM);}
   | tSTR '(' expression ')' {create_function(fSTR);}
   | tSTR '(' expression ',' string_expression ')' {create_function(fSTR2);} 
   | tSTR '(' expression ',' string_expression ',' string_expression ')' {create_function(fSTR3);} 
@@ -734,6 +743,7 @@ function: tSIN '(' expression ')' {create_function(fSIN);}
   | tULEN '(' string_expression ')' {create_function(fULEN);}
   | tVAL '(' string_expression ')' {create_function(fVAL);}
   | tASC '(' string_expression ')' {create_function(fASC);}
+  | tUASC '(' string_expression ')' {create_function(fUASC);}
   | tDEC '(' string_expression ')' {create_function(fDEC);}
   | tDEC '(' string_expression ',' expression ')' {create_function(fDEC2);}
   | tINSTR '(' string_expression ',' string_expression ')' {if (check_compat) error(WARNING,"instr() has changed in version 2.712"); create_function(fINSTR);}

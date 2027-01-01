@@ -55,6 +55,14 @@ static int do_open_with_document(const char *, char *, YabInterface *, int, cons
 static int do_open_with_gimp(char *); /* temporary GIMP workaround for xcf and psd */
 static char *trim_trailing_slash(const char *); /* copy a path without its trailing slash */
 static char *directory_of_path(const char *); /* get the directory part of a path */
+static int utf8_decode(const unsigned char *, unsigned int *); /* decode one UTF-8 character */
+static int utf8_encode(unsigned int, char *); /* encode one UTF-8 character */
+static int utf8_length(const char *); /* count UTF-8 characters */
+static char *utf8_slice(const char *, int, int); /* get part of a UTF-8 string */
+static unsigned int unicode_toupper(unsigned int); /* Unicode upper case mapping */
+static unsigned int unicode_tolower(unsigned int); /* Unicode lower case mapping */
+static char *utf8_change_case(const char *, int); /* change the case of UTF-8 text */
+static char *utf8_to_html(const char *); /* convert non-ASCII characters to HTML entities */
 
 
 /* ------------- global variables ---------------- */
@@ -105,6 +113,201 @@ static char *directory_of_path(const char *path)
   else
     *slash='\0';
   return copy;
+}
+
+
+static int utf8_decode(const unsigned char *s, unsigned int *cp)
+{
+  unsigned int c;
+
+  if (!s || !*s) {
+    *cp=0;
+    return 0;
+  }
+  c=s[0];
+  if (c<0x80) {
+    *cp=c;
+    return 1;
+  }
+  if ((c & 0xE0)==0xC0 && (s[1] & 0xC0)==0x80) {
+    *cp=((c & 0x1F)<<6) | (s[1] & 0x3F);
+    if (*cp>=0x80) return 2;
+  }
+  if ((c & 0xF0)==0xE0 && (s[1] & 0xC0)==0x80 && (s[2] & 0xC0)==0x80) {
+    *cp=((c & 0x0F)<<12) | ((s[1] & 0x3F)<<6) | (s[2] & 0x3F);
+    if (*cp>=0x800) return 3;
+  }
+  if ((c & 0xF8)==0xF0 && (s[1] & 0xC0)==0x80 && (s[2] & 0xC0)==0x80 && (s[3] & 0xC0)==0x80) {
+    *cp=((c & 0x07)<<18) | ((s[1] & 0x3F)<<12) | ((s[2] & 0x3F)<<6) | (s[3] & 0x3F);
+    if (*cp>=0x10000 && *cp<=0x10FFFF) return 4;
+  }
+  *cp=c;
+  return 1;
+}
+
+
+static int utf8_encode(unsigned int cp, char *out)
+{
+  if (cp<0x80) {
+    out[0]=(char)cp;
+    return 1;
+  }
+  if (cp<0x800) {
+    out[0]=(char)(0xC0 | (cp>>6));
+    out[1]=(char)(0x80 | (cp & 0x3F));
+    return 2;
+  }
+  if (cp<0x10000) {
+    out[0]=(char)(0xE0 | (cp>>12));
+    out[1]=(char)(0x80 | ((cp>>6) & 0x3F));
+    out[2]=(char)(0x80 | (cp & 0x3F));
+    return 3;
+  }
+  if (cp<=0x10FFFF) {
+    out[0]=(char)(0xF0 | (cp>>18));
+    out[1]=(char)(0x80 | ((cp>>12) & 0x3F));
+    out[2]=(char)(0x80 | ((cp>>6) & 0x3F));
+    out[3]=(char)(0x80 | (cp & 0x3F));
+    return 4;
+  }
+  return 0;
+}
+
+
+static int utf8_length(const char *text)
+{
+  const unsigned char *p=(const unsigned char *)(text?text:"");
+  unsigned int cp;
+  int count=0;
+
+  while (*p) {
+    p+=utf8_decode(p,&cp);
+    count++;
+  }
+  return count;
+}
+
+
+static char *utf8_slice(const char *text, int start, int count)
+{
+  const unsigned char *p=(const unsigned char *)(text?text:"");
+  const unsigned char *begin;
+  unsigned int cp;
+  int i,n;
+
+  if (start<0) start=0;
+  for (i=0;i<start && *p;i++) p+=utf8_decode(p,&cp);
+  begin=p;
+  if (count<0) {
+    while (*p) p+=utf8_decode(p,&cp);
+  } else {
+    for (i=0;i<count && *p;i++) p+=utf8_decode(p,&cp);
+  }
+  n=(int)(p-begin);
+  {
+    char *result=my_malloc(n+1);
+    memcpy(result,begin,n);
+    result[n]='\0';
+    return result;
+  }
+}
+
+
+static unsigned int unicode_toupper(unsigned int c)
+{
+  if (c>='a' && c<='z') return c-32;
+  if (c>=0xE0 && c<=0xFE && c!=0xF7) return c-32;
+  if (c==0xFF) return 0x178;
+  if (c==0xB5) return 0x39C;
+  if (c==0xDF) return 0x1E9E;
+  if (c==0x131) return 'I';
+  if (c>=0x100 && c<=0x12F) return (c%2)?c-1:c;
+  if (c>=0x132 && c<=0x137) return (c%2)?c-1:c;
+  if (c>=0x139 && c<=0x148) return (c%2)?c:c-1;
+  if (c>=0x14A && c<=0x177) return (c%2)?c-1:c;
+  if (c>=0x179 && c<=0x17E) return (c%2)?c:c-1;
+  if (c==0x3C2) return 0x3A3;
+  if (c>=0x3B1 && c<=0x3C9) return c-0x20;
+  if (c==0x3AC) return 0x386;
+  if (c>=0x3AD && c<=0x3AF) return c-0x25;
+  if (c==0x3CC) return 0x38C;
+  if (c==0x3CD || c==0x3CE) return c-0x3F;
+  if (c>=0x430 && c<=0x44F) return c-0x20;
+  if (c>=0x450 && c<=0x45F) return c-0x50;
+  if (c>=0x460 && c<=0x481) return (c%2)?c-1:c;
+  if (c>=0x48A && c<=0x4BF) return (c%2)?c-1:c;
+  return c;
+}
+
+
+static unsigned int unicode_tolower(unsigned int c)
+{
+  if (c>='A' && c<='Z') return c+32;
+  if (c>=0xC0 && c<=0xDE && c!=0xD7) return c+32;
+  if (c==0x178) return 0xFF;
+  if (c==0x1E9E) return 0xDF;
+  if (c>=0x100 && c<=0x12F) return (c%2)?c:c+1;
+  if (c>=0x132 && c<=0x137) return (c%2)?c:c+1;
+  if (c>=0x139 && c<=0x148) return (c%2)?c+1:c;
+  if (c>=0x14A && c<=0x177) return (c%2)?c:c+1;
+  if (c>=0x179 && c<=0x17E) return (c%2)?c+1:c;
+  if (c>=0x391 && c<=0x3A9 && c!=0x3A2) return c+0x20;
+  if (c==0x386) return 0x3AC;
+  if (c>=0x388 && c<=0x38A) return c+0x25;
+  if (c==0x38C) return 0x3CC;
+  if (c==0x38E || c==0x38F) return c+0x3F;
+  if (c>=0x410 && c<=0x42F) return c+0x20;
+  if (c>=0x400 && c<=0x40F) return c+0x50;
+  if (c>=0x460 && c<=0x481) return (c%2)?c:c+1;
+  if (c>=0x48A && c<=0x4BF) return (c%2)?c:c+1;
+  return c;
+}
+
+
+static char *utf8_change_case(const char *text, int upper)
+{
+  const unsigned char *p=(const unsigned char *)(text?text:"");
+  char *result=my_malloc(strlen(p)*2+8);
+  char *q=result;
+  unsigned int cp;
+  int n,outn;
+
+  while (*p) {
+    n=utf8_decode(p,&cp);
+    cp=upper?unicode_toupper(cp):unicode_tolower(cp);
+    outn=utf8_encode(cp,q);
+    if (outn==0) {
+      memcpy(q,p,n);
+      q+=n;
+    } else {
+      q+=outn;
+    }
+    p+=n;
+  }
+  *q='\0';
+  return result;
+}
+
+
+static char *utf8_to_html(const char *text)
+{
+  const unsigned char *p=(const unsigned char *)(text?text:"");
+  char *result=my_malloc(strlen(p)*8+16);
+  char *q=result;
+  unsigned int cp;
+  int n;
+
+  while (*p) {
+    n=utf8_decode(p,&cp);
+    if (cp>127) {
+      q+=sprintf(q,"&#%u;",cp);
+    } else {
+      *q++=(char)*p;
+    }
+    p+=n;
+  }
+  *q='\0';
+  return result;
 }
 
 
@@ -563,6 +766,70 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
     result=stNUMBER;
     break;
   }
+  case fULEFT:
+    pointer=utf8_slice(a1->pointer,0,(int)a2->value);
+    result=stSTRING;
+    break;
+  case fURIGHT: {
+    int total=utf8_length(a1->pointer);
+    int n=(int)a2->value;
+    if (n<0) n=0;
+    if (n>total) n=total;
+    pointer=utf8_slice(a1->pointer,total-n,n);
+    result=stSTRING;
+    break;
+  }
+  case fUMID:
+    start=(int)a2->value-1;
+    if (start<0) start=0;
+    len=(int)a3->value;
+    if (len<0) len=0;
+    pointer=utf8_slice(a1->pointer,start,len);
+    result=stSTRING;
+    break;
+  case fUMID2:
+    start=(int)a2->value-1;
+    if (start<0) start=0;
+    pointer=utf8_slice(a1->pointer,start,-1);
+    result=stSTRING;
+    break;
+  case fUUPPER:
+    pointer=utf8_change_case(a1->pointer,TRUE);
+    result=stSTRING;
+    break;
+  case fULOWER:
+    pointer=utf8_change_case(a1->pointer,FALSE);
+    result=stSTRING;
+    break;
+  case fUCHR: {
+    double d=a1->value;
+    unsigned int cp;
+    if (d<0 || d>1114111.0 || (d>=55296.0 && d<=57343.0)) {
+      sprintf(string,"can't convert %g to unicode character",d);
+      error(ERROR,string);
+      pointer=my_strdup("");
+      result=stSTRING;
+      break;
+    }
+    cp=(unsigned int)floor(d);
+    pointer=my_malloc(5);
+    i=utf8_encode(cp,pointer);
+    if (i==0) i=1;
+    pointer[i]='\0';
+    result=stSTRING;
+    break;
+  }
+  case fUASC: {
+    unsigned int cp=0;
+    utf8_decode((const unsigned char *)(a1->pointer?a1->pointer:""),&cp);
+    value=(double)cp;
+    result=stNUMBER;
+    break;
+  }
+  case fUTF2HTM:
+    pointer=utf8_to_html(a1->pointer);
+    result=stSTRING;
+    break;
   case fSTR:
     sprintf(string,"%g",a1->value);
     pointer=my_strdup(string);

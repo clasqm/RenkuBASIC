@@ -102,6 +102,17 @@ Prints `12.5 7 0`.
 ```basic
 print asc("A"), asc("a")
 ```
+
+### uasc() and utf8()
+
+`n = uasc(s$)` returns the Unicode code point of the first character of `s$`.
+The string is read as UTF-8 text. `utf8()` is a synonym for `uasc()`.
+
+```basic
+print uasc("A"), uasc("葉")
+```
+Prints `65 33865`.
+
 ### chr$()
 
 `s$ = chr$(n)` returns the character with code `n`. The control characters can
@@ -133,6 +144,17 @@ print "a", chr$(10), "b"
 Prints `a` and `b` on separate lines because character 10 is LF, which stands
 for Line Feed. Of the first 32 characters 10 and 27 are the only ones likely to
 be of interest to RenkuBASIC programmers.
+
+### uchr$()
+
+`s$ = uchr$(n)` returns the UTF-8 character with Unicode code point `n` in
+decimal. For example, `uchr$(33865)` returns `葉`. For the code point table, see
+the [UTF-8 character table](https://www.w3schools.com/charsets/ref_html_utf8.asp).
+
+```basic
+print uchr$(33865)
+```
+Prints `葉`.
 
 ## Taking strings apart
 
@@ -172,6 +194,18 @@ mid$(a$, 7, 5) = "there"
 print a$
 ```
 Prints `Hello there!`.
+
+### uleft$(), uright$() and umid$()
+
+These are the Unicode-aware versions of `left$()`, `right$()` and `mid$()`.
+They count positions and lengths in Unicode characters, not bytes. Without the
+third argument, `umid$()` returns everything from `start` to the end of the
+string.
+
+```basic
+print uleft$("café", 3), uright$("café", 2), umid$("café", 2, 2)
+```
+Prints `caf fé af`.
 
 ### instr()
 
@@ -232,6 +266,20 @@ and `lower$()`.
 print upper$("Renku"), lower$("BASIC")
 print ucase$("Renku"), lcase$("BASIC")
 ```
+
+### uupper$(), uucase$(), ulower$() and ulcase$()
+
+These are the Unicode-aware versions of `upper$()`, `lower$()` and their
+synonyms. They change the case of Unicode letters outside ASCII as well.
+`uucase$()` is a synonym for `uupper$()`, and `ulcase$()` is a synonym for
+`ulower$()`.
+
+```basic
+print uupper$("café"), ulower$("CAFÉ")
+print uucase$("café"), ulcase$("CAFÉ")
+```
+Prints `CAFÉ café` on both lines.
+
 ### ltrim$(), rtrim$() and trim$()
 
 These remove whitespace (spaces and tabs) from the left end, the right end, or
@@ -264,6 +312,18 @@ print glob("abc", "a*"), glob("abc", "a?"), glob("abc", "A*")
 Prints `1 0 0`.
 
 ## Replacing text
+
+### utf2htm$()
+
+`s$ = utf2htm$(text$)` converts every non-ASCII character in `text$` to a
+decimal HTML character token, using the Unicode code point. ASCII characters
+stay as they are. `utf2htm()` is accepted as another name for the same
+function.
+
+```basic
+print utf2htm$("Café")
+```
+Prints `Caf&#233;`.
 
 ### str_replace$()
 
@@ -298,6 +358,15 @@ s$ = "12345678"
 print left$(s$, 2) + "abcd" + mid$(s$, 7)
 ```
 Use whichever form you find more comfortable.
+
+## Unicode-aware string functions
+
+The classical string-handling commands are likely to be faster than the new
+Unicode ones, but the Unicode-aware commands work just as well on strings that
+are pure ASCII, and the programmer does not need to worry if a Unicode string
+has somehow crept into the data. While we are maintaining both sets for now,
+it seems likely that in a future version of RenkuBASIC the classical commands
+will live on only as synonyms for the Unicode-aware commands.
 
 ---------------------------------------------------------------
 

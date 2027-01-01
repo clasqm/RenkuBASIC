@@ -384,12 +384,22 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 
 ## U
 
+- `uasc()` / `utf8()` - [03](03-Strings.html)
 - `ucase$()` - [03](03-Strings.html)
+- `uchr$()` - [03](03-Strings.html)
+- `ulcase$()` - [03](03-Strings.html)
+- `uleft$()` - [03](03-Strings.html)
 - `ulen()` - [03](03-Strings.html)
+- `ulower$()` - [03](03-Strings.html)
+- `umid$()` - [03](03-Strings.html)
 - `until` - [04](04-Loops_and-conditions.html)
 - `upper$()` - [03](03-Strings.html)
+- `uright$()` - [03](03-Strings.html)
 - `userlibdir$` - [08](08-System_interactions.html)
 - `using` - [07](07-Console_printing.html)
+- `utf2htm$()` / `utf2htm()` - [03](03-Strings.html)
+- `uucase$()` - [03](03-Strings.html)
+- `uupper$()` - [03](03-Strings.html)
 
 ## V
 

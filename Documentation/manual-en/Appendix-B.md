@@ -56,3 +56,14 @@ that explains each one.
 ## 2026-12-22 (version 1.8.4.1)
 
 - `view replicant` - [11](11-Views.html)
+
+## 2027-01-01 (version 1.8.4.2)
+
+- `uright$()` - [03](03-Strings.html)
+- `uleft$()` - [03](03-Strings.html)
+- `umid$()` - [03](03-Strings.html)
+- `uupper$()`, `uucase$()` - [03](03-Strings.html)
+- `ulower$()`, `ulcase$()` - [03](03-Strings.html)
+- `uchr$()` - [03](03-Strings.html)
+- `uasc()`, `utf8()` - [03](03-Strings.html)
+- `utf2htm$()`, `utf2htm()` - [03](03-Strings.html)
