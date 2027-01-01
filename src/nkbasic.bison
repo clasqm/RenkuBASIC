@@ -124,7 +124,7 @@ void report_missing(int severity,char *text) {
 %token tSIN tASIN tCOS tACOS tTAN tATAN tEXP tLOG
 %token tSQRT tSQR tMYEOF tABS tSIG
 %token tINT tCEIL tFLOOR tFRAC tROUND tMOD tRAN tLEN tULEN tVAL tLEFT tRIGHT tMID tMIN tMAX
-%token tULEFT tURIGHT tUMID tUUPPER tULOWER tUCHR tUASC tUTF2HTM
+%token tULEFT tURIGHT tUMID tUUPPER tULOWER tUCHR tUASC tUTF2HTM tHTM2UTF
 %token tSTR tINKEY tCHR tASC tHEX tDEC tBIN tUPPER tLOWER 
 %token tTRIM tLTRIM tRTRIM tINSTR tRINSTR tCHOMP tSTR_REPLACE
 %token tSYSTEM tSYSTEM2 tPEEK tPEEK2 tPOKE 
@@ -528,6 +528,7 @@ string_function: tLEFT '(' string_expression ',' expression ')' {create_function
   | tULOWER '(' string_expression ')' {create_function(fULOWER);}
   | tUCHR '(' expression ')' {create_function(fUCHR);}
   | tUTF2HTM '(' string_expression ')' {create_function(fUTF2HTM);}
+  | tHTM2UTF '(' string_expression ')' {create_function(fHTM2UTF);}
   | tSTR '(' expression ')' {create_function(fSTR);}
   | tSTR '(' expression ',' string_expression ')' {create_function(fSTR2);} 
   | tSTR '(' expression ',' string_expression ',' string_expression ')' {create_function(fSTR3);} 

@@ -313,6 +313,18 @@ Prints `1 0 0`.
 
 ## Replacing text
 
+### htm2utf$()
+
+`s$ = htm2utf$(text$)` converts every HTML numeric character token in `text$`
+to the UTF-8 character it stands for. Tokens can be decimal (`&#233;`) or
+hexadecimal (`&#xE9;`). Other text stays as it is. `htm2utf()` is accepted as
+another name for the same function.
+
+```basic
+print htm2utf$("Caf&#233;")
+```
+Prints `Café`.
+
 ### utf2htm$()
 
 `s$ = utf2htm$(text$)` converts every non-ASCII character in `text$` to a

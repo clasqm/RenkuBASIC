@@ -29,3 +29,6 @@ print
 print "HTML character tokens:"
 print "utf2htm$ for Café (expect Caf&#233;): ", utf2htm$("Café")
 print "utf2htm for 葉 (expect &#33865;): ", utf2htm("葉")
+print "htm2utf$ for Caf&#233; (expect Café): ", htm2utf$("Caf&#233;")
+print "htm2utf for &#x8449; (expect 葉): ", htm2utf("&#x8449;")
+print "htm2utf$ mixed (expect Caf&#233;): ", htm2utf$("Caf&#xE9;")

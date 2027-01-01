@@ -63,6 +63,7 @@ static unsigned int unicode_toupper(unsigned int); /* Unicode upper case mapping
 static unsigned int unicode_tolower(unsigned int); /* Unicode lower case mapping */
 static char *utf8_change_case(const char *, int); /* change the case of UTF-8 text */
 static char *utf8_to_html(const char *); /* convert non-ASCII characters to HTML entities */
+static char *html_to_utf8(const char *); /* convert HTML numeric character references to UTF-8 */
 
 
 /* ------------- global variables ---------------- */
@@ -305,6 +306,53 @@ static char *utf8_to_html(const char *text)
       *q++=(char)*p;
     }
     p+=n;
+  }
+  *q='\0';
+  return result;
+}
+
+
+static char *html_to_utf8(const char *text)
+{
+  const char *p=(text?text:"");
+  const char *d;
+  char *result=my_malloc(strlen(p)+2);
+  char *q=result;
+  unsigned int cp;
+  int base,n,v,outn;
+
+  while (*p) {
+    if (p[0]=='&' && p[1]=='#') {
+      d=p+2;
+      base=10;
+      if (*d=='x' || *d=='X') {
+        base=16;
+        d++;
+      }
+      cp=0;
+      n=0;
+      while (*d) {
+        if (*d>='0' && *d<='9') v=*d-'0';
+        else if (base==16 && *d>='a' && *d<='f') v=*d-'a'+10;
+        else if (base==16 && *d>='A' && *d<='F') v=*d-'A'+10;
+        else break;
+        n++;
+        if (cp<=0x10FFFF) {
+          if (cp>(0x10FFFF-v)/base) cp=0x110000;
+          else cp=cp*base+v;
+        }
+        d++;
+      }
+      if (n>0 && *d==';' && cp>0 && cp<=0x10FFFF && !(cp>=0xD800 && cp<=0xDFFF)) {
+        outn=utf8_encode(cp,q);
+        if (outn>0) {
+          q+=outn;
+          p=d+1;
+          continue;
+        }
+      }
+    }
+    *q++=*p++;
   }
   *q='\0';
   return result;
@@ -828,6 +876,10 @@ void function(struct command *current,YabInterface* yab) /* performs a function 
   }
   case fUTF2HTM:
     pointer=utf8_to_html(a1->pointer);
+    result=stSTRING;
+    break;
+  case fHTM2UTF:
+    pointer=html_to_utf8(a1->pointer);
     result=stSTRING;
     break;
   case fSTR:

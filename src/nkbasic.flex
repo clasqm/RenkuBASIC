@@ -347,6 +347,8 @@ MAX return tMAX;
 "UUCASE$" return tUUPPER;
 "UTF2HTM$" return tUTF2HTM;
 UTF2HTM return tUTF2HTM;
+"HTM2UTF$" return tHTM2UTF;
+HTM2UTF return tHTM2UTF;
 "LTRIM$" return tLTRIM;
 "RTRIM$" return tRTRIM;
 "TRIM$" return tTRIM;

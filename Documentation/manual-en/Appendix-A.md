@@ -167,6 +167,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## H
 
 - `hex$()` - [02](02-Numbers.html)
+- `htm2utf$()` / `htm2utf()` - [03](03-Strings.html)
 - `html` - [16](16-Miscellaneous.html)
 
 ## I
