@@ -167,7 +167,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 ## H
 
 - `hex$()` - [02](02-Numbers.html)
-- `htm2utf$()` / `htm2utf()` - [03](03-Strings.html)
+- `htm2utf$()` - [03](03-Strings.html)
 - `html` - [16](16-Miscellaneous.html)
 
 ## I
@@ -398,7 +398,7 @@ that explains it. Commands that take sub-commands (`draw line`, `menu set`,
 - `uright$()` - [03](03-Strings.html)
 - `userlibdir$` - [08](08-System_interactions.html)
 - `using` - [07](07-Console_printing.html)
-- `utf2htm$()` / `utf2htm()` - [03](03-Strings.html)
+- `utf2htm$()` - [03](03-Strings.html)
 - `uucase$()` - [03](03-Strings.html)
 - `uupper$()` - [03](03-Strings.html)
 

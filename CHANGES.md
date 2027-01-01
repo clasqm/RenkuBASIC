@@ -4,8 +4,8 @@ RenkuBASIC 1.8.4.2 adds Unicode-aware string functions:
 - `uleft$()`, `uright$()` and `umid$()` count positions and lengths in Unicode characters instead of bytes.
 - `uupper$()` (synonym `uucase$()`) and `ulower$()` (synonym `ulcase$()`) change the case of Unicode letters outside ASCII.
 - `uchr$()` returns the UTF-8 character for a decimal Unicode code point. `uasc()` (synonym `utf8()`) returns the code point of the first character.
-- `utf2htm$()` (also `utf2htm()`) converts non-ASCII characters to decimal HTML character tokens, for example `"Café"` to `"Caf&#233;"`.
-- `htm2utf$()` (also `htm2utf()`) converts decimal and hexadecimal HTML character tokens to UTF-8 text, for example `"Caf&#233;"` to `"Café"`.
+- `utf2htm$()` converts non-ASCII characters to decimal HTML character tokens, for example `"Café"` to `"Caf&#233;"`.
+- `htm2utf$()` converts decimal and hexadecimal HTML character tokens to UTF-8 text, for example `"Caf&#233;"` to `"Café"`.
 - The manual recommends the Unicode-aware functions for new programs and notes that the classical functions are likely to be faster.
 
 2026-12-23

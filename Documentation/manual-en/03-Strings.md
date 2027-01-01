@@ -317,8 +317,7 @@ Prints `1 0 0`.
 
 `s$ = htm2utf$(text$)` converts every HTML numeric character token in `text$`
 to the UTF-8 character it stands for. Tokens can be decimal (`&#233;`) or
-hexadecimal (`&#xE9;`). Other text stays as it is. `htm2utf()` is accepted as
-another name for the same function.
+hexadecimal (`&#xE9;`). Other text stays as it is.
 
 ```basic
 print htm2utf$("Caf&#233;")
@@ -329,8 +328,7 @@ Prints `Café`.
 
 `s$ = utf2htm$(text$)` converts every non-ASCII character in `text$` to a
 decimal HTML character token, using the Unicode code point. ASCII characters
-stay as they are. `utf2htm()` is accepted as another name for the same
-function.
+stay as they are.
 
 ```basic
 print utf2htm$("Café")

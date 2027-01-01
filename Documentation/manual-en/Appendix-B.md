@@ -66,5 +66,5 @@ that explains each one.
 - `ulower$()`, `ulcase$()` - [03](03-Strings.html)
 - `uchr$()` - [03](03-Strings.html)
 - `uasc()`, `utf8()` - [03](03-Strings.html)
-- `utf2htm$()`, `utf2htm()` - [03](03-Strings.html)
-- `htm2utf$()`, `htm2utf()` - [03](03-Strings.html)
+- `utf2htm$()` - [03](03-Strings.html)
+- `htm2utf$()` - [03](03-Strings.html)
