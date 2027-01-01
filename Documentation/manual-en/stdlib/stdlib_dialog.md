@@ -203,4 +203,3 @@ print DialogYesNo("Will you help me escape from captivity in the dialog factory?
 
 [Return to Index](../index.html)
 
-

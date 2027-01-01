@@ -156,4 +156,3 @@ Returns a number containing the number of words in a file
 
 [Return to Index](../index.html)
 
-
