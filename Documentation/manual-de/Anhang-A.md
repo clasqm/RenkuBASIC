@@ -168,6 +168,7 @@ Teilen.
 ## H
 
 - `hex$()` - [02](02-Zahlen.html)
+- `htm2utf$()` - [03](03-Zeichenketten.html)
 - `html` - [16](16-Verschiedenes.html)
 
 ## I
@@ -385,12 +386,22 @@ Teilen.
 
 ## U
 
+- `uasc()` / `utf8()` - [03](03-Zeichenketten.html)
 - `ucase$()` - [03](03-Zeichenketten.html)
+- `uchr$()` - [03](03-Zeichenketten.html)
+- `ulcase$()` - [03](03-Zeichenketten.html)
+- `uleft$()` - [03](03-Zeichenketten.html)
 - `ulen()` - [03](03-Zeichenketten.html)
+- `ulower$()` - [03](03-Zeichenketten.html)
+- `umid$()` - [03](03-Zeichenketten.html)
 - `until` - [04](04-Schleifen_und_Bedingungen.html)
 - `upper$()` - [03](03-Zeichenketten.html)
+- `uright$()` - [03](03-Zeichenketten.html)
 - `userlibdir$` - [08](08-Systeminteraktionen.html)
 - `using` - [07](07-Bildschirmausgabe.html)
+- `utf2htm$()` - [03](03-Zeichenketten.html)
+- `uucase$()` - [03](03-Zeichenketten.html)
+- `uupper$()` - [03](03-Zeichenketten.html)
 
 ## V
 

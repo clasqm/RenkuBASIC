@@ -56,3 +56,15 @@ einem Verweis auf das Kapitel, das jeden erklärt.
 ## 2026-12-22 (Version 1.8.4.1)
 
 - `view replicant` - [11](11-Ansichten.html)
+
+## 2027-01-01 (Version 1.8.4.2)
+
+- `uright$()` - [03](03-Zeichenketten.html)
+- `uleft$()` - [03](03-Zeichenketten.html)
+- `umid$()` - [03](03-Zeichenketten.html)
+- `uupper$()`, `uucase$()` - [03](03-Zeichenketten.html)
+- `ulower$()`, `ulcase$()` - [03](03-Zeichenketten.html)
+- `uchr$()` - [03](03-Zeichenketten.html)
+- `uasc()`, `utf8()` - [03](03-Zeichenketten.html)
+- `utf2htm$()` - [03](03-Zeichenketten.html)
+- `htm2utf$()` - [03](03-Zeichenketten.html)

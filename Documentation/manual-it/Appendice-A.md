@@ -167,6 +167,7 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 ## H
 
 - `hex$()` - [02](02-Numeri.html)
+- `htm2utf$()` - [03](03-Stringhe.html)
 - `html` - [16](16-Miscellanea.html)
 
 ## I
@@ -384,12 +385,22 @@ capitolo che lo spiega. I comandi con sotto-comandi (`draw line`, `menu set`,
 
 ## U
 
+- `uasc()` / `utf8()` - [03](03-Stringhe.html)
 - `ucase$()` - [03](03-Stringhe.html)
+- `uchr$()` - [03](03-Stringhe.html)
+- `ulcase$()` - [03](03-Stringhe.html)
+- `uleft$()` - [03](03-Stringhe.html)
 - `ulen()` - [03](03-Stringhe.html)
+- `ulower$()` - [03](03-Stringhe.html)
+- `umid$()` - [03](03-Stringhe.html)
 - `until` - [04](04-Cicli_e_condizioni.html)
 - `upper$()` - [03](03-Stringhe.html)
+- `uright$()` - [03](03-Stringhe.html)
 - `userlibdir$` - [08](08-Interazioni_con_il_sistema.html)
 - `using` - [07](07-Stampa_sulla_console.html)
+- `utf2htm$()` - [03](03-Stringhe.html)
+- `uucase$()` - [03](03-Stringhe.html)
+- `uupper$()` - [03](03-Stringhe.html)
 
 ## V
 

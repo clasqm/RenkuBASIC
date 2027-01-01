@@ -56,3 +56,15 @@ ognuno di essi.
 ## 2026-12-22 (versione 1.8.4.1)
 
 - `view replicant` - [11](11-Viste.html)
+
+## 2027-01-01 (versione 1.8.4.2)
+
+- `uright$()` - [03](03-Stringhe.html)
+- `uleft$()` - [03](03-Stringhe.html)
+- `umid$()` - [03](03-Stringhe.html)
+- `uupper$()`, `uucase$()` - [03](03-Stringhe.html)
+- `ulower$()`, `ulcase$()` - [03](03-Stringhe.html)
+- `uchr$()` - [03](03-Stringhe.html)
+- `uasc()`, `utf8()` - [03](03-Stringhe.html)
+- `utf2htm$()` - [03](03-Stringhe.html)
+- `htm2utf$()` - [03](03-Stringhe.html)

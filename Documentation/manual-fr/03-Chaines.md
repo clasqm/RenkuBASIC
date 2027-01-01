@@ -107,6 +107,16 @@ Affiche `12.5 7 0`.
 ```basic
 print asc("A"), asc("a")
 ```
+### uasc() et utf8()
+
+`n = uasc(s$)` renvoie le point de code Unicode du premier caractère de `s$`. La
+chaîne est lue comme texte UTF-8. `utf8()` est un synonyme de `uasc()`.
+
+```basic
+print uasc("A"), uasc("葉")
+```
+Affiche `65 33865`.
+
 ### chr$()
 
 `s$ = chr$(n)` renvoie le caractère de code `n`. Les caractères de contrôle
@@ -138,6 +148,18 @@ print "a", chr$(10), "b"
 Affiche `a` et `b` sur des lignes séparées parce que le caractère 10 est LF, qui
 veut dire Line Feed (saut de ligne). Sur les 32 premiers caractères, 10 et 27
 sont les seuls qui intéressent probablement les programmeurs RenkuBASIC.
+
+### uchr$()
+
+`s$ = uchr$(n)` renvoie le caractère UTF-8 dont le point de code Unicode est `n`,
+en décimal. Par exemple, `uchr$(33865)` renvoie `葉`. Pour la table des points de
+code, voir la
+[table des caractères UTF-8](https://www.w3schools.com/charsets/ref_html_utf8.asp).
+
+```basic
+print uchr$(33865)
+```
+Affiche `葉`.
 
 ## Découper des chaînes
 
@@ -177,6 +199,18 @@ mid$(a$, 7, 5) = "there"
 print a$
 ```
 Affiche `Hello there!`.
+
+### uleft$(), uright$() et umid$()
+
+Ce sont les versions compatibles Unicode de `left$()`, `right$()` et `mid$()`.
+Elles comptent les positions et les longueurs en caractères Unicode, et non en
+octets. Sans le troisième argument, `umid$()` renvoie tout de `start` jusqu'à la
+fin de la chaîne.
+
+```basic
+print uleft$("café", 3), uright$("café", 2), umid$("café", 2, 2)
+```
+Affiche `caf fé af`.
 
 ### instr()
 
@@ -237,6 +271,19 @@ les lettres ASCII sont changées. `ucase$()` et `lcase$()` sont des synonymes de
 print upper$("Renku"), lower$("BASIC")
 print ucase$("Renku"), lcase$("BASIC")
 ```
+### uupper$(), uucase$(), ulower$() et ulcase$()
+
+Ce sont les versions compatibles Unicode de `upper$()`, `lower$()` et de leurs
+synonymes. Elles changent aussi la casse des lettres Unicode hors ASCII.
+`uucase$()` est un synonyme de `uupper$()`, et `ulcase$()` est un synonyme de
+`ulower$()`.
+
+```basic
+print uupper$("café"), ulower$("CAFÉ")
+print uucase$("café"), ulcase$("CAFÉ")
+```
+Affiche `CAFÉ café` sur les deux lignes.
+
 ### ltrim$(), rtrim$() et trim$()
 
 Celles-ci retirent les espaces blancs (espaces et tabulations) du début, de la
@@ -269,6 +316,28 @@ print glob("abc", "a*"), glob("abc", "a?"), glob("abc", "A*")
 Affiche `1 0 0`.
 
 ## Remplacer du texte
+
+### htm2utf$()
+
+`s$ = htm2utf$(text$)` convertit chaque jeton de caractère HTML numérique de
+`text$` en caractère UTF-8 qu'il représente. Les jetons peuvent être décimaux
+(`&#233;`) ou hexadécimaux (`&#xE9;`). Le reste du texte ne change pas.
+
+```basic
+print htm2utf$("Caf&#233;")
+```
+Affiche `Café`.
+
+### utf2htm$()
+
+`s$ = utf2htm$(text$)` convertit chaque caractère non ASCII de `text$` en jeton
+de caractère HTML décimal, en utilisant le point de code Unicode. Les caractères
+ASCII restent tels quels.
+
+```basic
+print utf2htm$("Café")
+```
+Affiche `Caf&#233;`.
 
 ### str_replace$()
 
@@ -304,6 +373,15 @@ print left$(s$, 2) + "abcd" + mid$(s$, 7)
 ```
 Utilisez la forme que vous trouvez la plus commode.
 
+## Fonctions de chaîne compatibles Unicode
+
+Les commandes classiques de traitement des chaînes sont probablement plus
+rapides que les nouvelles commandes Unicode, mais les commandes compatibles
+Unicode fonctionnent aussi bien sur des chaînes purement ASCII, et le
+programmeur n'a pas à s'inquiéter si une chaîne Unicode s'est glissée dans les
+données. Tant que nous maintenons les deux ensembles, il est probable que dans
+une future version de RenkuBASIC les commandes classiques ne survivent que comme
+synonymes des commandes compatibles Unicode.
 
 ---------------------------------------------------------------
 

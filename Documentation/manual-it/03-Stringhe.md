@@ -105,6 +105,16 @@ Stampa `12.5 7 0`.
 ```basic
 print asc("A"), asc("a")
 ```
+### uasc() e utf8()
+
+`n = uasc(s$)` restituisce il punto di codice Unicode del primo carattere di `s$`.
+La stringa viene letta come testo UTF-8. `utf8()` è un sinonimo di `uasc()`.
+
+```basic
+print uasc("A"), uasc("葉")
+```
+Stampa `65 33865`.
+
 ### chr$()
 
 `s$ = chr$(n)` restituisce il carattere con codice `n`. I caratteri di controllo
@@ -136,6 +146,18 @@ print "a", chr$(10), "b"
 Stampa `a` e `b` su righe separate perché il carattere 10 è LF, che sta per Line
 Feed (avanzamento di riga). Dei primi 32 caratteri, 10 e 27 sono i soli che
 probabilmente interessano ai programmatori RenkuBASIC.
+
+### uchr$()
+
+`s$ = uchr$(n)` restituisce il carattere UTF-8 con punto di codice Unicode `n` in
+decimale. Per esempio, `uchr$(33865)` restituisce `葉`. Per la tabella dei punti
+di codice, vedi la
+[tabella dei caratteri UTF-8](https://www.w3schools.com/charsets/ref_html_utf8.asp).
+
+```basic
+print uchr$(33865)
+```
+Stampa `葉`.
 
 ## Scomporre le stringhe
 
@@ -175,6 +197,17 @@ mid$(a$, 7, 5) = "there"
 print a$
 ```
 Stampa `Hello there!`.
+
+### uleft$(), uright$() e umid$()
+
+Queste sono le versioni Unicode di `left$()`, `right$()` e `mid$()`. Contano
+posizioni e lunghezze in caratteri Unicode, non in byte. Senza il terzo argomento,
+`umid$()` restituisce tutto da `start` alla fine della stringa.
+
+```basic
+print uleft$("café", 3), uright$("café", 2), umid$("café", 2, 2)
+```
+Stampa `caf fé af`.
 
 ### instr()
 
@@ -234,6 +267,18 @@ e `lower$()`.
 print upper$("Renku"), lower$("BASIC")
 print ucase$("Renku"), lcase$("BASIC")
 ```
+### uupper$(), uucase$(), ulower$() e ulcase$()
+
+Queste sono le versioni Unicode di `upper$()`, `lower$()` e dei loro sinonimi.
+Cambiano il caso anche delle lettere Unicode fuori ASCII. `uucase$()` è un
+sinonimo di `uupper$()`, e `ulcase$()` è un sinonimo di `ulower$()`.
+
+```basic
+print uupper$("café"), ulower$("CAFÉ")
+print uucase$("café"), ulcase$("CAFÉ")
+```
+Stampa `CAFÉ café` su entrambe le righe.
+
 ### ltrim$(), rtrim$() e trim$()
 
 Queste tolgono gli spazi bianchi (spazi e tabulazioni) dall'inizio, dalla fine, o
@@ -267,6 +312,28 @@ print glob("abc", "a*"), glob("abc", "a?"), glob("abc", "A*")
 Stampa `1 0 0`.
 
 ## Sostituire il testo
+
+### htm2utf$()
+
+`s$ = htm2utf$(text$)` converte ogni token numerico di carattere HTML in `text$`
+nel carattere UTF-8 che rappresenta. I token possono essere decimali (`&#233;`) o
+esadecimali (`&#xE9;`). Il resto del testo non cambia.
+
+```basic
+print htm2utf$("Caf&#233;")
+```
+Stampa `Café`.
+
+### utf2htm$()
+
+`s$ = utf2htm$(text$)` converte ogni carattere non ASCII in `text$` in un token
+decimale di carattere HTML, usando il punto di codice Unicode. I caratteri ASCII
+restano invariati.
+
+```basic
+print utf2htm$("Café")
+```
+Stampa `Caf&#233;`.
 
 ### str_replace$()
 
@@ -302,6 +369,14 @@ print left$(s$, 2) + "abcd" + mid$(s$, 7)
 ```
 Usate la forma che trovate più comoda.
 
+## Funzioni di stringa con supporto Unicode
+
+I comandi classici per le stringhe sono probabilmente più veloci dei nuovi comandi
+Unicode, ma i comandi con supporto Unicode funzionano altrettanto bene su stringhe
+puramente ASCII, e il programmatore non deve preoccuparsi se una stringa Unicode
+si è intrufolata nei dati. Finché manteniamo entrambi gli insiemi, è probabile che
+in una versione futura di RenkuBASIC i comandi classici sopravvivano solo come
+sinonimi dei comandi con supporto Unicode.
 
 ---------------------------------------------------------------
 

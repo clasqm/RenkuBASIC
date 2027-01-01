@@ -105,6 +105,17 @@ Gibt `12.5 7 0` aus.
 ```basic
 print asc("A"), asc("a")
 ```
+### uasc() und utf8()
+
+`n = uasc(s$)` gibt den Unicode-Codepunkt des ersten Zeichens von `s$` zurück.
+Die Zeichenkette wird als UTF-8-Text gelesen. `utf8()` ist ein Synonym für
+`uasc()`.
+
+```basic
+print uasc("A"), uasc("葉")
+```
+Gibt `65 33865` aus.
+
 ### chr$()
 
 `s$ = chr$(n)` gibt das Zeichen mit dem Code `n` zurück. Die Steuerzeichen
@@ -136,6 +147,18 @@ print "a", chr$(10), "b"
 Gibt `a` und `b` in getrennten Zeilen aus, weil Zeichen 10 LF ist, was Line Feed
 bedeutet. Von den ersten 32 Zeichen sind 10 und 27 die einzigen, die für
 RenkuBASIC-Programmierer wahrscheinlich interessant sind.
+
+### uchr$()
+
+`s$ = uchr$(n)` gibt das UTF-8-Zeichen mit dem Unicode-Codepunkt `n` in
+Dezimalschreibweise zurück. Zum Beispiel gibt `uchr$(33865)` `葉` zurück. Für
+die Tabelle der Codepunkte siehe die
+[UTF-8-Zeichentabelle](https://www.w3schools.com/charsets/ref_html_utf8.asp).
+
+```basic
+print uchr$(33865)
+```
+Gibt `葉` aus.
 
 ## Zeichenketten zerlegen
 
@@ -175,6 +198,18 @@ mid$(a$, 7, 5) = "there"
 print a$
 ```
 Gibt `Hello there!` aus.
+
+### uleft$(), uright$() und umid$()
+
+Dies sind die Unicode-fähigen Versionen von `left$()`, `right$()` und `mid$()`.
+Sie zählen Positionen und Längen in Unicode-Zeichen, nicht in Bytes. Ohne das
+dritte Argument gibt `umid$()` alles von `start` bis zum Ende der Zeichenkette
+zurück.
+
+```basic
+print uleft$("café", 3), uright$("café", 2), umid$("café", 2, 2)
+```
+Gibt `caf fé af` aus.
 
 ### instr()
 
@@ -235,6 +270,19 @@ sind Synonyme für `upper$()` und `lower$()`.
 print upper$("Renku"), lower$("BASIC")
 print ucase$("Renku"), lcase$("BASIC")
 ```
+### uupper$(), uucase$(), ulower$() und ulcase$()
+
+Dies sind die Unicode-fähigen Versionen von `upper$()`, `lower$()` und ihren
+Synonymen. Sie ändern auch die Schreibung von Unicode-Buchstaben außerhalb von
+ASCII. `uucase$()` ist ein Synonym für `uupper$()`, und `ulcase$()` ist ein
+Synonym für `ulower$()`.
+
+```basic
+print uupper$("café"), ulower$("CAFÉ")
+print uucase$("café"), ulcase$("CAFÉ")
+```
+Gibt in beiden Zeilen `CAFÉ café` aus.
+
 ### ltrim$(), rtrim$() und trim$()
 
 Diese entfernen Leerraum (Leerzeichen und Tabulatoren) vom linken Ende, vom
@@ -267,6 +315,28 @@ print glob("abc", "a*"), glob("abc", "a?"), glob("abc", "A*")
 Gibt `1 0 0` aus.
 
 ## Text ersetzen
+
+### htm2utf$()
+
+`s$ = htm2utf$(text$)` wandelt jedes numerische HTML-Zeichen-Token in `text$` in
+das UTF-8-Zeichen um, für das es steht. Tokens können dezimal (`&#233;`) oder
+hexadezimal (`&#xE9;`) sein. Anderer Text bleibt unverändert.
+
+```basic
+print htm2utf$("Caf&#233;")
+```
+Gibt `Café` aus.
+
+### utf2htm$()
+
+`s$ = utf2htm$(text$)` wandelt jedes Nicht-ASCII-Zeichen in `text$` in ein
+dezimales HTML-Zeichen-Token um, unter Verwendung des Unicode-Codepunkts.
+ASCII-Zeichen bleiben unverändert.
+
+```basic
+print utf2htm$("Café")
+```
+Gibt `Caf&#233;` aus.
 
 ### str_replace$()
 
@@ -302,6 +372,15 @@ print left$(s$, 2) + "abcd" + mid$(s$, 7)
 ```
 Verwenden Sie die Form, die Ihnen angenehmer ist.
 
+## Unicode-fähige Zeichenkettenfunktionen
+
+Die klassischen Befehle für Zeichenketten sind wahrscheinlich schneller als die
+neuen Unicode-Befehle, aber die Unicode-fähigen Befehle funktionieren genauso
+gut auf Zeichenketten, die reines ASCII sind, und der Programmierer muss sich
+keine Sorgen machen, wenn eine Unicode-Zeichenkette irgendwie in die Daten
+geraten ist. Solange wir beide Gruppen pflegen, ist es wahrscheinlich, dass in
+einer zukünftigen Version von RenkuBASIC die klassischen Befehle nur noch als
+Synonyme für die Unicode-fähigen Befehle weiterleben.
 
 ---------------------------------------------------------------
 

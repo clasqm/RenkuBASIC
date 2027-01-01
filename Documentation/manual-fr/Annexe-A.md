@@ -166,6 +166,7 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 ## H
 
 - `hex$()` - [02](02-Nombres.html)
+- `htm2utf$()` - [03](03-Chaines.html)
 - `html` - [16](16-Divers.html)
 
 ## I
@@ -383,12 +384,22 @@ le chapitre qui l'explique. Les commandes qui prennent des sous-commandes
 
 ## U
 
+- `uasc()` / `utf8()` - [03](03-Chaines.html)
 - `ucase$()` - [03](03-Chaines.html)
+- `uchr$()` - [03](03-Chaines.html)
+- `ulcase$()` - [03](03-Chaines.html)
+- `uleft$()` - [03](03-Chaines.html)
 - `ulen()` - [03](03-Chaines.html)
+- `ulower$()` - [03](03-Chaines.html)
+- `umid$()` - [03](03-Chaines.html)
 - `until` - [04](04-Boucles_et_conditions.html)
 - `upper$()` - [03](03-Chaines.html)
+- `uright$()` - [03](03-Chaines.html)
 - `userlibdir$` - [08](08-Interactions_avec_le_systeme.html)
 - `using` - [07](07-Affichage_sur_la_console.html)
+- `utf2htm$()` - [03](03-Chaines.html)
+- `uucase$()` - [03](03-Chaines.html)
+- `uupper$()` - [03](03-Chaines.html)
 
 ## V
 

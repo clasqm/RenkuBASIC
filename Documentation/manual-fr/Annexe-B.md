@@ -56,3 +56,15 @@ explique chacune d'elles.
 ## 2026-12-22 (version 1.8.4.1)
 
 - `view replicant` - [11](11-Vues.html)
+
+## 2027-01-01 (version 1.8.4.2)
+
+- `uright$()` - [03](03-Chaines.html)
+- `uleft$()` - [03](03-Chaines.html)
+- `umid$()` - [03](03-Chaines.html)
+- `uupper$()`, `uucase$()` - [03](03-Chaines.html)
+- `ulower$()`, `ulcase$()` - [03](03-Chaines.html)
+- `uchr$()` - [03](03-Chaines.html)
+- `uasc()`, `utf8()` - [03](03-Chaines.html)
+- `utf2htm$()` - [03](03-Chaines.html)
+- `htm2utf$()` - [03](03-Chaines.html)
